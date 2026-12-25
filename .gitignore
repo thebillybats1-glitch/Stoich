@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+modules/*/node_modules/
+modules/nutro/public/highs/
+modules/*/*.tsbuildinfo
+
+# Python price agent cache
+agent/__pycache__/
+agent/**/__pycache__/
+*.pyc
+
+# Local Android SDK / signing tools & keystores
+platform-tools/
+platform-tools-latest-windows.zip
+*.jar
+!android/gradle/wrapper/gradle-wrapper.jar
+*.jks
+*.keystore
+android/local.properties
+
+# Built APKs & Android Gradle outputs
+*.apk
+*.aab
+*.idsig
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

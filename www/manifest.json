@@ -1,0 +1,24 @@
+{
+  "name": "Stoich",
+  "short_name": "Stoich",
+  "description": "Offline-first chemistry workbench — NUTRO LK bioavailability MILP solver, Physical Chemistry calculators, Organic Mechanism drills, Lab Scanner, Protocol & Log.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

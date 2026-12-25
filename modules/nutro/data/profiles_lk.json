@@ -1,0 +1,54 @@
+{
+  "schema_version": "2.0",
+  "bmi_standard": "Sri Lanka MoH / South Asian (18.5–22.9 Normal, 21.0 Midpoint)",
+  "profiles": {
+    "lk_male_avg": {
+      "id": "lk_male_avg",
+      "label": "Average Sri Lankan Male",
+      "subtitle": "BMI 21.0 · 165 cm · 57.2 kg",
+      "sex": "male",
+      "avg_height_cm": 165.0,
+      "target_weight_kg": 57.2,
+      "daily_targets_effective": {
+        "kcal_min": 2100,
+        "kcal_max": 2300,
+        "digestible_protein_g": 52,
+        "min_total_fat_g": 35,
+        "min_splittable_fat_g": 15,
+        "fiber_g": 25,
+        "max_sodium_mg": 2300,
+        "absorbed_iron_mg": 1.4,
+        "absorbed_zinc_mg": 3.0,
+        "absorbed_calcium_mg": 300,
+        "vitamin_a_rae_mcg": 600,
+        "max_retinol_mcg": 3000,
+        "effective_vitamin_c_mg": 45,
+        "vitamin_b12_mcg": 2.4
+      }
+    },
+    "lk_female_avg": {
+      "id": "lk_female_avg",
+      "label": "Average Sri Lankan Female",
+      "subtitle": "BMI 21.0 · 153 cm · 49.2 kg",
+      "sex": "female",
+      "avg_height_cm": 153.0,
+      "target_weight_kg": 49.2,
+      "daily_targets_effective": {
+        "kcal_min": 1750,
+        "kcal_max": 1950,
+        "digestible_protein_g": 45,
+        "min_total_fat_g": 30,
+        "min_splittable_fat_g": 15,
+        "fiber_g": 25,
+        "max_sodium_mg": 2300,
+        "absorbed_iron_mg": 2.9,
+        "absorbed_zinc_mg": 2.4,
+        "absorbed_calcium_mg": 300,
+        "vitamin_a_rae_mcg": 500,
+        "max_retinol_mcg": 3000,
+        "effective_vitamin_c_mg": 45,
+        "vitamin_b12_mcg": 2.4
+      }
+    }
+  }
+}

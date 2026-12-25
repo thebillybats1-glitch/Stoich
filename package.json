@@ -1,0 +1,30 @@
+{
+  "name": "stoich-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stoich — Offline-first chemistry workbench (NUTRO LK bioavailability MILP solver, Physical Chemistry, Organic Mechanisms, Lab Scanner, Protocol & Lab Log)",
+  "scripts": {
+    "build:nutro": "npm --prefix modules/nutro run build",
+    "build:pchem": "npm --prefix modules/pchem run build",
+    "build:orgo": "npm --prefix modules/orgo run build",
+    "build:lab-scan": "npm --prefix modules/lab-scan run build",
+    "build:sw-manifest": "node scripts/generate-sw-manifest.mjs",
+    "build": "npm run build:nutro && npm run build:pchem && npm run build:orgo && npm run build:lab-scan && npm run build:sw-manifest",
+    "test:nutro": "npm --prefix modules/nutro test",
+    "test:pchem": "npm --prefix modules/pchem test",
+    "test:orgo": "npm --prefix modules/orgo test",
+    "test:lab-scan": "npm --prefix modules/lab-scan test",
+    "test": "npm run test:nutro && npm run test:pchem && npm run test:orgo && npm run test:lab-scan",
+    "cap:sync": "npx cap sync android",
+    "build:android:sync": "npm run build && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

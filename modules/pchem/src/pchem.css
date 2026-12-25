@@ -1,0 +1,359 @@
+/* Scoped Physical Chemistry module styles aligned with Stoich Graphite + Phosphor Emerald */
+#pchem-root {
+  color: var(--text, #edeff3);
+  font-family: var(--font-sans, "IBM Plex Sans", system-ui, sans-serif);
+  display: grid;
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding-bottom: 24px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#pchem-root * {
+  box-sizing: border-box;
+}
+
+#pchem-root .pc-tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(84px, auto));
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-card, #181a1f);
+  border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
+  border-radius: 999px;
+}
+
+@media (max-width: 480px) {
+  #pchem-root .pc-tabs {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+#pchem-root .pc-tab {
+  min-height: 34px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-sec, #9da4b0);
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+#pchem-root .pc-tab:hover {
+  color: var(--text, #edeff3);
+}
+
+#pchem-root .pc-tab.active {
+  background: var(--bg-card-2, #22252b);
+  color: var(--text, #edeff3);
+  font-weight: 600;
+  border-color: var(--border-strong, rgba(237, 239, 243, 0.11));
+}
+
+#pchem-root .pc-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--accent, #34c38f);
+}
+
+#pchem-root .pc-card {
+  background: var(--bg-card, #181a1f);
+  border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
+  border-radius: 22px;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+#pchem-root .pc-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#pchem-root .pc-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text, #edeff3);
+}
+
+#pchem-root .pc-formula-tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--text-muted, #878f9d);
+}
+
+#pchem-root .pc-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-sec, #9da4b0);
+}
+
+#pchem-root .pc-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 520px) {
+  #pchem-root .pc-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#pchem-root .pc-field {
+  display: grid;
+  gap: 4px;
+}
+
+#pchem-root .pc-label {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-sec, #9da4b0);
+}
+
+#pchem-root .pc-input-group {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+#pchem-root .pc-input,
+#pchem-root .pc-select {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong, rgba(237, 239, 243, 0.11));
+  background: var(--bg, #121417);
+  color: var(--text, #edeff3);
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+#pchem-root .pc-input {
+  flex: 1;
+  min-width: 0;
+}
+
+#pchem-root .pc-input:focus,
+#pchem-root .pc-select:focus {
+  border-color: var(--accent, #34c38f);
+}
+
+#pchem-root .pc-select {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+#pchem-root .pc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#pchem-root .pc-btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, rgba(237, 239, 243, 0.11));
+  background: var(--bg-card-2, #22252b);
+  color: var(--text, #edeff3);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#pchem-root .pc-btn:hover {
+  background: #2a2e37;
+  border-color: var(--accent-border, rgba(52, 195, 143, 0.3));
+}
+
+#pchem-root .pc-btn--primary {
+  background: var(--text, #edeff3);
+  border-color: var(--text, #edeff3);
+  color: var(--bg, #121417);
+  font-weight: 600;
+}
+
+#pchem-root .pc-btn--primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+#pchem-root .pc-btn--sm {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+#pchem-root .pc-btn--danger {
+  border-color: rgba(224, 90, 95, 0.32);
+  color: var(--danger, #e05a5f);
+}
+
+/* Calibrated dark instrument readout */
+#pchem-root .pc-result {
+  border-radius: 16px;
+  border: 1px solid var(--border-strong, rgba(237, 239, 243, 0.11));
+  border-left: 3px solid var(--accent, #34c38f);
+  background: var(--bg, #121417);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+#pchem-root .pc-result-main {
+  font-family: var(--font-mono, monospace);
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent, #34c38f);
+  word-break: break-word;
+}
+
+#pchem-root .pc-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+#pchem-root .pc-stat {
+  background: var(--bg-card, #181a1f);
+  border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+#pchem-root .pc-stat-lbl {
+  font-size: 11px;
+  color: var(--text-muted, #878f9d);
+}
+
+#pchem-root .pc-stat-val {
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #edeff3);
+  margin-top: 4px;
+}
+
+#pchem-root .pc-warn {
+  border-radius: 14px;
+  border: 1px solid rgba(217, 155, 56, 0.32);
+  background: rgba(217, 155, 56, 0.1);
+  color: var(--amber, #d99b38);
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#pchem-root .pc-error {
+  border-radius: 14px;
+  border: 1px solid rgba(224, 90, 95, 0.32);
+  background: rgba(224, 90, 95, 0.1);
+  color: var(--danger, #e05a5f);
+  padding: 10px 14px;
+  font-size: 12px;
+}
+
+#pchem-root .pc-transfer-banner {
+  border-radius: 16px;
+  border: 1px solid var(--accent-border, rgba(52, 195, 143, 0.3));
+  background: var(--accent-soft, rgba(52, 195, 143, 0.13));
+  color: var(--text, #edeff3);
+  padding: 10px 14px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#pchem-root .pc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+#pchem-root .pc-table th,
+#pchem-root .pc-table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border, rgba(237, 239, 243, 0.08));
+}
+
+#pchem-root .pc-table th:not(:first-child),
+#pchem-root .pc-table td:not(:first-child) {
+  text-align: right;
+}
+
+#pchem-root .pc-table th {
+  color: var(--text-muted, #878f9d);
+  font-weight: 500;
+  font-size: 11px;
+}
+
+#pchem-root .pc-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#pchem-root .pc-chip {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
+  background: var(--bg, #121417);
+  color: var(--text-sec, #9da4b0);
+  cursor: pointer;
+}
+
+#pchem-root .pc-chip:hover {
+  border-color: var(--border-strong, rgba(237, 239, 243, 0.11));
+  color: var(--text, #edeff3);
+}
+
+#pchem-root .pc-svg-wrap {
+  background: var(--bg, #121417);
+  border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
+  border-radius: 16px;
+  padding: 14px;
+}
+
+#pchem-root .pc-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
+  background: var(--bg, #121417);
+}

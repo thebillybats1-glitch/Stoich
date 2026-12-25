@@ -1,0 +1,65 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_call' && 'main' || github.sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            modules/nutro/package-lock.json
+            modules/pchem/package-lock.json
+            modules/orgo/package-lock.json
+            modules/lab-scan/package-lock.json
+
+      - name: Install module dependencies
+        run: |
+          npm --prefix modules/nutro ci
+          npm --prefix modules/pchem ci
+          npm --prefix modules/orgo ci
+          npm --prefix modules/lab-scan ci
+
+      - name: Test and build all Stoich modules + SW manifest
+        run: |
+          npm test
+          npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload www artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "www"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

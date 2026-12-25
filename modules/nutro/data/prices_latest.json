@@ -1,0 +1,2933 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-12-20T08:00:00+05:30",
+  "location": "Colombo, Sri Lanka",
+  "currency": "LKR",
+  "retailer_run_status": {
+    "cargills": {
+      "status": "seed_only",
+      "last_attempt_at": "2026-12-20T08:00:00+05:30",
+      "live_items": 0,
+      "note": "Curated CBSL/HARTI Colombo retail baseline active until scheduled GitHub Actions scrape runs."
+    },
+    "keells": {
+      "status": "seed_only",
+      "last_attempt_at": "2026-12-20T08:00:00+05:30",
+      "live_items": 0,
+      "note": "Curated CBSL/HARTI Colombo retail baseline active until scheduled GitHub Actions scrape runs."
+    },
+    "arpico": {
+      "status": "seed_only",
+      "last_attempt_at": "2026-12-20T08:00:00+05:30",
+      "live_items": 0,
+      "note": "Curated CBSL/HARTI Colombo retail baseline active until scheduled GitHub Actions scrape runs."
+    }
+  },
+  "items": {
+    "rice_red_kekulu": {
+      "food_id": "rice_red_kekulu",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 225.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 22.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 220.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 22.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 230.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 23.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 220.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 22.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 22.0,
+      "best_source": "keells"
+    },
+    "rice_nadu_white": {
+      "food_id": "rice_nadu_white",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 232.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 23.2,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 230.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 23.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 238.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 23.8,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 230.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 23.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 23.0,
+      "best_source": "keells"
+    },
+    "rice_samba": {
+      "food_id": "rice_samba",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 255.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 25.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 250.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 25.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 260.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 26.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 250.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 25.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 25.0,
+      "best_source": "keells"
+    },
+    "kurakkan_flour": {
+      "food_id": "kurakkan_flour",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 325.0,
+          "pack_label": "400g pack",
+          "lkr_per_100g_edible": 81.25,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 320.0,
+          "pack_label": "400g pack",
+          "lkr_per_100g_edible": 80.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 335.0,
+          "pack_label": "400g pack",
+          "lkr_per_100g_edible": 83.75,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 320.0,
+        "pack_label": "400g pack",
+        "lkr_per_100g_edible": 80.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 80.0,
+      "best_source": "keells"
+    },
+    "atta_wheat_flour": {
+      "food_id": "atta_wheat_flour",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 325.0,
+          "pack_label": "1 kg pack",
+          "lkr_per_100g_edible": 32.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 318.0,
+          "pack_label": "1 kg pack",
+          "lkr_per_100g_edible": 31.8,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 330.0,
+          "pack_label": "1 kg pack",
+          "lkr_per_100g_edible": 33.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 320.0,
+        "pack_label": "1 kg pack",
+        "lkr_per_100g_edible": 32.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 31.8,
+      "best_source": "keells"
+    },
+    "wheat_flour_white": {
+      "food_id": "wheat_flour_white",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 198.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 19.8,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 195.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 19.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 205.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 20.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 195.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 19.5,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 19.5,
+      "best_source": "keells"
+    },
+    "string_hopper_flour_red": {
+      "food_id": "string_hopper_flour_red",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 345.0,
+          "pack_label": "1 kg pack",
+          "lkr_per_100g_edible": 34.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 340.0,
+          "pack_label": "1 kg pack",
+          "lkr_per_100g_edible": 34.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 355.0,
+          "pack_label": "1 kg pack",
+          "lkr_per_100g_edible": 35.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 340.0,
+        "pack_label": "1 kg pack",
+        "lkr_per_100g_edible": 34.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 34.0,
+      "best_source": "keells"
+    },
+    "oats_rolled": {
+      "food_id": "oats_rolled",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 790.0,
+          "pack_label": "500g pack",
+          "lkr_per_100g_edible": 158.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 775.0,
+          "pack_label": "500g pack",
+          "lkr_per_100g_edible": 155.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 810.0,
+          "pack_label": "500g pack",
+          "lkr_per_100g_edible": 162.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 780.0,
+        "pack_label": "500g pack",
+        "lkr_per_100g_edible": 156.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 155.0,
+      "best_source": "keells"
+    },
+    "bread_wholemeal": {
+      "food_id": "bread_wholemeal",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 280.0,
+          "pack_label": "450g loaf",
+          "lkr_per_100g_edible": 62.22,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 285.0,
+          "pack_label": "450g loaf",
+          "lkr_per_100g_edible": 63.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 290.0,
+          "pack_label": "450g loaf",
+          "lkr_per_100g_edible": 64.44,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 280.0,
+        "pack_label": "450g loaf",
+        "lkr_per_100g_edible": 62.22,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 62.22,
+      "best_source": "cargills"
+    },
+    "dhal_red_lentil": {
+      "food_id": "dhal_red_lentil",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 328.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 32.8,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 318.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 31.8,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 335.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 33.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 320.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 32.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 31.8,
+      "best_source": "keells"
+    },
+    "kadala_chickpea": {
+      "food_id": "kadala_chickpea",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 530.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 53.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 515.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 51.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 545.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 54.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 520.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 52.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 51.5,
+      "best_source": "keells"
+    },
+    "mung_beans": {
+      "food_id": "mung_beans",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 895.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 89.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 875.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 87.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 910.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 91.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 880.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 88.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 87.5,
+      "best_source": "keells"
+    },
+    "cowpea_red": {
+      "food_id": "cowpea_red",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 835.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 83.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 820.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 82.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 850.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 85.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 820.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 82.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 82.0,
+      "best_source": "keells"
+    },
+    "black_gram_ulundu": {
+      "food_id": "black_gram_ulundu",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 1120.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 112.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 1090.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 109.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 1150.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 115.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 1100.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 110.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 109.0,
+      "best_source": "keells"
+    },
+    "soya_chunks_cbl": {
+      "food_id": "soya_chunks_cbl",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 170.0,
+          "pack_label": "90g pack",
+          "lkr_per_100g_edible": 188.89,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 170.0,
+          "pack_label": "90g pack",
+          "lkr_per_100g_edible": 188.89,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 175.0,
+          "pack_label": "90g pack",
+          "lkr_per_100g_edible": 194.44,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 170.0,
+        "pack_label": "90g pack",
+        "lkr_per_100g_edible": 188.89,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 188.89,
+      "best_source": "keells"
+    },
+    "gotukola_fresh": {
+      "food_id": "gotukola_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 95.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 111.76,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 90.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 105.88,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 100.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 117.65,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 90.0,
+        "pack_label": "1 bunch (~100g)",
+        "lkr_per_100g_edible": 105.88,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 105.88,
+      "best_source": "keells"
+    },
+    "mukunuwenna_fresh": {
+      "food_id": "mukunuwenna_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 90.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 112.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 85.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 106.25,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 95.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 118.75,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 85.0,
+        "pack_label": "1 bunch (~100g)",
+        "lkr_per_100g_edible": 106.25,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 106.25,
+      "best_source": "keells"
+    },
+    "kankun_fresh": {
+      "food_id": "kankun_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 95.0,
+          "pack_label": "1 bunch (~150g)",
+          "lkr_per_100g_edible": 79.17,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 90.0,
+          "pack_label": "1 bunch (~150g)",
+          "lkr_per_100g_edible": 75.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 100.0,
+          "pack_label": "1 bunch (~150g)",
+          "lkr_per_100g_edible": 83.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 90.0,
+        "pack_label": "1 bunch (~150g)",
+        "lkr_per_100g_edible": 75.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 75.0,
+      "best_source": "keells"
+    },
+    "murunga_leaves": {
+      "food_id": "murunga_leaves",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 105.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 140.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 100.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 133.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 110.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 146.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 100.0,
+        "pack_label": "1 bunch (~100g)",
+        "lkr_per_100g_edible": 133.33,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 133.33,
+      "best_source": "keells"
+    },
+    "kathurumurunga_leaves": {
+      "food_id": "kathurumurunga_leaves",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 105.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 140.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 100.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 133.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 110.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 146.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 100.0,
+        "pack_label": "1 bunch (~100g)",
+        "lkr_per_100g_edible": 133.33,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 133.33,
+      "best_source": "keells"
+    },
+    "nivithi_spinach": {
+      "food_id": "nivithi_spinach",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 105.0,
+          "pack_label": "1 bunch (~150g)",
+          "lkr_per_100g_edible": 82.35,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 98.0,
+          "pack_label": "1 bunch (~150g)",
+          "lkr_per_100g_edible": 76.86,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 110.0,
+          "pack_label": "1 bunch (~150g)",
+          "lkr_per_100g_edible": 86.27,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 100.0,
+        "pack_label": "1 bunch (~150g)",
+        "lkr_per_100g_edible": 78.43,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 76.86,
+      "best_source": "keells"
+    },
+    "sarana_greens": {
+      "food_id": "sarana_greens",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 100.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 125.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 95.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 118.75,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 105.0,
+          "pack_label": "1 bunch (~100g)",
+          "lkr_per_100g_edible": 131.25,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 95.0,
+        "pack_label": "1 bunch (~100g)",
+        "lkr_per_100g_edible": 118.75,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 118.75,
+      "best_source": "keells"
+    },
+    "pumpkin_yellow": {
+      "food_id": "pumpkin_yellow",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 125.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 31.25,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 118.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 29.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 130.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 32.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 120.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 30.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 29.5,
+      "best_source": "keells"
+    },
+    "carrot_fresh": {
+      "food_id": "carrot_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 265.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 60.23,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 255.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 57.95,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 275.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 62.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 260.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 59.09,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 57.95,
+      "best_source": "keells"
+    },
+    "cabbage_green": {
+      "food_id": "cabbage_green",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 185.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 43.53,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 178.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 41.88,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 195.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 45.88,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 180.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 42.35,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 41.88,
+      "best_source": "keells"
+    },
+    "beetroot_fresh": {
+      "food_id": "beetroot_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 225.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 54.88,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 218.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 53.17,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 57.32,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 220.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 53.66,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 53.17,
+      "best_source": "keells"
+    },
+    "beans_green": {
+      "food_id": "beans_green",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 295.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 67.05,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 285.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 64.77,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 310.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 70.45,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 290.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 65.91,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 64.77,
+      "best_source": "keells"
+    },
+    "brinjal_eggplant": {
+      "food_id": "brinjal_eggplant",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 225.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 52.94,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 215.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 50.59,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 55.29,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 220.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 51.76,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 50.59,
+      "best_source": "keells"
+    },
+    "tomato_fresh": {
+      "food_id": "tomato_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 245.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 52.13,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 50.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 255.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 54.26,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 240.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 51.06,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 50.0,
+      "best_source": "keells"
+    },
+    "potato_local": {
+      "food_id": "potato_local",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 365.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 42.94,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 355.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 41.76,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 380.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 44.71,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 360.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 42.35,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 41.76,
+      "best_source": "keells"
+    },
+    "sweet_potato_orange": {
+      "food_id": "sweet_potato_orange",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 290.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 34.12,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 275.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 32.35,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 300.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 35.29,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 280.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 32.94,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 32.35,
+      "best_source": "keells"
+    },
+    "manioc_cassava": {
+      "food_id": "manioc_cassava",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 230.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 29.49,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 220.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 28.21,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 240.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 30.77,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 220.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 28.21,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 28.21,
+      "best_source": "keells"
+    },
+    "jakfruit_polos": {
+      "food_id": "jakfruit_polos",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 230.0,
+          "pack_label": "500g cut",
+          "lkr_per_100g_edible": 70.77,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 220.0,
+          "pack_label": "500g cut",
+          "lkr_per_100g_edible": 67.69,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 240.0,
+          "pack_label": "500g cut",
+          "lkr_per_100g_edible": 73.85,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 220.0,
+        "pack_label": "500g cut",
+        "lkr_per_100g_edible": 67.69,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 67.69,
+      "best_source": "keells"
+    },
+    "drumstick_pods": {
+      "food_id": "drumstick_pods",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 225.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 138.46,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 215.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 132.31,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 144.62,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 220.0,
+        "pack_label": "250g",
+        "lkr_per_100g_edible": 135.38,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 132.31,
+      "best_source": "keells"
+    },
+    "onion_red_big": {
+      "food_id": "onion_red_big",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 175.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 38.89,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 168.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 37.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 180.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 40.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 170.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 37.78,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 37.33,
+      "best_source": "keells"
+    },
+    "green_chili": {
+      "food_id": "green_chili",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 98.0,
+          "pack_label": "100g",
+          "lkr_per_100g_edible": 108.89,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 92.0,
+          "pack_label": "100g",
+          "lkr_per_100g_edible": 102.22,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 105.0,
+          "pack_label": "100g",
+          "lkr_per_100g_edible": 116.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 95.0,
+        "pack_label": "100g",
+        "lkr_per_100g_edible": 105.56,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 102.22,
+      "best_source": "keells"
+    },
+    "wing_bean_dambala": {
+      "food_id": "wing_bean_dambala",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 185.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 80.43,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 178.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 77.39,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 195.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 84.78,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 180.0,
+        "pack_label": "250g",
+        "lkr_per_100g_edible": 78.26,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 77.39,
+      "best_source": "keells"
+    },
+    "lime_dehi": {
+      "food_id": "lime_dehi",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 195.0,
+          "pack_label": "250g (~7 limes)",
+          "lkr_per_100g_edible": 156.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 185.0,
+          "pack_label": "250g (~7 limes)",
+          "lkr_per_100g_edible": 148.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 205.0,
+          "pack_label": "250g (~7 limes)",
+          "lkr_per_100g_edible": 164.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 190.0,
+        "pack_label": "250g (~7 limes)",
+        "lkr_per_100g_edible": 152.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 148.0,
+      "best_source": "keells"
+    },
+    "papaya_ripe": {
+      "food_id": "papaya_ripe",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 248.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 34.44,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 32.64,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 260.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 36.11,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 240.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 33.33,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 32.64,
+      "best_source": "keells"
+    },
+    "guava_local": {
+      "food_id": "guava_local",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 270.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 60.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 255.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 56.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 280.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 62.22,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 260.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 57.78,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 56.67,
+      "best_source": "keells"
+    },
+    "banana_ambul": {
+      "food_id": "banana_ambul",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 245.0,
+          "pack_label": "1 kg (~11 bananas)",
+          "lkr_per_100g_edible": 35.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "1 kg (~11 bananas)",
+          "lkr_per_100g_edible": 33.57,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 255.0,
+          "pack_label": "1 kg (~11 bananas)",
+          "lkr_per_100g_edible": 36.43,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 240.0,
+        "pack_label": "1 kg (~11 bananas)",
+        "lkr_per_100g_edible": 34.29,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 33.57,
+      "best_source": "keells"
+    },
+    "orange_local_naran": {
+      "food_id": "orange_local_naran",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 330.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 91.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 315.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 87.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 345.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 95.83,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 320.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 88.89,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 87.5,
+      "best_source": "keells"
+    },
+    "pol_grated_fresh": {
+      "food_id": "pol_grated_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 145.0,
+          "pack_label": "1 nut (~350g kernel)",
+          "lkr_per_100g_edible": 41.43,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 138.0,
+          "pack_label": "1 nut (~350g kernel)",
+          "lkr_per_100g_edible": 39.43,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 150.0,
+          "pack_label": "1 nut (~350g kernel)",
+          "lkr_per_100g_edible": 42.86,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 140.0,
+        "pack_label": "1 nut (~350g kernel)",
+        "lkr_per_100g_edible": 40.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 39.43,
+      "best_source": "keells"
+    },
+    "pol_kiri_fresh": {
+      "food_id": "pol_kiri_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 145.0,
+          "pack_label": "1 nut → 400ml extract",
+          "lkr_per_100g_edible": 36.25,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 138.0,
+          "pack_label": "1 nut → 400ml extract",
+          "lkr_per_100g_edible": 34.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 150.0,
+          "pack_label": "1 nut → 400ml extract",
+          "lkr_per_100g_edible": 37.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 140.0,
+        "pack_label": "1 nut → 400ml extract",
+        "lkr_per_100g_edible": 35.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 34.5,
+      "best_source": "keells"
+    },
+    "coconut_milk_powder": {
+      "food_id": "coconut_milk_powder",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 440.0,
+          "pack_label": "150g pack",
+          "lkr_per_100g_edible": 293.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 438.0,
+          "pack_label": "150g pack",
+          "lkr_per_100g_edible": 292.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 450.0,
+          "pack_label": "150g pack",
+          "lkr_per_100g_edible": 300.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 440.0,
+        "pack_label": "150g pack",
+        "lkr_per_100g_edible": 293.33,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 292.0,
+      "best_source": "keells"
+    },
+    "coconut_oil": {
+      "food_id": "coconut_oil",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 775.0,
+          "pack_label": "1L (~920g)",
+          "lkr_per_100g_edible": 84.24,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 755.0,
+          "pack_label": "1L (~920g)",
+          "lkr_per_100g_edible": 82.07,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 790.0,
+          "pack_label": "1L (~920g)",
+          "lkr_per_100g_edible": 85.87,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 760.0,
+        "pack_label": "1L (~920g)",
+        "lkr_per_100g_edible": 82.61,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 82.07,
+      "best_source": "keells"
+    },
+    "vegetable_oil_sunflower": {
+      "food_id": "vegetable_oil_sunflower",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 1165.0,
+          "pack_label": "1L (~920g)",
+          "lkr_per_100g_edible": 126.63,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 1140.0,
+          "pack_label": "1L (~920g)",
+          "lkr_per_100g_edible": 123.91,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 1190.0,
+          "pack_label": "1L (~920g)",
+          "lkr_per_100g_edible": 129.35,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 1150.0,
+        "pack_label": "1L (~920g)",
+        "lkr_per_100g_edible": 125.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 123.91,
+      "best_source": "keells"
+    },
+    "peanuts_raw": {
+      "food_id": "peanuts_raw",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 350.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 140.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 338.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 135.2,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 360.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 144.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 340.0,
+        "pack_label": "250g",
+        "lkr_per_100g_edible": 136.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 135.2,
+      "best_source": "keells"
+    },
+    "sesame_seeds_thala": {
+      "food_id": "sesame_seeds_thala",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 265.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 265.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 258.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 258.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 275.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 275.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 260.0,
+        "pack_label": "100g pack",
+        "lkr_per_100g_edible": 260.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 258.0,
+      "best_source": "keells"
+    },
+    "milk_powder_highland": {
+      "food_id": "milk_powder_highland",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 1050.0,
+          "pack_label": "400g pack",
+          "lkr_per_100g_edible": 262.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 1050.0,
+          "pack_label": "400g pack",
+          "lkr_per_100g_edible": 262.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 1060.0,
+          "pack_label": "400g pack",
+          "lkr_per_100g_edible": 265.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 1050.0,
+        "pack_label": "400g pack",
+        "lkr_per_100g_edible": 262.5,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 262.5,
+      "best_source": "keells"
+    },
+    "curd_buffalo": {
+      "food_id": "curd_buffalo",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 590.0,
+          "pack_label": "900ml pot (~900g)",
+          "lkr_per_100g_edible": 65.56,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 580.0,
+          "pack_label": "900ml pot (~900g)",
+          "lkr_per_100g_edible": 64.44,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 600.0,
+          "pack_label": "900ml pot (~900g)",
+          "lkr_per_100g_edible": 66.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 580.0,
+        "pack_label": "900ml pot (~900g)",
+        "lkr_per_100g_edible": 64.44,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 64.44,
+      "best_source": "keells"
+    },
+    "fresh_milk_kotmale": {
+      "food_id": "fresh_milk_kotmale",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 540.0,
+          "pack_label": "1L carton (~1030g)",
+          "lkr_per_100g_edible": 52.43,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 535.0,
+          "pack_label": "1L carton (~1030g)",
+          "lkr_per_100g_edible": 51.94,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 550.0,
+          "pack_label": "1L carton (~1030g)",
+          "lkr_per_100g_edible": 53.4,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 540.0,
+        "pack_label": "1L carton (~1030g)",
+        "lkr_per_100g_edible": 52.43,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 51.94,
+      "best_source": "keells"
+    },
+    "yogurt_set_highland": {
+      "food_id": "yogurt_set_highland",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 80.0,
+          "pack_label": "80ml cup (~80g)",
+          "lkr_per_100g_edible": 100.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 80.0,
+          "pack_label": "80ml cup (~80g)",
+          "lkr_per_100g_edible": 100.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 82.0,
+          "pack_label": "80ml cup (~80g)",
+          "lkr_per_100g_edible": 102.5,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 80.0,
+        "pack_label": "80ml cup (~80g)",
+        "lkr_per_100g_edible": 100.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 100.0,
+      "best_source": "keells"
+    },
+    "egg_chicken": {
+      "food_id": "egg_chicken",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 43.0,
+          "pack_label": "1 egg (~50g edible)",
+          "lkr_per_100g_edible": 86.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 42.0,
+          "pack_label": "1 egg (~50g edible)",
+          "lkr_per_100g_edible": 84.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 44.0,
+          "pack_label": "1 egg (~50g edible)",
+          "lkr_per_100g_edible": 88.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 42.0,
+        "pack_label": "1 egg (~50g edible)",
+        "lkr_per_100g_edible": 84.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 84.0,
+      "best_source": "keells"
+    },
+    "sprats_dry_haalmasso": {
+      "food_id": "sprats_dry_haalmasso",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 350.0,
+          "pack_label": "250g pack",
+          "lkr_per_100g_edible": 155.56,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 338.0,
+          "pack_label": "250g pack",
+          "lkr_per_100g_edible": 150.22,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 360.0,
+          "pack_label": "250g pack",
+          "lkr_per_100g_edible": 160.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 340.0,
+        "pack_label": "250g pack",
+        "lkr_per_100g_edible": 151.11,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 150.22,
+      "best_source": "keells"
+    },
+    "sardines_fresh_salaya": {
+      "food_id": "sardines_fresh_salaya",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 360.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 100.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 345.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 95.83,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 370.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 102.78,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 350.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 97.22,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 95.83,
+      "best_source": "keells"
+    },
+    "tuna_skipjack_balaya": {
+      "food_id": "tuna_skipjack_balaya",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 635.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 162.82,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 615.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 157.69,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 650.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 166.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 620.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 158.97,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 157.69,
+      "best_source": "keells"
+    },
+    "linna_mackerel_fresh": {
+      "food_id": "linna_mackerel_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 550.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 152.78,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 535.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 148.61,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 565.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 156.94,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 540.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 150.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 148.61,
+      "best_source": "keells"
+    },
+    "mackerel_canned_tin": {
+      "food_id": "mackerel_canned_tin",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 565.0,
+          "pack_label": "425g tin (~340g drained)",
+          "lkr_per_100g_edible": 166.18,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 555.0,
+          "pack_label": "425g tin (~340g drained)",
+          "lkr_per_100g_edible": 163.24,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 580.0,
+          "pack_label": "425g tin (~340g drained)",
+          "lkr_per_100g_edible": 170.59,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 560.0,
+        "pack_label": "425g tin (~340g drained)",
+        "lkr_per_100g_edible": 164.71,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 163.24,
+      "best_source": "keells"
+    },
+    "chicken_curry_cut": {
+      "food_id": "chicken_curry_cut",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 1190.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 165.28,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 1175.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 163.19,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 1220.0,
+          "pack_label": "1 kg",
+          "lkr_per_100g_edible": 169.44,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 1180.0,
+        "pack_label": "1 kg",
+        "lkr_per_100g_edible": 163.89,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 163.19,
+      "best_source": "keells"
+    },
+    "chicken_liver": {
+      "food_id": "chicken_liver",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 460.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 96.84,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 445.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 93.68,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 475.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 100.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 450.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 94.74,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 93.68,
+      "best_source": "keells"
+    },
+    "dry_fish_katta": {
+      "food_id": "dry_fish_katta",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 635.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 325.64,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 615.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 315.38,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 650.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 333.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 620.0,
+        "pack_label": "250g",
+        "lkr_per_100g_edible": 317.95,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 315.38,
+      "best_source": "keells"
+    },
+    "okra_bandakka": {
+      "food_id": "okra_bandakka",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 195.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 45.35,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 188.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 43.72,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 205.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 47.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 190.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 44.19,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 43.72,
+      "best_source": "keells"
+    },
+    "leeks_fresh": {
+      "food_id": "leeks_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 215.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 55.13,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 205.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 52.56,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 225.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 57.69,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 210.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 53.85,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 52.56,
+      "best_source": "keells"
+    },
+    "bitter_gourd_karawila": {
+      "food_id": "bitter_gourd_karawila",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 238.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 58.05,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 225.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 54.88,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 245.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 59.76,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 230.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 56.1,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 54.88,
+      "best_source": "keells"
+    },
+    "snake_gourd_pathola": {
+      "food_id": "snake_gourd_pathola",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 185.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 43.53,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 175.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 41.18,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 195.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 45.88,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 180.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 42.35,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 41.18,
+      "best_source": "keells"
+    },
+    "ash_plantain_alu_kesel": {
+      "food_id": "ash_plantain_alu_kesel",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 195.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 60.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 188.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 57.85,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 205.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 63.08,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 190.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 58.46,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 57.85,
+      "best_source": "keells"
+    },
+    "long_beans_mae_karal": {
+      "food_id": "long_beans_mae_karal",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 145.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 64.44,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 138.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 61.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 152.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 67.56,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 140.0,
+        "pack_label": "250g",
+        "lkr_per_100g_edible": 62.22,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 61.33,
+      "best_source": "keells"
+    },
+    "thampala_amaranth": {
+      "food_id": "thampala_amaranth",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 100.0,
+          "pack_label": "1 bunch (~120g)",
+          "lkr_per_100g_edible": 104.17,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 95.0,
+          "pack_label": "1 bunch (~120g)",
+          "lkr_per_100g_edible": 98.96,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 105.0,
+          "pack_label": "1 bunch (~120g)",
+          "lkr_per_100g_edible": 109.38,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 95.0,
+        "pack_label": "1 bunch (~120g)",
+        "lkr_per_100g_edible": 98.96,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 98.96,
+      "best_source": "keells"
+    },
+    "tofu_soya_paneer": {
+      "food_id": "tofu_soya_paneer",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 425.0,
+          "pack_label": "300g pack",
+          "lkr_per_100g_edible": 141.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 415.0,
+          "pack_label": "300g pack",
+          "lkr_per_100g_edible": 138.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 440.0,
+          "pack_label": "300g pack",
+          "lkr_per_100g_edible": 146.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 420.0,
+        "pack_label": "300g pack",
+        "lkr_per_100g_edible": 140.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 138.33,
+      "best_source": "keells"
+    },
+    "jak_seeds_kos_eta": {
+      "food_id": "jak_seeds_kos_eta",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 250.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 58.82,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 55.29,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 260.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 61.18,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 240.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 56.47,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 55.29,
+      "best_source": "keells"
+    },
+    "ambarella_fresh": {
+      "food_id": "ambarella_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 210.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 58.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 198.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 55.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 220.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 61.11,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 200.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 55.56,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 55.0,
+      "best_source": "keells"
+    },
+    "mango_ripe": {
+      "food_id": "mango_ripe",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 290.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 82.86,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 275.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 78.57,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 300.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 85.71,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 280.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 80.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 78.57,
+      "best_source": "keells"
+    },
+    "wood_apple_divul": {
+      "food_id": "wood_apple_divul",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 245.0,
+          "pack_label": "500g (~2 fruits)",
+          "lkr_per_100g_edible": 89.09,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "500g (~2 fruits)",
+          "lkr_per_100g_edible": 85.45,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 255.0,
+          "pack_label": "500g (~2 fruits)",
+          "lkr_per_100g_edible": 92.73,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 240.0,
+        "pack_label": "500g (~2 fruits)",
+        "lkr_per_100g_edible": 87.27,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 85.45,
+      "best_source": "keells"
+    },
+    "garlic_fresh": {
+      "food_id": "garlic_fresh",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 248.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 114.02,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 108.05,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 255.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 117.24,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 240.0,
+        "pack_label": "250g",
+        "lkr_per_100g_edible": 110.34,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 108.05,
+      "best_source": "keells"
+    },
+    "curry_leaves_karapincha": {
+      "food_id": "curry_leaves_karapincha",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 65.0,
+          "pack_label": "1 bunch (~50g)",
+          "lkr_per_100g_edible": 173.33,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 60.0,
+          "pack_label": "1 bunch (~50g)",
+          "lkr_per_100g_edible": 160.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 70.0,
+          "pack_label": "1 bunch (~50g)",
+          "lkr_per_100g_edible": 186.67,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 60.0,
+        "pack_label": "1 bunch (~50g)",
+        "lkr_per_100g_edible": 160.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 160.0,
+      "best_source": "keells"
+    },
+    "pumpkin_seeds_local": {
+      "food_id": "pumpkin_seeds_local",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 470.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 470.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 455.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 455.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 485.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 485.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 460.0,
+        "pack_label": "100g pack",
+        "lkr_per_100g_edible": 460.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 455.0,
+      "best_source": "keells"
+    },
+    "mushrooms_oyster": {
+      "food_id": "mushrooms_oyster",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 245.0,
+          "pack_label": "200g pack",
+          "lkr_per_100g_edible": 128.95,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 238.0,
+          "pack_label": "200g pack",
+          "lkr_per_100g_edible": 125.26,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 255.0,
+          "pack_label": "200g pack",
+          "lkr_per_100g_edible": 134.21,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 240.0,
+        "pack_label": "200g pack",
+        "lkr_per_100g_edible": 126.32,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 125.26,
+      "best_source": "keells"
+    },
+    "kohl_rabi_knol_khol": {
+      "food_id": "kohl_rabi_knol_khol",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 175.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 43.75,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 168.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 42.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 185.0,
+          "pack_label": "500g",
+          "lkr_per_100g_edible": 46.25,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 170.0,
+        "pack_label": "500g",
+        "lkr_per_100g_edible": 42.5,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 42.0,
+      "best_source": "keells"
+    },
+    "capsicum_green": {
+      "food_id": "capsicum_green",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 225.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 107.14,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 215.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 102.38,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 235.0,
+          "pack_label": "250g",
+          "lkr_per_100g_edible": 111.9,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 220.0,
+        "pack_label": "250g",
+        "lkr_per_100g_edible": 104.76,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 102.38,
+      "best_source": "keells"
+    },
+    "maldive_fish_umbalakada": {
+      "food_id": "maldive_fish_umbalakada",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 490.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 490.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 475.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 475.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 505.0,
+          "pack_label": "100g pack",
+          "lkr_per_100g_edible": 505.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 480.0,
+        "pack_label": "100g pack",
+        "lkr_per_100g_edible": 480.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 475.0,
+      "best_source": "keells"
+    },
+    "thala_guli_jaggery_sesame": {
+      "food_id": "thala_guli_jaggery_sesame",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 430.0,
+          "pack_label": "250g block",
+          "lkr_per_100g_edible": 172.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 415.0,
+          "pack_label": "250g block",
+          "lkr_per_100g_edible": 166.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 445.0,
+          "pack_label": "250g block",
+          "lkr_per_100g_edible": 178.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 420.0,
+        "pack_label": "250g block",
+        "lkr_per_100g_edible": 168.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 166.0,
+      "best_source": "keells"
+    },
+    "vitamin_b12_tablet": {
+      "food_id": "vitamin_b12_tablet",
+      "quotes": {
+        "cargills": {
+          "raw_price_lkr": 30.0,
+          "pack_label": "1 tablet (daily)",
+          "lkr_per_100g_edible": 3000.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "keells": {
+          "raw_price_lkr": 30.0,
+          "pack_label": "1 tablet (daily)",
+          "lkr_per_100g_edible": 3000.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        },
+        "arpico": {
+          "raw_price_lkr": 30.0,
+          "pack_label": "1 tablet (daily)",
+          "lkr_per_100g_edible": 3000.0,
+          "status": "seed_fallback",
+          "last_verified_at": "2026-12-20T08:00:00+05:30"
+        }
+      },
+      "seed": {
+        "raw_price_lkr": 30.0,
+        "pack_label": "1 tablet (daily)",
+        "lkr_per_100g_edible": 3000.0,
+        "status": "seed_fallback",
+        "last_verified_at": "2026-12-20T08:00:00+05:30"
+      },
+      "best_lkr_per_100g_edible": 3000.0,
+      "best_source": "arpico"
+    }
+  }
+}

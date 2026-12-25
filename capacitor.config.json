@@ -1,0 +1,11 @@
+{
+  "appId": "app.stoich.android",
+  "appName": "Stoich",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0B0D10"
+  }
+}

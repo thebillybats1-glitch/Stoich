@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Stoich</string>
+    <string name="title_activity_main">Stoich</string>
+    <string name="package_name">app.stoich.android</string>
+    <string name="custom_url_scheme">app.stoich.android</string>
+</resources>

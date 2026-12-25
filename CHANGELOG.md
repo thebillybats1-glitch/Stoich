@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to **Stoich** are documented in this file.
+
+## [v1.0.0] — 2026-12-26 — Stoich Initial Release (NUTRO LK Bioavailability Workbench)
+
+### Highlights
+* **Stoich Offline-First Chemistry Workbench:** Standalone monorepo (`app.stoich.android`) built on Capacitor 6 + GitHub Pages PWA with zero runtime CDN dependencies, bundled local `IBM Plex Sans` / `IBM Plex Mono` WOFF2 typography, calibrated dark graphite surfaces (`#0E0F12` / `#121417` / `#181A1F` + phosphor-emerald `#34C38F`), ColdStart One UI-inspired soft-squircle cards (`22px`), bottom-sheet modals (`24px`), pill controls/nav, Stoich molecular balance app icons + dark splash screens, and 4-tab navigation (**Workbench**, **Log**, **Protocol**, **Solver**) with hold/right-click quick switchers.
+* **Interactive Bioavailability Status Strip:** Four live constraint pills (**Fe Synergy**, **Fat-Gated Vit A**, **Dairy Split**, **Retinol**) above the NUTRO LK meal plan that expand inline on tap to show live biochemical formulas and solve metrics.
+* **Solver-to-Protocol Adherence Bridge:** Confirmation modal deriving actionable habits (`nutro_rule_tea`, `nutro_rule_lime`, `nutro_rule_soak`, `nutro_rule_dairy_split`, `nutro_rule_b12`, `nutro_rule_greens_raw`) from the current solve and upserting them idempotently into **Protocol → Habits**.
+* **Unified Module Island Contract & Schema v2 Sync:** Standardized `window.StoichModules[id]` lazy loader, root SHA-256 Service Worker precache generator (`www/precache-list.js`), isolated Supabase `stoich_sync` table, and automatic migration for imported ColdStarter Schema v2 backups.
+* **Consolidated Colombo Retail Price Agent:** Merged twice-weekly Playwright scraper (`agent/`) targeting `modules/nutro/data/prices_latest.json`, chaining GitHub Pages redeploys automatically on price updates with timestamp-keyed IndexedDB cache invalidation (`stoich_nutro_static_v1`).
+* **Physical Chemistry Calculators (`modules/pchem/`):** Pure-TS 118-element IUPAC nested/hydrate formula parser, exact rational RREF equation balancer, limiting reagent & yield, solve-for-any-variable dilution/molarity/molality/ppm/Henderson-Hasselbalch buffers, Gibbs/Equilibrium/0th–2nd-order kinetics SVG curves/Arrhenius, synced pinned calculations, and custom reagent quick-picks.
+* **Organic Mechanism Trainer (`modules/orgo/`):** 20 canonical declarative mechanisms across 6 decks ($S_N2$, $S_N1$, $E2$, $E1$, Alkene Addition including 1e⁻ radical HBr, EAS) with `360×240` SVG curved-arrow canvas (2e⁻ full-head & 1e⁻ fish-hook arrows, dashed forming-bond guides, ≥40px mobile hit targets), Watch/Practice/Exam modes, build-time valence/charge validator, and SM-2 spaced repetition.
+* **On-Device Lab Reading Scanner (`modules/lab-scan/`):** Custom bundled offline ML Kit Android plugin (`LabOcrPlugin.java`) with live ROI camera viewfinder, 7-segment LCD sanitizer, unit-aware instrument parser, Experiment/Session replicate statistics ($n$, mean ± SD, %RSD), one-tap **Send to PChem**, and CSV/Markdown/Lab Note exports.

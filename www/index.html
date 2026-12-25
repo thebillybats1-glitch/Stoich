@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121417" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Stoich" />
+  <title>Stoich — Offline Chemistry Workbench</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Web Home / Landing View (Hidden automatically on Android WebView, installed PWAs, or signed-in sessions) -->
+  <div id="landing-view" class="landing-view hidden" aria-label="Stoich Home">
+    <header class="lp-nav">
+      <div class="lp-nav-inner">
+        <a href="#home" class="lp-brand" data-lp-action="scroll-top">
+          <span class="lp-brand-mark" aria-hidden="true">
+            <img src="./icon-192.png" alt="" class="brand-mark-img" />
+          </span>
+          <span>Stoich</span>
+        </a>
+        <nav class="lp-nav-links" aria-label="Home navigation">
+          <a href="#lp-preview">Assay preview</a>
+          <a href="#lp-modules">Workbench</a>
+        </nav>
+        <div class="lp-nav-actions">
+          <button type="button" class="lp-text-link" data-lp-action="signin">Log in</button>
+          <button type="button" class="lp-btn lp-btn--primary" data-lp-action="open-app">Launch Solver</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="lp-hero">
+        <div class="lp-hero-copy">
+          <h1 class="lp-hero-title">Offline chemistry workbench and bioavailability solver</h1>
+          <p class="lp-hero-sub">Run a HiGHS WebAssembly MILP optimizer for Sri Lankan bioavailability nutrition alongside physical chemistry calculators, organic mechanism drills, and on-device instrument OCR.</p>
+
+          <div class="lp-hero-actions">
+            <button type="button" class="lp-btn lp-btn--primary lp-btn--lg" data-lp-action="open-app">Launch NUTRO LK Solver</button>
+            <a href="https://github.com/thebillybats1-glitch/Stoich/releases/latest" target="_blank" rel="noopener noreferrer" class="lp-btn lp-btn--secondary lp-btn--lg">Download Android APK</a>
+          </div>
+          <p class="lp-hero-meta">Local HiGHS WASM · 83 Sri Lankan retail foods · Zero runtime network calls</p>
+        </div>
+
+        <div id="lp-preview" class="lp-showcase" aria-hidden="true">
+          <div class="lp-app-mock">
+            <div class="lp-mock-shell">
+              <aside class="lp-mock-sidebar">
+                <div class="lp-side-brand">
+                  <span class="lp-side-logo">
+                    <img src="./icon-192.png" alt="" class="brand-mark-img" />
+                  </span>
+                  <span>Stoich</span>
+                </div>
+                <div class="lp-side-label">Workspace</div>
+                <div class="lp-side-nav">
+                  <div class="lp-side-item"><span>Workbench</span></div>
+                  <div class="lp-side-item"><span>Log</span></div>
+                  <div class="lp-side-item"><span>Protocol</span></div>
+                  <div class="lp-side-item active"><span>Solver</span></div>
+                </div>
+                <div class="lp-side-foot">
+                  <span class="lp-side-status-dot"></span>
+                  <span>HiGHS · 28 ms</span>
+                </div>
+              </aside>
+
+              <div class="lp-mock-main">
+                <div class="lp-mock-topbar">
+                  <span class="lp-mock-crumb">Solver · NUTRO LK</span>
+                  <span class="lp-mock-readout">SL Male · Realistic · Best Mix</span>
+                </div>
+
+                <div class="lp-mock-status-row">
+                  <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>Fe synergy +64%</span>
+                  <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>Micelle fat ≥ 5 g</span>
+                  <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>Ca²⁺ 4th slot</span>
+                  <span class="lp-mock-tag"><i class="lp-tag-dot"></i>Retinol 412 / 3,000 µg</span>
+                </div>
+
+                <div class="lp-mock-grid">
+                  <!-- Ruled Lunch Meal Preview -->
+                  <div class="lp-mock-panel">
+                    <div class="lp-mock-panel-head">
+                      <span>2 · Lunch</span>
+                      <span class="lp-mono-muted">Rs. 214 · 742 kcal · 24.8 g prot</span>
+                    </div>
+                    <div class="lp-mock-ledger">
+                      <div class="lp-mock-row">
+                        <span class="lp-mock-food">Rathu Kekulu <small>Red raw rice</small></span>
+                        <span class="lp-mock-qty">180 g</span>
+                        <span class="lp-mock-cost">Rs. 41</span>
+                      </div>
+                      <div class="lp-mock-row">
+                        <span class="lp-mock-food">Parippu <small>Red lentils, soaked</small></span>
+                        <span class="lp-mock-qty">75 g</span>
+                        <span class="lp-mock-cost">Rs. 29</span>
+                      </div>
+                      <div class="lp-mock-row">
+                        <span class="lp-mock-food">Halmasso <small>Dried sprats</small></span>
+                        <span class="lp-mock-qty">35 g</span>
+                        <span class="lp-mock-cost">Rs. 84</span>
+                      </div>
+                      <div class="lp-mock-row">
+                        <span class="lp-mock-food">Gotukola Sambola <small>Raw greens + pol</small></span>
+                        <span class="lp-mock-qty">45 g</span>
+                        <span class="lp-mock-cost">Rs. 46</span>
+                      </div>
+                      <div class="lp-mock-row">
+                        <span class="lp-mock-food">Dehi <small>Fresh lime, Fe enhancer</small></span>
+                        <span class="lp-mock-qty">1/2 lime</span>
+                        <span class="lp-mock-cost">Rs. 14</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bioavailability Assay Moment -->
+                  <div class="lp-mock-panel">
+                    <div class="lp-mock-kpi-strip">
+                      <div class="lp-mock-kpi">
+                        <span class="lp-mock-kpi-lbl">Daily cost</span>
+                        <strong class="lp-mock-kpi-val">Rs. 542</strong>
+                      </div>
+                      <div class="lp-mock-kpi">
+                        <span class="lp-mock-kpi-lbl">Energy</span>
+                        <strong class="lp-mock-kpi-val">2,140 kcal</strong>
+                      </div>
+                    </div>
+                    <div class="lp-mock-assay">
+                      <div class="lp-mock-assay-head">
+                        <span>Bioavailability assay</span>
+                        <span class="lp-mono-muted">Absorbed vs target</span>
+                      </div>
+                      <div class="lp-mock-bar-item">
+                        <div class="lp-mock-bar-top">
+                          <span>Protein (PDCAAS)</span>
+                          <span class="lp-mono-val">61.4 / 56 g</span>
+                        </div>
+                        <div class="lp-mock-bar-track">
+                          <span class="lp-mock-bar-fill" style="width: 78%"></span>
+                          <span class="lp-mock-bar-tick"></span>
+                        </div>
+                      </div>
+                      <div class="lp-mock-bar-item">
+                        <div class="lp-mock-bar-top">
+                          <span>Iron (Fe)</span>
+                          <span class="lp-mono-val">1.68 / 1.40 mg</span>
+                        </div>
+                        <div class="lp-mock-bar-track">
+                          <span class="lp-mock-bar-fill" style="width: 84%"></span>
+                          <span class="lp-mock-bar-tick"></span>
+                        </div>
+                      </div>
+                      <div class="lp-mock-bar-item">
+                        <div class="lp-mock-bar-top">
+                          <span>Calcium (Ca)</span>
+                          <span class="lp-mono-val">318 / 300 mg</span>
+                        </div>
+                        <div class="lp-mock-bar-track">
+                          <span class="lp-mock-bar-fill" style="width: 74%"></span>
+                          <span class="lp-mock-bar-tick"></span>
+                        </div>
+                      </div>
+                      <div class="lp-mock-bar-item">
+                        <div class="lp-mock-bar-top">
+                          <span>Vitamin A (RAE)</span>
+                          <span class="lp-mono-val">712 / 600 µg</span>
+                        </div>
+                        <div class="lp-mock-bar-track">
+                          <span class="lp-mock-bar-fill" style="width: 82%"></span>
+                          <span class="lp-mock-bar-tick"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="lp-modules" class="lp-section">
+        <div class="lp-section-head">
+          <h2 class="lp-sec-title">Four chemistry modules in one offline shell</h2>
+          <p class="lp-sec-sub">Every calculation, dataset, and WebAssembly solver runs locally on the web and Android.</p>
+        </div>
+        <div class="lp-grid">
+          <article class="lp-card">
+            <span class="lp-card-meta">01 · MILP Optimizer</span>
+            <h3>NUTRO LK Solver</h3>
+            <p>Linearized Vitamin C and non-heme iron synergy, 12:1 β-carotene fat-gating, dairy calcium slot separation, and Colombo retail pricing via HiGHS WASM.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-card-meta">02 · Quantitative</span>
+            <h3>Physical Chemistry</h3>
+            <p>Nested hydrate formula parser across 118 IUPAC elements, exact rational equation balancing, buffers, Gibbs thermodynamics, and integrated rate curves.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-card-meta">03 · Curved Arrows</span>
+            <h3>Organic Mechanisms</h3>
+            <p>Touch-friendly 2e⁻ and 1e⁻ electron pushing across 6 reaction decks (20 mechanisms) with regioselectivity diagnostics and SM-2 spaced repetition.</p>
+          </article>
+          <article class="lp-card">
+            <span class="lp-card-meta">04 · Bench Capture</span>
+            <h3>Lab Scanner and Protocol</h3>
+            <p>Bundled offline ML Kit OCR for balances, pH meters, and specs, paired with replicate statistics, daily protocol check-ins, and Markdown or CSV lab notes.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-footer">
+      <div class="lp-footer-card">
+        <div class="lp-footer-copy">
+          <h3>Runs locally in your browser or on Android</h3>
+          <p>Optional end-to-end sync keeps calculations, meal plans, and lab readings aligned across devices.</p>
+        </div>
+        <div class="lp-footer-actions">
+          <button type="button" class="lp-btn lp-btn--primary" data-lp-action="open-app">Launch Solver</button>
+          <button type="button" class="lp-btn lp-btn--secondary" data-lp-action="signup">Create sync account</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div id="topbar-brand" class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="./icon-192.png" alt="" class="brand-mark-img" />
+        </div>
+        <div>
+          <h1 id="topbar-title" class="topbar-title">Stoich</h1>
+          <p id="topbar-date" class="topbar-subtitle"></p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="desktop-crumb" class="desktop-crumb" aria-hidden="true">Solver · NUTRO LK</span>
+        <button id="pomo-live-pill" class="pomo-live-pill hidden" type="button" aria-label="Open active timer"></button>
+        <button id="sync-status-pill" class="offline-pill" type="button" title="Sign in for Cloud Sync">Sign in</button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content"></main>
+    <section id="nutro-mount-host" class="main-content nutro-host hidden" aria-label="NUTRO LK Bioavailability Optimizer"></section>
+    <section id="workbench-module-host" class="main-content module-host hidden" aria-label="Chemistry Workbench Module"></section>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <div class="nav-section-label" aria-hidden="true">Workspace</div>
+      <button class="nav-item" data-tab="workbench" data-has-hold="1" type="button" title="Tap for Hub · Hold or right-click to switch tools">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 3h6"></path>
+          <path d="M10 3v5.4L4.7 17.5A2.2 2.2 0 0 0 6.6 21h10.8a2.2 2.2 0 0 0 1.9-3.5L14 8.4V3"></path>
+          <path d="M8.5 14h7"></path>
+        </svg>
+        <span>Workbench</span>
+        <svg class="nav-hold-cue" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 6.5 8 10l3.5-3.5"></path>
+        </svg>
+      </button>
+      <button class="nav-item" data-tab="log" data-has-hold="1" type="button" title="Tap for Log · Hold or right-click for Notes, Readings, or Score">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"></path>
+          <path d="M8 7h8M8 11h8M8 15h5"></path>
+        </svg>
+        <span>Log</span>
+        <svg class="nav-hold-cue" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 6.5 8 10l3.5-3.5"></path>
+        </svg>
+      </button>
+      <button class="nav-item" data-tab="protocol" data-has-hold="1" type="button" title="Tap for Protocol · Hold or right-click for Habits, Tasks, or Timers">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+          <path d="m8.5 12 2.4 2.4L15.8 9.5"></path>
+        </svg>
+        <span>Protocol</span>
+        <svg class="nav-hold-cue" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 6.5 8 10l3.5-3.5"></path>
+        </svg>
+      </button>
+      <button class="nav-item active" data-tab="solver" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2.6 20 7.2 20 16.8 12 21.4 4 16.8 4 7.2"></polygon>
+          <circle cx="12" cy="12" r="3.2"></circle>
+        </svg>
+        <span>Solver</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Hold-to-Switch Floating Quick Switcher -->
+  <div id="nav-switcher-backdrop" class="nav-switcher-backdrop hidden" aria-hidden="true"></div>
+  <div id="nav-switcher-popover" class="nav-switcher-popover hidden" role="menu" aria-label="Quick module switcher"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+  <!-- Full-Screen Auth View -->
+  <div id="auth-root" class="auth-screen hidden" role="dialog" aria-modal="true" aria-label="Sign in to Stoich"></div>
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./sync.js"></script>
+  <script src="./smartTaskParser.js"></script>
+  <script src="./notificationService.js"></script>
+  <script src="./pomodoro.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
