@@ -54,16 +54,20 @@
 ---
 
 ## Cloudflare Backend Status (`backend/`)
-- **Live Worker:** `https://stoich-backend.thebillybats1.workers.dev` (Version `88149d10-1ea1-4ad7-99a9-d1456be42b3c`, `$0` tier)
+- **Live Worker:** `https://stoich-backend.thebillybats1.workers.dev` (Version `710ae486-e8ea-47e5-8f08-afa1a5936019`, `$0` tier)
 - **Hosted `/nutro/`:** `https://stoich-backend.thebillybats1.workers.dev/nutro/` (static assets via `[assets]` in `backend/wrangler.toml`; `NUTRO LK` removed from Stoich app/APK)
 - **D1 Database:** `stoich-db` (`5a073788-5bbd-45fc-b2df-620e05a345b5`, region `APAC`, migrated & seeded)
-- **Auth Secret:** `API_KEY` set on production Worker (unauthenticated `/api/compounds` returns `401 Unauthorized`)
+- **Auth Secret:** `API_KEY` set on production Worker (unauthenticated `/api/compounds` and `/api/entries` return `401 Unauthorized`)
 - **CORS Hardening:**
-  - Live-verified deployment on `https://stoich-backend.thebillybats1.workers.dev` (`Vary: Origin` on `GET` and `OPTIONS`, `X-API-Key` included in `Access-Control-Allow-Headers`)
+  - Live-verified deployment on `https://stoich-backend.thebillybats1.workers.dev` (`Vary: Origin` on `GET` and `OPTIONS`, `X-API-Key` and `X-User-Id` included in `Access-Control-Allow-Headers`)
   - 3 allowed origins in `backend/wrangler.toml`: `https://thebillybats1-glitch.github.io`, `https://stoich-backend.thebillybats1.workers.dev`, and `https://localhost`
   - Fail-closed `resolveAllowedOrigin()` in `backend/src/index.ts` (omits `Access-Control-Allow-Origin` for unlisted origins) and synced `backend/worker-configuration.d.ts` via `wrangler types`
   - Local dev note: override `ALLOWED_ORIGIN` in gitignored `backend/.dev.vars` when testing a local frontend against `wrangler dev`
-  - Next up: wiring D1 sync for `nutro`, `pchem`, `orgo`, and `lab-scan`
+- **D1 Sync Wired (`backend/` + `www/d1Sync.js`):**
+  - Extended `backend/src/schemas.ts` with lossless `module_id:entry_type` schemas for `pchem`, `orgo`, `lab-scan`, and `nutro` (while keeping legacy lab-log seed schemas valid)
+  - Added `, id ASC` tie-breaker to `GET /api/entries` ordering in `backend/src/index.ts` for deterministic pagination across same-ms timestamps
+  - Added `www/d1Sync.js` (`window.StoichD1`), wired CSP `connect-src` in `www/index.html`, SW precache/bypass in `www/sw.js`, and **Module Sync (Cloudflare D1)** card in Settings (`www/app.js`)
+  - Synced to Android (`npx cap sync android`) — configure `API_KEY` in Settings → Module Sync (Cloudflare D1) on device to activate
 
 ---
 

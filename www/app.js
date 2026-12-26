@@ -1188,6 +1188,9 @@
       if (window.ColdStartCloud && typeof window.ColdStartCloud.queueSync === "function") {
         window.ColdStartCloud.queueSync();
       }
+      if (window.StoichD1 && typeof window.StoichD1.queueSync === "function") {
+        window.StoichD1.queueSync();
+      }
       handleSyncedStateMerge();
     } catch (_) {}
   }
@@ -1241,8 +1244,13 @@
       localStorage.setItem(STORAGE_KEY, raw);
     } catch (_) {}
     syncNativeReminders();
-    if (!options?.skipSyncQueue && window.ColdStartCloud && typeof window.ColdStartCloud.queueSync === "function") {
-      window.ColdStartCloud.queueSync();
+    if (!options?.skipSyncQueue) {
+      if (window.ColdStartCloud && typeof window.ColdStartCloud.queueSync === "function") {
+        window.ColdStartCloud.queueSync();
+      }
+      if (window.StoichD1 && typeof window.StoichD1.queueSync === "function") {
+        window.StoichD1.queueSync();
+      }
     }
   }
 
@@ -3427,6 +3435,50 @@
     }
   }
 
+  function d1BadgeMeta(info) {
+    if (!info || !info.configured) {
+      if (info?.status === "offline") return { label: "Offline", cls: "sync-badge--offline" };
+      return { label: "Not configured", cls: "" };
+    }
+    if (info.status === "syncing") return { label: "Syncing...", cls: "sync-badge--syncing" };
+    if (info.status === "synced") return { label: "Synced", cls: "sync-badge--synced" };
+    if (info.status === "offline") return { label: "Offline", cls: "sync-badge--offline" };
+    if (info.status === "error") return { label: "Error", cls: "sync-badge--error" };
+    return { label: "Ready", cls: "sync-badge--syncing" };
+  }
+
+  function updateD1SyncUI(info) {
+    const badge = document.getElementById("d1-live-badge");
+    if (badge) {
+      const meta = d1BadgeMeta(info);
+      badge.className = `sync-badge ${meta.cls}`;
+      badge.textContent = meta.label;
+    }
+
+    const lastEl = document.getElementById("d1-last-synced");
+    if (lastEl && window.StoichD1) {
+      const refNote = info?.lastRefCount > 0 ? ` · ${info.lastRefCount} ref` : "";
+      lastEl.textContent = `Last synced: ${window.StoichD1.formatRelativeTime(info?.lastSyncedAt)}${refNote}`;
+    }
+
+    const errEl = document.getElementById("d1-sync-error");
+    if (errEl) {
+      if (info?.status === "error" && info.errorMessage) {
+        errEl.textContent = info.errorMessage;
+        errEl.classList.remove("hidden");
+      } else {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+    }
+
+    const syncBtn = document.getElementById("d1-sync-now");
+    if (syncBtn) {
+      syncBtn.disabled = !info?.configured || info?.status === "syncing";
+      syncBtn.textContent = info?.status === "syncing" ? "Syncing..." : "Sync D1";
+    }
+  }
+
   let landingVisible = false;
   let authReturnTarget = "app";
 
@@ -3802,6 +3854,131 @@
     });
   }
 
+  function renderD1SyncSection(container) {
+    const d1 = window.StoichD1;
+    if (!d1 || !container) return;
+
+    const cfg = d1.getConfig();
+    const info = d1.getStatus();
+    const badge = d1BadgeMeta(info);
+    const refNote = info.lastRefCount > 0 ? ` · ${info.lastRefCount} ref` : "";
+
+    container.innerHTML = `
+      <section class="sync-card" aria-label="Cloudflare D1 Sync">
+        <div class="sync-card-head">
+          <h4 class="sync-card-title">Module Sync (Cloudflare D1)</h4>
+          <span id="d1-live-badge" class="sync-badge ${badge.cls}">${esc(badge.label)}</span>
+        </div>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--text-sec);line-height:1.45">
+          Delta-syncs Physical Chemistry, Organic Mechanisms, Lab Scanner, and NUTRO LK state via your Stoich Worker.
+        </p>
+        ${info.configured ? `
+          <div class="sync-user-box">
+            <div class="sync-user-email">${esc(info.userId)}</div>
+            <div id="d1-last-synced" class="sync-meta">Last synced: ${esc(d1.formatRelativeTime(info.lastSyncedAt))}${esc(refNote)}</div>
+          </div>
+        ` : ""}
+        <div id="d1-sync-error" class="sync-msg sync-msg--error ${info.status === "error" && info.errorMessage ? "" : "hidden"}">${esc(info.errorMessage || "")}</div>
+        <details class="sync-details" ${info.configured ? "" : "open"} style="margin-top:8px">
+          <summary><span>Worker &amp; API key settings</span><span style="font-weight:400;color:var(--text-muted)">${info.configured ? "Edit" : "Setup"}</span></summary>
+          <div class="sync-details-body">
+            <div class="field" style="margin:0">
+              <label for="d1-base-url">Worker URL</label>
+              <input id="d1-base-url" name="d1-base-url" class="input" type="url" value="${esc(cfg.baseUrl || d1.DEFAULT_D1_BASE_URL)}" placeholder="https://stoich-backend.thebillybats1.workers.dev" />
+            </div>
+            <div class="field" style="margin:0">
+              <label for="d1-api-key">API key (stored locally only)</label>
+              <input id="d1-api-key" name="d1-api-key" class="input" type="password" autocomplete="off" value="${esc(cfg.apiKey)}" placeholder="Enter Worker API_KEY secret" />
+            </div>
+            <div class="field" style="margin:0">
+              <label for="d1-user-id">User ID (optional)</label>
+              <input id="d1-user-id" name="d1-user-id" class="input" type="text" maxlength="64" value="${esc(cfg.userId)}" placeholder="${esc(info.userId || d1.DEFAULT_USER_ID)}" />
+            </div>
+            <div class="sync-row" style="margin-top:2px">
+              <button type="button" class="btn-ghost btn-sm" id="d1-test-btn" style="flex:1">Test</button>
+              <button type="button" class="btn-gold btn-sm" id="d1-save-btn" style="flex:1">Save D1</button>
+              ${info.configured ? `<button type="button" class="btn-danger btn-sm" id="d1-clear-btn">Clear</button>` : ""}
+            </div>
+          </div>
+        </details>
+        <div class="sync-row" style="margin-top:8px">
+          <button type="button" class="btn-gold btn-sm" id="d1-sync-now" style="flex:1" ${!info.configured || info.status === "syncing" ? "disabled" : ""}>
+            ${info.status === "syncing" ? "Syncing..." : "Sync D1"}
+          </button>
+        </div>
+      </section>
+    `;
+
+    const urlInput = container.querySelector("#d1-base-url");
+    const keyInput = container.querySelector("#d1-api-key");
+    const uidInput = container.querySelector("#d1-user-id");
+
+    container.querySelector("#d1-test-btn")?.addEventListener("click", async () => {
+      const btn = container.querySelector("#d1-test-btn");
+      btn.disabled = true;
+      btn.textContent = "Testing...";
+      try {
+        const res = await d1.testConnection({
+          baseUrl: urlInput.value.trim(),
+          apiKey: keyInput.value.trim(),
+          userId: uidInput.value.trim()
+        });
+        showToast(res.authChecked ? `D1 connected (${res.userId})` : "Worker reachable (add API key to sync)");
+      } catch (err) {
+        showToast(err?.message || "Connection failed");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Test";
+      }
+    });
+
+    container.querySelector("#d1-save-btn")?.addEventListener("click", () => {
+      try {
+        const apiKey = keyInput.value.trim();
+        d1.setConfig({
+          baseUrl: urlInput.value.trim(),
+          apiKey,
+          userId: uidInput.value.trim(),
+          enabled: Boolean(apiKey)
+        });
+        renderD1SyncSection(container);
+        if (apiKey) {
+          showToast("D1 sync saved — syncing...");
+          d1.syncNow().then(res => {
+            if (res.ok) {
+              render();
+              showToast(`D1 synced (↓${res.pulled} ↑${res.pushed})`);
+            } else if (res.error) {
+              showToast(res.error);
+            }
+          });
+        } else {
+          showToast("D1 URL saved (enter API key to enable sync)");
+        }
+      } catch (err) {
+        showToast(err?.message || "Invalid D1 settings");
+      }
+    });
+
+    container.querySelector("#d1-clear-btn")?.addEventListener("click", () => {
+      d1.clearConfig();
+      renderD1SyncSection(container);
+      showToast("D1 sync disconnected (local data kept)");
+    });
+
+    container.querySelector("#d1-sync-now")?.addEventListener("click", async () => {
+      const res = await d1.syncNow();
+      if (res.ok) {
+        render();
+        showToast(`D1 synced (↓${res.pulled} ↑${res.pushed})`);
+      } else if (res.offline) {
+        showToast("Offline — will sync when connected");
+      } else if (res.error) {
+        showToast(res.error);
+      }
+    });
+  }
+
   let quickStartModalActive = false;
 
   function markOnboardingDone() {
@@ -4052,6 +4229,7 @@
           : ""}
       </div>
       <div id="sf-cloud-sync-slot"></div>
+      <div id="sf-d1-sync-slot"></div>
       <div class="field" style="margin-top:12px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
           <label for="sf-backup" style="margin:0">Local JSON backup</label>
@@ -4078,6 +4256,7 @@
     const backupArea = sheet.querySelector("#sf-backup");
     const fileInput = sheet.querySelector("#sf-file");
     renderCloudSyncSection(sheet.querySelector("#sf-cloud-sync-slot"));
+    renderD1SyncSection(sheet.querySelector("#sf-d1-sync-slot"));
     sheet.querySelector("#sf-quickstart")?.addEventListener("click", () => openQuickStartGuide(0));
     sheet.querySelector("#sf-ios-install")?.addEventListener("click", openIosInstallModal);
 
@@ -5190,6 +5369,20 @@
       }
     });
     updateSyncStatusUI(window.ColdStartCloud.getStatus());
+  }
+
+  if (window.StoichD1 && typeof window.StoichD1.configureApp === "function") {
+    window.StoichD1.onStatusChange(updateD1SyncUI);
+    window.StoichD1.configureApp({
+      getState: () => state,
+      saveState,
+      mergeStates,
+      getUserId: () => window.ColdStartCloud?.getSession?.()?.user?.id || "",
+      onStateMerged: () => {
+        handleSyncedStateMerge();
+      }
+    });
+    updateD1SyncUI(window.StoichD1.getStatus());
   }
 
   if (window.ColdStartPomodoro && typeof window.ColdStartPomodoro.configure === "function") {

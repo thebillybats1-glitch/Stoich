@@ -291,7 +291,7 @@ app.get("/api/entries", async (c) => {
     const res = await c.env.DB.prepare(
       `SELECT ${ENTRY_COLUMNS} FROM module_entries
        WHERE user_id = ? AND module_id = ? AND updated_at > ?
-       ORDER BY updated_at ASC LIMIT ? OFFSET ?`
+       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
     )
       .bind(userId, parsedModule.data, since, page.limit, page.offset)
       .all<ModuleEntryRow>();
@@ -300,7 +300,7 @@ app.get("/api/entries", async (c) => {
     const res = await c.env.DB.prepare(
       `SELECT ${ENTRY_COLUMNS} FROM module_entries
        WHERE user_id = ? AND updated_at > ?
-       ORDER BY updated_at ASC LIMIT ? OFFSET ?`
+       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
     )
       .bind(userId, since, page.limit, page.offset)
       .all<ModuleEntryRow>();
