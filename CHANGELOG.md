@@ -2,6 +2,17 @@
 
 All notable changes to **Stoich** are documented in this file.
 
+## [v1.1.0] — 2026-12-26 — Connected Lab Workbench & Full Cloudflare D1 Sync
+
+### Highlights
+* **Smart Lab Note Scanner (`modules/lab-scan/`):** Added **`Lab Note → Actions`** mode alongside `Meter / Display` 7-segment OCR with multi-line detection for Buffer/pH (auto-matched to 13 lab buffers + temperature), titration `(mL, pH)` tables, Beer-Lambert calibration series + unknowns, molarity prep, dilutions, equations, formulas, durations, TODO tasks, and Orgo mechanism hints. Added session-level batch handoffs to PChem Titration & Beer-Lambert curves.
+* **Analytical Chemistry Upgrade (`modules/pchem/`):** Added exact quadratic **Strong/Weak Acid-Base pH** solver with temperature-adjusted $pK_w(T)$, **Titration Curve Analyzer** ($\Delta\text{pH}/\Delta V$ equivalence point $V_{eq}$ & interpolated half-eq $pK_a$ SVG plot), **Beer-Lambert OLS Calibration** ($A = \varepsilon b c$, $R^2$, unknown solver SVG plot), **Lab Readings actual-yield mass picker**, **D1 Compound Lookup** with offline cache (`stoich_compounds_cache_v1`), **Start $t_{1/2}$ Timer** on Kinetics, and full typed `receiveTransfer()` across all units.
+* **Live Note Action Chips (`www/noteActions.js`):** Debounced offline detector right inside **Log → Notes** surfacing one-tap chips to launch PChem calculators, Orgo decks, or Protocol timers.
+* **Unified Experiment Runs & Lab Report Dossier (`Log → Runs`):** Backward-compatible `state.experiments` + `activeExperimentId` linking readings, pinned calculations, and tasks under one active run with **Copy Lab Report** (Markdown), **Printable Report** (`.html` print-to-PDF), and **Share `.json`** run bundle exports.
+* **Full-App Cloudflare D1 Sync (`backend/` + `www/d1Sync.js`):** Migrated `shell_entries` table on `stoich-db` (`GET /api/shell`, `POST /api/shell/sync`), extended strict Zod schemas for lossless `pchem`, `orgo`, `lab-scan`, and `nutro` round-trips, enforced exact-match CORS origin allowlisting, added `, id ASC` pagination tie-breaking, and surfaced per-module pending counts in Settings.
+* **Orgo Cross-Links & Bench Timer Presets:** Added `receiveTransfer({ deckId, reactionId })` and **Add to Protocol** SM-2 due-card button in `modules/orgo/`, plus quick **Bench Timers** (`5m Reflux`, `15m Incubate`, `30m Hold`, `60m Cool`) inside **Protocol → Timers**.
+* **Tests:** Expanded Vitest suite to **`29/29` passing** (`15` PChem, `7` Orgo, `7` Lab Scanner).
+
 ## [v1.0.0] — 2026-12-26 — Stoich Initial Release (NUTRO LK Bioavailability Workbench)
 
 ### Highlights
