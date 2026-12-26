@@ -7,6 +7,7 @@
   const CFG_STORAGE_KEY = "stoich_d1_cfg";
   const META_STORAGE_KEY = "stoich_d1_meta";
   const REFS_STORAGE_KEY = "stoich_d1_refs";
+  const COMPOUNDS_CACHE_KEY = "stoich_compounds_cache_v1";
   const DEBOUNCE_MS = 2500;
   const PULL_LIMIT = 50;
   const PUSH_BATCH_SIZE = 50;
@@ -752,14 +753,48 @@
   }
 
   async function lookupCompounds(query = "", { limit = 20, offset = 0 } = {}) {
-    if (!isConfigured()) throw new Error("Configure Cloudflare D1 Sync first.");
+    const q = String(query || "").trim();
+    const cache = readJson(COMPOUNDS_CACHE_KEY, {}) || {};
+    const searchCache = () => {
+      const low = q.toLowerCase();
+      const all = Object.values(cache);
+      const hits = !low
+        ? all
+        : all.filter(c =>
+            String(c?.formula || "").toLowerCase() === low ||
+            String(c?.cas_number || "").toLowerCase() === low ||
+            String(c?.iupac_name || "").toLowerCase().startsWith(low) ||
+            String(c?.formula || "").toLowerCase().includes(low)
+          );
+      return { items: hits.slice(offset, offset + limit), cached: true, has_more: false };
+    };
+
+    if (!isConfigured() || (typeof navigator !== "undefined" && !navigator.onLine)) {
+      const cached = searchCache();
+      if (cached.items.length > 0) return cached;
+      if (!isConfigured()) throw new Error("Configure Cloudflare D1 Sync first.");
+      return cached;
+    }
+
     const params = new URLSearchParams();
-    if (query) params.set("q", String(query));
+    if (q) params.set("q", q);
     params.set("limit", String(Math.min(50, Math.max(1, Number(limit) || 20))));
     params.set("offset", String(Math.max(0, Number(offset) || 0)));
-    const { res, body } = await apiFetch(`/api/compounds?${params.toString()}`, { method: "GET" });
-    if (!res.ok) throw new Error(body?.error || `Compounds lookup failed (${res.status})`);
-    return body;
+    try {
+      const { res, body } = await apiFetch(`/api/compounds?${params.toString()}`, { method: "GET" });
+      if (!res.ok) throw new Error(body?.error || `Compounds lookup failed (${res.status})`);
+      if (Array.isArray(body?.items)) {
+        for (const item of body.items) {
+          if (item?.id) cache[item.id] = item;
+        }
+        writeJson(COMPOUNDS_CACHE_KEY, cache);
+      }
+      return body;
+    } catch (err) {
+      const cached = searchCache();
+      if (cached.items.length > 0) return cached;
+      throw err;
+    }
   }
 
   async function lookupFoods(query = "", { category = "", limit = 20, offset = 0 } = {}) {
@@ -836,6 +871,178 @@
     }
 
     return { applied, skipped, syncedMap };
+  }
+
+  /* -------------------- Full-App Shell Sync (shell_entries) -------------------- */
+  function extractShellEntriesFromState(state, userId) {
+    const entries = [];
+    if (!isPlainObject(state)) return entries;
+
+    if (isPlainObject(state.settings) && posInt(state.settings.updatedAt) > 0) {
+      entries.push({
+        id: makeScopedEntryId(userId, "shell", "setting", "default"),
+        entity_type: "setting",
+        title: clampStr(state.settings.name, 200, "Stoich Settings"),
+        updated_at: posInt(state.settings.updatedAt),
+        deleted_at: null,
+        payload: { ...state.settings }
+      });
+    }
+
+    const pushArray = (arr, entityType, labelFn) => {
+      if (!Array.isArray(arr)) return;
+      for (const item of arr) {
+        if (!isPlainObject(item) || !item.id) continue;
+        const ts = posInt(item.updatedAt);
+        if (!ts) continue;
+        entries.push({
+          id: makeScopedEntryId(userId, "shell", entityType, String(item.id)),
+          entity_type: entityType,
+          title: clampStr(labelFn(item), 200, entityType),
+          updated_at: ts,
+          deleted_at: posInt(item.deletedAt) || null,
+          payload: { ...item }
+        });
+      }
+    };
+
+    pushArray(state.habits, "habit", (h) => h.name || "Habit");
+    pushArray(state.todos, "todo", (t) => t.text || "Task");
+    pushArray(state.routines, "routine", (r) => r.name || "Routine");
+    pushArray(state.reminders, "reminder", (r) => r.task || "Reminder");
+    pushArray(state.experiments, "experiment", (e) => e.title || "Experiment");
+
+    if (isPlainObject(state.journal)) {
+      for (const [dayKey, entry] of Object.entries(state.journal)) {
+        if (!isPlainObject(entry)) continue;
+        const ts = posInt(entry.updatedAt);
+        if (!ts) continue;
+        entries.push({
+          id: makeScopedEntryId(userId, "shell", "journal", dayKey),
+          entity_type: "journal",
+          title: clampStr(`Lab Note · ${dayKey}`, 200, dayKey),
+          updated_at: ts,
+          deleted_at: null,
+          payload: { ...entry, _dayKey: dayKey }
+        });
+      }
+    }
+
+    return entries;
+  }
+
+  function applyRemoteShellEntriesToPatch(remoteRows, baseState) {
+    const patch = {
+      settings: baseState?.settings,
+      habits: [],
+      todos: [],
+      routines: [],
+      reminders: [],
+      experiments: [],
+      journal: {}
+    };
+    let hasChanges = false;
+    for (const row of remoteRows) {
+      if (!isPlainObject(row) || !isPlainObject(row.payload)) continue;
+      const p = row.payload;
+      const ts = posInt(row.updated_at);
+      if (!ts) continue;
+      hasChanges = true;
+      if (row.entity_type === "setting") {
+        patch.settings = { ...p, updatedAt: ts };
+      } else if (row.entity_type === "habit" && p.id) {
+        patch.habits.push({ ...p, updatedAt: ts, deletedAt: posInt(row.deleted_at) || null });
+      } else if (row.entity_type === "todo" && p.id) {
+        patch.todos.push({ ...p, updatedAt: ts, deletedAt: posInt(row.deleted_at) || null });
+      } else if (row.entity_type === "routine" && p.id) {
+        patch.routines.push({ ...p, updatedAt: ts, deletedAt: posInt(row.deleted_at) || null });
+      } else if (row.entity_type === "reminder" && p.id) {
+        patch.reminders.push({ ...p, updatedAt: ts, deletedAt: posInt(row.deleted_at) || null });
+      } else if (row.entity_type === "experiment" && p.id) {
+        patch.experiments.push({ ...p, updatedAt: ts, deletedAt: posInt(row.deleted_at) || null });
+      } else if (row.entity_type === "journal" && p._dayKey) {
+        const clean = { ...p, updatedAt: ts };
+        delete clean._dayKey;
+        patch.journal[p._dayKey] = clean;
+      }
+    }
+    return { patch, hasChanges };
+  }
+
+  async function pullAllShellSince(cfg, userId, initialSince) {
+    const items = [];
+    let offset = 0;
+    let maxUpdatedAt = initialSince;
+    for (let page = 0; page < 40; page++) {
+      const qs = new URLSearchParams({
+        since: String(initialSince),
+        limit: String(PULL_LIMIT),
+        offset: String(offset)
+      });
+      const { res, body } = await apiFetch(`/api/shell?${qs.toString()}`, { method: "GET", userId }, cfg);
+      if (res.status === 404) return { items: [], maxUpdatedAt: initialSince, unavailable: true };
+      if (!res.ok) throw new Error(body?.error || `Shell pull failed (${res.status})`);
+      const batch = Array.isArray(body?.items) ? body.items : [];
+      for (const row of batch) {
+        items.push(row);
+        const ts = posInt(row?.updated_at);
+        if (ts > maxUpdatedAt) maxUpdatedAt = ts;
+      }
+      if (!body?.has_more || batch.length === 0) break;
+      offset += batch.length;
+    }
+    return { items, maxUpdatedAt, unavailable: false };
+  }
+
+  async function pushShellInBatches(cfg, userId, entries) {
+    let applied = 0;
+    let skipped = 0;
+    const syncedMap = {};
+    for (let i = 0; i < entries.length; i += PUSH_BATCH_SIZE) {
+      const chunk = entries.slice(i, i + PUSH_BATCH_SIZE);
+      const { res, body } = await apiFetch(
+        "/api/shell/sync",
+        {
+          method: "POST",
+          userId,
+          body: JSON.stringify({ entries: chunk })
+        },
+        cfg
+      );
+      if (res.status === 404) return { applied: 0, skipped: 0, syncedMap: {} };
+      if (!res.ok) throw new Error(body?.error || `Shell push failed (${res.status})`);
+      applied += Number(body?.applied) || 0;
+      skipped += Number(body?.skipped) || 0;
+      for (const e of chunk) syncedMap[e.id] = e.updated_at;
+    }
+    return { applied, skipped, syncedMap };
+  }
+
+  function getDirtySummary() {
+    const empty = { pchem: 0, orgo: 0, lab: 0, nutro: 0, shell: 0, total: 0 };
+    if (typeof appHooks.getState !== "function") return empty;
+    const cfg = getConfig();
+    const userId = resolveEffectiveUserId(cfg);
+    const scopeKey = getScopeKey(cfg);
+    const meta = loadMeta();
+    const pushed = isPlainObject(meta.pushed[scopeKey]) ? meta.pushed[scopeKey] : {};
+    const st = appHooks.getState();
+
+    const modEntries = extractEntriesFromState(st, userId);
+    for (const e of modEntries) {
+      if (e.updated_at > posInt(pushed[e.id])) {
+        if (e.module_id === "pchem") empty.pchem++;
+        else if (e.module_id === "orgo") empty.orgo++;
+        else if (e.module_id === "lab-scan") empty.lab++;
+        else if (e.module_id === "nutro") empty.nutro++;
+      }
+    }
+    const shellEntries = extractShellEntriesFromState(st, userId);
+    for (const e of shellEntries) {
+      if (e.updated_at > posInt(pushed[e.id])) empty.shell++;
+    }
+    empty.total = empty.pchem + empty.orgo + empty.lab + empty.nutro + empty.shell;
+    return empty;
   }
 
   async function runSyncCycle() {
@@ -926,7 +1133,38 @@
         }
       }
 
-      // 3. Extract dirty local entries across all 4 modules and push in batches of <= 50
+      // 3. Also delta-sync shell entities (settings, habits, todos, routines, reminders, journal, experiments)
+      const shellScopeKey = `${scopeKey}#shell`;
+      const shellSince = nonNegInt(meta.cursors[shellScopeKey] || 0);
+      const shellPull = await pullAllShellSince(cfg, userId, shellSince);
+      if (!shellPull.unavailable && shellPull.items.length > 0) {
+        const { patch: shellPatch, hasChanges: hasShellChanges } = applyRemoteShellEntriesToPatch(
+          shellPull.items,
+          workingState
+        );
+        for (const row of shellPull.items) {
+          const ts = posInt(row?.updated_at);
+          if (!row?.id || ts <= 0) continue;
+          const p = isPlainObject(row.payload) ? row.payload : {};
+          const rawKey = row.entity_type === "setting" ? "default" : (row.entity_type === "journal" ? p._dayKey : p.id);
+          const trackIds = [row.id];
+          if (rawKey) trackIds.push(makeScopedEntryId(userId, "shell", row.entity_type, String(rawKey)));
+          for (const tid of trackIds) {
+            if (ts > posInt(scopePushed[tid])) scopePushed[tid] = ts;
+          }
+        }
+        if (hasShellChanges && typeof mergeFn === "function") {
+          const prevFullJson = JSON.stringify(workingState || {});
+          const mergedFull = mergeFn(workingState, { ...shellPatch, modules: workingState.modules });
+          if (JSON.stringify(mergedFull || {}) !== prevFullJson) {
+            workingState = mergedFull;
+            appHooks.saveState(mergedFull, { skipSyncQueue: true });
+            mergedChanged = true;
+          }
+        }
+      }
+
+      // 4. Extract dirty local module entries and push in batches of <= 50
       const candidateEntries = extractEntriesFromState(workingState, userId);
       const dirtyEntries = candidateEntries.filter((entry) => {
         const lastPushed = posInt(scopePushed[entry.id]);
@@ -939,13 +1177,27 @@
         Object.assign(scopePushed, pushResult.syncedMap);
       }
 
+      // 5. Extract dirty local shell entries and push in batches of <= 50
+      let shellPushResult = { applied: 0, skipped: 0, syncedMap: {} };
+      if (!shellPull.unavailable) {
+        const shellCandidates = extractShellEntriesFromState(workingState, userId);
+        const dirtyShell = shellCandidates.filter((entry) => entry.updated_at > posInt(scopePushed[entry.id]));
+        if (dirtyShell.length > 0) {
+          shellPushResult = await pushShellInBatches(cfg, userId, dirtyShell);
+          Object.assign(scopePushed, shellPushResult.syncedMap);
+        }
+        meta.cursors[shellScopeKey] = shellPull.maxUpdatedAt > 0
+          ? Math.max(shellSince, shellPull.maxUpdatedAt - 1)
+          : shellSince;
+      }
+
       // Advance cursor with 1ms overlap so concurrent same-ms writes are never missed (LWW is idempotent)
       const nextCursor = pull.maxUpdatedAt > 0 ? Math.max(since, pull.maxUpdatedAt - 1) : since;
       meta.cursors[scopeKey] = nextCursor;
       meta.pushed[scopeKey] = scopePushed;
       meta.lastSyncedAt = Date.now();
-      meta.lastPulledCount = pull.items.length;
-      meta.lastPushedCount = pushResult.applied;
+      meta.lastPulledCount = pull.items.length + shellPull.items.length;
+      meta.lastPushedCount = pushResult.applied + shellPushResult.applied;
       meta.lastRefCount = Object.keys(refsCache).length;
       saveMeta(meta);
 
@@ -956,9 +1208,9 @@
 
       return {
         ok: true,
-        pulled: pull.items.length,
-        pushed: pushResult.applied,
-        skipped: pushResult.skipped,
+        pulled: pull.items.length + shellPull.items.length,
+        pushed: pushResult.applied + shellPushResult.applied,
+        skipped: pushResult.skipped + shellPushResult.skipped,
         mergedChanged,
         refs: Object.keys(refsCache).length
       };
@@ -1050,13 +1302,16 @@
     lookupCompounds,
     lookupFoods,
     getReferenceEntries,
+    getDirtySummary,
     syncNow,
     queueSync,
     configureApp,
     __internal: {
       makeScopedEntryId,
       extractEntriesFromState,
-      applyRemoteEntriesToPatch
+      applyRemoteEntriesToPatch,
+      extractShellEntriesFromState,
+      applyRemoteShellEntriesToPatch
     }
   };
 })();

@@ -494,6 +494,7 @@
             units: c.units && typeof c.units === "object" ? cloneData(c.units) : {},
             resultSummary: clampStr(c.resultSummary || "", 400),
             note: clampStr(c.note || "", 1000),
+            experimentId: c.experimentId ? clampStr(c.experimentId, 64) : null,
             createdAt: toEpochMs(c.createdAt, Date.now()),
             updatedAt: toEpochMs(c.updatedAt, Date.now()),
             deletedAt: typeof c.deletedAt === "number" && Number.isFinite(c.deletedAt) ? c.deletedAt : null
@@ -649,6 +650,7 @@
             tempC: Number.isFinite(Number(r.tempC)) ? Number(r.tempC) : null,
             source: r.source === "ocr" ? "ocr" : "manual",
             note: clampStr(r.note || "", 500),
+            experimentId: r.experimentId ? clampStr(r.experimentId, 64) : null,
             timestamp: toEpochMs(r.timestamp, Date.now()),
             updatedAt: toEpochMs(r.updatedAt, Date.now()),
             deletedAt: typeof r.deletedAt === "number" && Number.isFinite(r.deletedAt) ? r.deletedAt : null
@@ -706,6 +708,7 @@
       pomodoro: normalizePomodoroSettings(rawSettings.pomodoro),
       onboardingDone: rawSettings.onboardingDone !== undefined ? Boolean(rawSettings.onboardingDone) : true,
       quickStartDismissed: Boolean(rawSettings.quickStartDismissed),
+      activeExperimentId: rawSettings.activeExperimentId ? clampStr(rawSettings.activeExperimentId, 64) : null,
       updatedAt: toEpochMs(rawSettings.updatedAt, fallbackTs)
     };
 
@@ -845,6 +848,21 @@
       }
     }
 
+    const experiments = Array.isArray(base.experiments)
+      ? base.experiments
+          .filter(e => e && typeof e === "object" && e.id)
+          .slice(0, 120)
+          .map(e => ({
+            id: clampStr(e.id, 64),
+            title: clampStr(e.title || "Untitled run", 100, "Untitled run"),
+            objective: clampStr(e.objective || "", 400),
+            status: e.status === "done" ? "done" : "active",
+            createdAt: toEpochMs(e.createdAt, fallbackTs),
+            updatedAt: toEpochMs(e.updatedAt, fallbackTs),
+            deletedAt: typeof e.deletedAt === "number" && Number.isFinite(e.deletedAt) ? e.deletedAt : null
+          }))
+      : [];
+
     const modules = normalizeModulesState(base.modules, base.nutro);
 
     return {
@@ -855,6 +873,7 @@
       routines,
       reminders,
       journal,
+      experiments,
       modules
     };
   }
@@ -963,6 +982,10 @@
       journal[day] = l && r ? cloneData(pickNewer(l, r)) : cloneData(l || r);
     }
 
+    const experiments = mergeById(local.experiments || [], remote.experiments || [], (l, r) =>
+      cloneData(pickNewer(l, r))
+    );
+
     const modules = mergeModulesStates(local.modules, remote.modules);
 
     return {
@@ -973,6 +996,7 @@
       routines,
       reminders,
       journal,
+      experiments,
       modules
     };
   }
@@ -988,8 +1012,10 @@
         pomodoro: normalizePomodoroSettings(null),
         onboardingDone: false,
         quickStartDismissed: false,
+        activeExperimentId: null,
         updatedAt: now
       },
+      experiments: [],
       habits: [
         {
           id: "hab_1",
@@ -1611,6 +1637,62 @@
     }
   }
 
+  function getActiveExperiment() {
+    const id = state.settings?.activeExperimentId;
+    if (!id) return null;
+    const found = (state.experiments || []).find(e => e.id === id && !e.deletedAt);
+    return found ? { id: found.id, title: found.title } : null;
+  }
+
+  function startLabTimer(opts) {
+    const task = clampStr(opts?.task || "Lab Timer", 80, "Lab Timer");
+    const durationMin = Math.min(240, Math.max(1, Math.round(Number(opts?.durationMin) || 15)));
+    routinesSubTab = "pomodoro";
+    navigateToTab("protocol", { recordHistory: true, subRoute: "timers" });
+    if (window.ColdStartPomodoro && typeof window.ColdStartPomodoro.openFromNotification === "function") {
+      window.ColdStartPomodoro.openFromNotification({ task, durationMin, autoStart: true });
+      showToast(`Started ${durationMin}m timer: ${task}`);
+    }
+  }
+
+  function addProtocolTask(text) {
+    const cleaned = clampStr(text || "", 160);
+    if (!cleaned) return false;
+    const now = Date.now();
+    const exp = getActiveExperiment();
+    state.todos.unshift({
+      id: uid("todo"),
+      text: exp ? `[${exp.title}] ${cleaned}`.slice(0, 160) : cleaned,
+      completed: false,
+      priority: "med",
+      category: "lab",
+      due: dateKey(),
+      dueDate: null,
+      hasReminder: false,
+      notificationId: 0,
+      completedAt: null,
+      updatedAt: now,
+      deletedAt: null
+    });
+    saveState();
+    showToast(`Added task: ${cleaned}`);
+    return true;
+  }
+
+  function getLabReadingsForBridge() {
+    return (ensureModulesContainer().lab?.readings || [])
+      .filter(r => !r.deletedAt)
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  }
+
+  async function lookupCompoundsForBridge(query) {
+    if (!window.StoichD1 || typeof window.StoichD1.lookupCompounds !== "function") {
+      throw new Error("D1 sync module unavailable");
+    }
+    const res = await window.StoichD1.lookupCompounds(query, { limit: 10 });
+    return Array.isArray(res?.items) ? res.items : [];
+  }
+
   function createModuleBridge(moduleId, initialSubRoute = "") {
     const meta = MODULE_REGISTRY[moduleId];
     const stateKey = meta ? meta.stateKey : moduleId;
@@ -1628,6 +1710,11 @@
       upsertProtocolHabits,
       appendToTodayLabNote,
       openModuleWithPayload,
+      startLabTimer,
+      addProtocolTask,
+      getLabReadings: getLabReadingsForBridge,
+      getActiveExperiment,
+      lookupCompounds: lookupCompoundsForBridge,
       initialSubRoute,
       onSubRouteChange: () => {}
     };
@@ -1939,12 +2026,32 @@
       r => !r.deletedAt && dateKey(new Date(r.timestamp || 0)) === today
     ).length;
 
+    const activeExp = getActiveExperiment();
+    const expList = (state.experiments || []).filter(e => !e.deletedAt);
+    const activeRunBar = `
+      <div class="card" style="padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <span class="wb-badge ${activeExp ? "wb-badge--live" : ""}">${activeExp ? "Active run" : "No active run"}</span>
+          <span style="font-size:13px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${activeExp ? esc(activeExp.title) : "Link readings, calcs & notes to one experiment"}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${expList.length > 0 ? `<select id="wb-run-select" aria-label="Select active experiment run" class="input" style="height:30px;padding:0 8px;font-size:12px;width:auto;max-width:170px">
+            <option value="">None</option>
+            ${expList.map(e => `<option value="${esc(e.id)}"${e.id === activeExp?.id ? " selected" : ""}>${esc(e.title)}</option>`).join("")}
+          </select>` : ""}
+          <button type="button" class="btn-ghost btn-sm" data-action="open-new-run">+ Run</button>
+          ${activeExp ? `<button type="button" class="btn-ghost btn-sm" data-action="open-run-dossier">Dossier →</button>` : ""}
+        </div>
+      </div>
+    `;
+
     return `
       <div class="wb-shell">
         <div class="wb-header">
           <h2 class="wb-title">Chemistry Workbench</h2>
           <p class="wb-subtitle">Local calculators, mechanism drills, and instrument capture</p>
         </div>
+        ${activeRunBar}
         <div class="wb-grid">
           <button type="button" class="wb-card" data-action="open-wb-module" data-module="pchem">
             <div class="wb-card-top">
@@ -2149,8 +2256,65 @@
     `;
   }
 
+  function renderDossierTab() {
+    const exps = (state.experiments || [])
+      .filter(e => !e.deletedAt)
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    const activeExp = getActiveExperiment();
+    const mods = ensureModulesContainer();
+
+    if (exps.length === 0) {
+      return `
+        <section class="readings-empty">
+          <h3 style="margin:0 0 6px;color:var(--text);font-size:16px">No experiment runs yet</h3>
+          <p style="margin:0 0 14px;font-size:13px">Create a run to automatically link scanned readings, PChem calculations, Protocol tasks, and Lab Notes into one exportable report.</p>
+          <button type="button" class="btn-gold btn-sm" data-action="open-new-run">+ Create experiment run</button>
+        </section>
+      `;
+    }
+
+    const cards = exps.map(exp => {
+      const readings = (mods.lab?.readings || []).filter(r => !r.deletedAt && (r.experimentId === exp.id || r.sessionTag === exp.title));
+      const calcs = (mods.pchem?.pinnedCalcs || []).filter(c => !c.deletedAt && c.experimentId === exp.id);
+      const isCurrent = activeExp?.id === exp.id;
+      return `
+        <section class="card" style="padding:14px;display:grid;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div>
+              <strong style="font-size:14px;color:var(--text)">${esc(exp.title)}</strong>
+              ${exp.objective ? `<div style="font-size:12px;color:var(--text-sec);margin-top:2px">${esc(exp.objective)}</div>` : ""}
+            </div>
+            <span class="wb-badge ${isCurrent ? "wb-badge--live" : ""}">${isCurrent ? "Active" : exp.status}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;color:var(--text-sec)">
+            <span class="wb-badge">${readings.length} reading${readings.length === 1 ? "" : "s"}</span>
+            <span class="wb-badge">${calcs.length} pinned calc${calcs.length === 1 ? "" : "s"}</span>
+          </div>
+          ${calcs.length > 0 ? `<div style="display:grid;gap:4px">${calcs.slice(0, 5).map(c => `<div style="font-size:12px;color:var(--text-sec)">• <strong>${esc(c.title)}:</strong> ${esc(c.resultSummary)}</div>`).join("")}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button type="button" class="btn-ghost btn-sm" data-action="set-active-run" data-id="${esc(exp.id)}">${isCurrent ? "Unset active" : "Set active"}</button>
+            <button type="button" class="btn-gold btn-sm" data-action="export-run-md" data-id="${esc(exp.id)}">Copy Lab Report</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="export-run-json" data-id="${esc(exp.id)}">Share .json</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="export-run-html" data-id="${esc(exp.id)}">Printable Report</button>
+            <button type="button" class="btn-ghost btn-sm" data-action="del-run" data-id="${esc(exp.id)}">Delete</button>
+          </div>
+        </section>
+      `;
+    }).join("");
+
+    return `
+      <div class="readings-wrap">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-gold btn-sm" data-action="open-new-run">+ New experiment run</button>
+        </div>
+        ${cards}
+      </div>
+    `;
+  }
+
   function renderLogTab() {
     const readingCount = (ensureModulesContainer().lab?.readings || []).filter(r => !r.deletedAt).length;
+    const expCount = (state.experiments || []).filter(e => !e.deletedAt).length;
     const segBar = `
       <div class="stoich-seg-bar" role="tablist" aria-label="Log sections">
         <button type="button" class="stoich-seg-btn ${logSubTab === "notes" ? "active" : ""}" data-action="set-log-subtab" data-subtab="notes">
@@ -2160,6 +2324,10 @@
           <span>Readings</span>
           <span class="stoich-seg-count">${readingCount}</span>
         </button>
+        <button type="button" class="stoich-seg-btn ${logSubTab === "dossier" ? "active" : ""}" data-action="set-log-subtab" data-subtab="dossier">
+          <span>Runs</span>
+          <span class="stoich-seg-count">${expCount}</span>
+        </button>
         <button type="button" class="stoich-seg-btn ${logSubTab === "score" ? "active" : ""}" data-action="set-log-subtab" data-subtab="score">
           <span>Score</span>
         </button>
@@ -2167,6 +2335,7 @@
     `;
     let body = "";
     if (logSubTab === "readings") body = renderLabReadingsTab();
+    else if (logSubTab === "dossier") body = renderDossierTab();
     else if (logSubTab === "score") body = renderScoreTab();
     else body = renderJournalTab();
     return segBar + body;
@@ -2676,7 +2845,15 @@
     `;
 
     if (routinesSubTab === "pomodoro" && window.ColdStartPomodoro) {
-      return `<div class="tab-wrap">${switcherHtml}${window.ColdStartPomodoro.renderView()}</div>`;
+      const benchPresets = `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" aria-label="Quick bench timers">
+          <button type="button" class="btn-ghost btn-sm" data-action="bench-timer" data-min="5" data-label="Reflux check">5m Reflux</button>
+          <button type="button" class="btn-ghost btn-sm" data-action="bench-timer" data-min="15" data-label="Incubation">15m Incubate</button>
+          <button type="button" class="btn-ghost btn-sm" data-action="bench-timer" data-min="30" data-label="Reaction hold">30m Hold</button>
+          <button type="button" class="btn-ghost btn-sm" data-action="bench-timer" data-min="60" data-label="Cooling / Extraction">60m Cool</button>
+        </div>
+      `;
+      return `<div class="tab-wrap">${switcherHtml}${benchPresets}${window.ColdStartPomodoro.renderView()}</div>`;
     }
 
     const today = dateKey();
@@ -2821,6 +2998,7 @@
             <label class="prompt-label" for="j-note">Lab notes</label>
             <textarea id="j-note" class="textarea" data-jfield="note"
               placeholder="Markdown tables, reagent prep, or observations">${esc(entry.note || "")}</textarea>
+            <div id="journal-action-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
           </div>
 
           <div class="journal-status">
@@ -3863,19 +4041,24 @@
     const badge = d1BadgeMeta(info);
     const refNote = info.lastRefCount > 0 ? ` · ${info.lastRefCount} ref` : "";
 
+    const dirty = typeof d1.getDirtySummary === "function" ? d1.getDirtySummary() : null;
+    const dirtyMeta = dirty && dirty.total > 0
+      ? ` · Pending: ${dirty.total} (shell ${dirty.shell}, pchem ${dirty.pchem}, orgo ${dirty.orgo}, lab ${dirty.lab})`
+      : "";
+
     container.innerHTML = `
       <section class="sync-card" aria-label="Cloudflare D1 Sync">
         <div class="sync-card-head">
-          <h4 class="sync-card-title">Module Sync (Cloudflare D1)</h4>
+          <h4 class="sync-card-title">Full-App Sync (Cloudflare D1)</h4>
           <span id="d1-live-badge" class="sync-badge ${badge.cls}">${esc(badge.label)}</span>
         </div>
         <p style="margin:0 0 10px;font-size:12px;color:var(--text-sec);line-height:1.45">
-          Delta-syncs Physical Chemistry, Organic Mechanisms, Lab Scanner, and NUTRO LK state via your Stoich Worker.
+          Delta-syncs Habits, Tasks, Notes, Runs, Physical Chemistry, Organic Mechanisms, Lab Scanner, and NUTRO LK via your Stoich Worker.
         </p>
         ${info.configured ? `
           <div class="sync-user-box">
             <div class="sync-user-email">${esc(info.userId)}</div>
-            <div id="d1-last-synced" class="sync-meta">Last synced: ${esc(d1.formatRelativeTime(info.lastSyncedAt))}${esc(refNote)}</div>
+            <div id="d1-last-synced" class="sync-meta">Last synced: ${esc(d1.formatRelativeTime(info.lastSyncedAt))}${esc(refNote)}${esc(dirtyMeta)}</div>
           </div>
         ` : ""}
         <div id="d1-sync-error" class="sync-msg sync-msg--error ${info.status === "error" && info.errorMessage ? "" : "hidden"}">${esc(info.errorMessage || "")}</div>
@@ -4400,9 +4583,172 @@
     main.querySelectorAll("[data-action='set-log-subtab']").forEach(el => {
       el.addEventListener("click", () => {
         const sub = el.dataset.subtab;
-        logSubTab = ["notes", "readings", "score"].includes(sub) ? sub : "notes";
+        logSubTab = ["notes", "readings", "dossier", "score"].includes(sub) ? sub : "notes";
         syncHashForCurrentTab();
         render();
+      });
+    });
+
+    main.querySelector("#wb-run-select")?.addEventListener("change", e => {
+      state.settings.activeExperimentId = e.target.value || null;
+      saveState(state.settings);
+      render();
+    });
+
+    main.querySelectorAll("[data-action='open-run-dossier']").forEach(el => {
+      el.addEventListener("click", () => {
+        logSubTab = "dossier";
+        navigateToTab("log", { recordHistory: true, subRoute: "dossier" });
+      });
+    });
+
+    main.querySelectorAll("[data-action='open-new-run']").forEach(el => {
+      el.addEventListener("click", () => {
+        openModal(`
+          <div class="modal-head">
+            <h3 class="modal-title">New experiment run</h3>
+            <button type="button" class="icon-btn icon-btn--sm" data-action="close-modal" aria-label="Close">${iconSvg("x")}</button>
+          </div>
+          <div class="field">
+            <label for="run-title">Run title</label>
+            <input id="run-title" class="input" type="text" maxlength="100" placeholder="Exp 04 — Acetic Acid Titration" />
+          </div>
+          <div class="field">
+            <label for="run-obj">Objective (optional)</label>
+            <textarea id="run-obj" class="textarea" rows="3" maxlength="400" placeholder="Determine molarity of unknown CH3COOH via potentiometric titration"></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-ghost" data-action="close-modal">Cancel</button>
+            <button type="button" class="btn-gold" id="run-save">Create &amp; set active</button>
+          </div>
+        `);
+        document.getElementById("run-save")?.addEventListener("click", () => {
+          const title = (document.getElementById("run-title")?.value || "").trim();
+          const objective = (document.getElementById("run-obj")?.value || "").trim();
+          if (!title) { showToast("Enter a run title"); return; }
+          const now = Date.now();
+          const exp = { id: uid("exp"), title, objective, status: "active", createdAt: now, updatedAt: now, deletedAt: null };
+          state.experiments = [exp, ...(state.experiments || [])];
+          state.settings.activeExperimentId = exp.id;
+          state.settings.updatedAt = now;
+          saveState();
+          closeModal();
+          render();
+          showToast(`Active run: ${title}`);
+        });
+      });
+    });
+
+    main.querySelectorAll("[data-action='set-active-run']").forEach(el => {
+      el.addEventListener("click", () => {
+        const id = el.dataset.id;
+        state.settings.activeExperimentId = state.settings.activeExperimentId === id ? null : id;
+        saveState(state.settings);
+        render();
+      });
+    });
+
+    main.querySelectorAll("[data-action='del-run']").forEach(el => {
+      el.addEventListener("click", () => {
+        const id = el.dataset.id;
+        const now = Date.now();
+        const found = (state.experiments || []).find(e => e.id === id);
+        if (!found) return;
+        found.deletedAt = now;
+        found.updatedAt = now;
+        if (state.settings.activeExperimentId === id) {
+          state.settings.activeExperimentId = null;
+          state.settings.updatedAt = now;
+        }
+        saveState();
+        render();
+        showToast("Run deleted");
+      });
+    });
+
+    const buildRunMarkdown = exp => {
+      const mods = ensureModulesContainer();
+      const readings = (mods.lab?.readings || []).filter(r => !r.deletedAt && (r.experimentId === exp.id || r.sessionTag === exp.title));
+      const calcs = (mods.pchem?.pinnedCalcs || []).filter(c => !c.deletedAt && c.experimentId === exp.id);
+      const lines = [`# ${exp.title}`, ""];
+      if (exp.objective) lines.push(`**Objective:** ${exp.objective}`, "");
+      lines.push(`**Date:** ${new Date(exp.createdAt).toLocaleDateString()}`, "");
+      if (calcs.length > 0) {
+        lines.push("## PChem Calculations", "");
+        for (const c of calcs) lines.push(`- **${c.title}:** ${c.resultSummary}`);
+        lines.push("");
+      }
+      if (readings.length > 0) {
+        lines.push(formatLabReadingsMdLocal(readings, "Lab Readings"), "");
+      }
+      return lines.join("\n");
+    };
+
+    main.querySelectorAll("[data-action='export-run-md']").forEach(el => {
+      el.addEventListener("click", () => {
+        const exp = (state.experiments || []).find(e => e.id === el.dataset.id && !e.deletedAt);
+        if (!exp) return;
+        const md = buildRunMarkdown(exp);
+        navigator.clipboard?.writeText(md).then(() => showToast("Copied lab report Markdown")).catch(() => showToast("Clipboard unavailable"));
+      });
+    });
+
+    main.querySelectorAll("[data-action='export-run-json']").forEach(el => {
+      el.addEventListener("click", () => {
+        const exp = (state.experiments || []).find(e => e.id === el.dataset.id && !e.deletedAt);
+        if (!exp) return;
+        const mods = ensureModulesContainer();
+        const bundle = {
+          version: SCHEMA_VERSION,
+          settings: state.settings,
+          habits: [],
+          todos: [],
+          routines: [],
+          reminders: [],
+          journal: {},
+          experiments: [exp],
+          modules: {
+            pchem: { pinnedCalcs: (mods.pchem?.pinnedCalcs || []).filter(c => c.experimentId === exp.id), customConstants: {} },
+            orgo: { deckProgress: {}, sm2Schedule: {} },
+            lab: { readings: (mods.lab?.readings || []).filter(r => r.experimentId === exp.id || r.sessionTag === exp.title) },
+            nutro: createDefaultNutroState()
+          }
+        };
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `stoich-run-${exp.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Exported shareable run bundle");
+      });
+    });
+
+    main.querySelectorAll("[data-action='export-run-html']").forEach(el => {
+      el.addEventListener("click", () => {
+        const exp = (state.experiments || []).find(e => e.id === el.dataset.id && !e.deletedAt);
+        if (!exp) return;
+        const md = buildRunMarkdown(exp);
+        const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(exp.title)}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;color:#111;line-height:1.5}pre{white-space:pre-wrap;background:#f5f6f8;padding:16px;border-radius:8px;font-family:ui-monospace,monospace;font-size:13px}@media print{button{display:none}}</style></head><body><button onclick="window.print()" style="margin-bottom:16px;padding:8px 14px">Print / Save PDF</button><pre>${esc(md)}</pre></body></html>`;
+        const blob = new Blob([html], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `stoich-report-${exp.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30)}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Saved printable report (.html)");
+      });
+    });
+
+    main.querySelectorAll("[data-action='bench-timer']").forEach(el => {
+      el.addEventListener("click", () => {
+        startLabTimer({ task: el.dataset.label || "Lab Timer", durationMin: Number(el.dataset.min) || 15 });
       });
     });
 
@@ -4420,10 +4766,13 @@
         const r = (ensureModulesContainer().lab?.readings || []).find(x => x.id === el.dataset.id && !x.deletedAt);
         if (r) {
           openModuleWithPayload("pchem", "", {
+            kind: "reading",
             value: r.value,
             unit: r.unit,
             sampleLabel: r.sampleLabel || r.sessionTag,
-            instrumentType: r.instrumentType
+            instrumentType: r.instrumentType,
+            tempC: r.tempC,
+            wavelengthNm: r.wavelengthNm
           });
         }
       });
@@ -4744,6 +5093,35 @@
         render();
       });
     });
+    const renderJournalActionChips = () => {
+      const slot = document.getElementById("journal-action-chips");
+      if (!slot || !window.StoichNoteActions) return;
+      const cur = state.journal[selectedJournalDate] || {};
+      const combined = [cur.win, cur.grateful, cur.focus, cur.note].filter(Boolean).join("\n");
+      const chips = window.StoichNoteActions.detectNoteActions(combined);
+      if (!chips.length) {
+        slot.innerHTML = "";
+        return;
+      }
+      slot.innerHTML = chips.map((c, idx) =>
+        `<button type="button" class="btn-ghost btn-sm" data-note-chip="${idx}" style="font-size:11.5px;border-color:var(--border-strong);color:var(--accent)">${esc(c.label)}</button>`
+      ).join("");
+      slot.querySelectorAll("[data-note-chip]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const chip = chips[Number(btn.dataset.noteChip)];
+          if (!chip) return;
+          if (chip.target === "timer") {
+            startLabTimer(chip.payload);
+          } else if (chip.target === "pchem" || chip.target === "orgo") {
+            openModuleWithPayload(chip.target, chip.subRoute || "", chip.payload);
+          }
+        });
+      });
+    };
+
+    let noteChipTimer = null;
+    renderJournalActionChips();
+
     main.querySelectorAll("[data-jfield]").forEach(el => {
       el.addEventListener("input", () => {
         const cur = state.journal[selectedJournalDate] || { mood: "", win: "", grateful: "", focus: "", note: "" };
@@ -4753,6 +5131,8 @@
         const words = [cur.win, cur.grateful, cur.focus, cur.note].join(" ").trim().split(/\s+/).filter(Boolean).length;
         const wc = document.getElementById("journal-word-count");
         if (wc) wc.textContent = `${words} ${words === 1 ? "word" : "words"}`;
+        if (noteChipTimer) clearTimeout(noteChipTimer);
+        noteChipTimer = setTimeout(renderJournalActionChips, 250);
       });
     });
 

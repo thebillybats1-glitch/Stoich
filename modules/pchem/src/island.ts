@@ -28,8 +28,20 @@ import {
   type TimeUnit,
 } from './engine/thermo_kinetics';
 import { COMMON_BUFFER_PKAS } from './data/pka_table';
-import { renderKineticsDecaySvg } from './svg_curve';
+import {
+  analyzeTitrationSeries,
+  fitBeerLambert,
+  parseXyPairsText,
+  solveAcidBasePH,
+  type AcidBaseMode,
+} from './engine/analytical';
+import {
+  renderBeerLambertSvg,
+  renderKineticsDecaySvg,
+  renderTitrationCurveSvg,
+} from './svg_curve';
 import type {
+  CompoundLookupItem,
   CustomConstant,
   LabTransferPayload,
   PchemCalcType,
@@ -132,6 +144,50 @@ interface PchemUIState {
   bufExtra: Array<[string, string]>;
   bufWarnings: string[];
   bufError: string | null;
+
+  // Exact Acid/Base pH
+  ab: {
+    mode: AcidBaseMode;
+    concM: string;
+    pKa: string;
+    tempC: string;
+  };
+  abResultText: string | null;
+  abExtra: Array<[string, string]>;
+  abWarning: string | null;
+  abError: string | null;
+
+  // Titration Curve Analyzer
+  titr: {
+    rawText: string;
+  };
+  titrResultText: string | null;
+  titrExtra: Array<[string, string]>;
+  titrSvg: string | null;
+  titrWarning: string | null;
+  titrError: string | null;
+
+  // Beer-Lambert Calibration
+  bl: {
+    rawText: string;
+    concUnit: string;
+    wavelengthNm: string;
+    unknownAbs: string;
+  };
+  blResultText: string | null;
+  blExtra: Array<[string, string]>;
+  blSvg: string | null;
+  blWarning: string | null;
+  blError: string | null;
+
+  // D1 Compound Lookup
+  cmpQuery: string;
+  cmpResults: CompoundLookupItem[];
+  cmpBusy: boolean;
+  cmpError: string | null;
+
+  // Kinetics timer helper
+  kinHalfLifeMin: number | null;
 
   // Gibbs
   gibbs: {
@@ -268,6 +324,45 @@ function createInitialUIState(): PchemUIState {
     bufWarnings: [],
     bufError: null,
 
+    ab: {
+      mode: 'weak_acid',
+      concM: '0.10',
+      pKa: '4.76',
+      tempC: '25',
+    },
+    abResultText: null,
+    abExtra: [],
+    abWarning: null,
+    abError: null,
+
+    titr: {
+      rawText: '0.0 mL  2.88\n12.5 mL  4.76\n20.0 mL  5.36\n24.5 mL  6.50\n25.5 mL  10.90\n30.0 mL  12.00',
+    },
+    titrResultText: null,
+    titrExtra: [],
+    titrSvg: null,
+    titrWarning: null,
+    titrError: null,
+
+    bl: {
+      rawText: '0.00  0.000\n0.10  0.148\n0.20  0.295\n0.40  0.588',
+      concUnit: 'mM',
+      wavelengthNm: '540',
+      unknownAbs: '0.355',
+    },
+    blResultText: null,
+    blExtra: [],
+    blSvg: null,
+    blWarning: null,
+    blError: null,
+
+    cmpQuery: '',
+    cmpResults: [],
+    cmpBusy: false,
+    cmpError: null,
+
+    kinHalfLifeMin: null,
+
     gibbs: {
       dG: '',
       dGUnit: 'kJ/mol',
@@ -358,6 +453,7 @@ function savePin(
   resultSummary: string
 ): void {
   const now = Date.now();
+  const activeExp = activeBridge?.getActiveExperiment?.() ?? null;
   const pin: PinnedCalc = {
     id: uid('pchem'),
     calcType,
@@ -366,6 +462,7 @@ function savePin(
     units,
     resultSummary,
     note: '',
+    experimentId: activeExp?.id ?? null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
@@ -658,6 +755,120 @@ function runBuffer(): void {
   }
 }
 
+function runAcidBase(): void {
+  try {
+    const res = solveAcidBasePH({
+      mode: ui.ab.mode,
+      concM: numOrNull(ui.ab.concM) ?? 0,
+      pKa: numOrNull(ui.ab.pKa),
+      tempC: numOrNull(ui.ab.tempC),
+    });
+    ui.abResultText = `pH = ${res.pH.toFixed(2)}`;
+    ui.abExtra = [
+      ['pOH', res.pOH.toFixed(2)],
+      ['[H⁺]', `${fmtNum(res.hConcM)} M`],
+      ['[OH⁻]', `${fmtNum(res.ohConcM)} M`],
+      ['pKw (T)', res.pKw.toFixed(2)],
+      ['Ionized', `${res.percentIonized.toFixed(2)}%`],
+    ];
+    ui.abWarning = res.usedApproximationWarning;
+    ui.abError = null;
+  } catch (err) {
+    ui.abResultText = null;
+    ui.abExtra = [];
+    ui.abWarning = null;
+    ui.abError = err instanceof Error ? err.message : 'Acid/base error';
+  }
+}
+
+function runTitration(): void {
+  try {
+    const parsed = parseXyPairsText(ui.titr.rawText).map((p) => ({
+      volumeMl: p.x,
+      pH: p.y,
+    }));
+    const res = analyzeTitrationSeries(parsed);
+    ui.titrResultText = `V_eq ≈ ${res.equivalenceVolMl.toFixed(2)} mL (pH ${res.equivalencePH.toFixed(2)})`;
+    ui.titrExtra = [
+      ['Points', String(res.points.length)],
+      ['Max ΔpH/ΔV', `${res.maxSlope.toFixed(2)} /mL`],
+      ['V½', `${res.halfEquivalenceVolMl.toFixed(2)} mL`],
+      ...(res.estimatedPka !== null
+        ? ([['Est. pKa (V½)', res.estimatedPka.toFixed(2)]] as Array<[string, string]>)
+        : []),
+    ];
+    ui.titrSvg = renderTitrationCurveSvg(res);
+    ui.titrWarning = res.warning;
+    ui.titrError = null;
+  } catch (err) {
+    ui.titrResultText = null;
+    ui.titrExtra = [];
+    ui.titrSvg = null;
+    ui.titrWarning = null;
+    ui.titrError = err instanceof Error ? err.message : 'Titration error';
+  }
+}
+
+function runBeerLambert(): void {
+  try {
+    const parsed = parseXyPairsText(ui.bl.rawText).map((p) => ({
+      conc: p.x,
+      abs: p.y,
+    }));
+    const res = fitBeerLambert(parsed, numOrNull(ui.bl.unknownAbs));
+    ui.blResultText =
+      res.solvedUnknownConc !== null
+        ? `Unknown = ${fmtNum(res.solvedUnknownConc)} ${ui.bl.concUnit}`
+        : `Slope (ε·b) = ${fmtNum(res.slope)} ${ui.bl.concUnit}⁻¹`;
+    ui.blExtra = [
+      ['Slope (ε·b)', fmtNum(res.slope)],
+      ['Intercept', fmtNum(res.intercept)],
+      ['R²', res.rSquared.toFixed(5)],
+      ...(ui.bl.wavelengthNm.trim()
+        ? ([['λ', `${ui.bl.wavelengthNm.trim()} nm`]] as Array<[string, string]>)
+        : []),
+    ];
+    ui.blSvg = renderBeerLambertSvg(res, ui.bl.concUnit || 'mM');
+    ui.blWarning = res.warning;
+    ui.blError = null;
+  } catch (err) {
+    ui.blResultText = null;
+    ui.blExtra = [];
+    ui.blSvg = null;
+    ui.blWarning = null;
+    ui.blError = err instanceof Error ? err.message : 'Beer-Lambert error';
+  }
+}
+
+async function runCompoundLookup(): Promise<void> {
+  if (!activeBridge?.lookupCompounds) {
+    ui.cmpError = 'Configure Cloudflare D1 Sync in Settings to search compounds.';
+    render();
+    return;
+  }
+  const q = ui.cmpQuery.trim();
+  if (!q) {
+    ui.cmpError = 'Enter a formula (H2SO4), CAS (64-17-5), or IUPAC prefix (eth).';
+    render();
+    return;
+  }
+  ui.cmpBusy = true;
+  ui.cmpError = null;
+  render();
+  try {
+    ui.cmpResults = await activeBridge.lookupCompounds(q);
+    if (ui.cmpResults.length === 0) {
+      ui.cmpError = `No D1 compounds matched "${q}".`;
+    }
+  } catch (err) {
+    ui.cmpResults = [];
+    ui.cmpError = err instanceof Error ? err.message : 'Compound lookup failed';
+  } finally {
+    ui.cmpBusy = false;
+    render();
+  }
+}
+
 function runGibbs(): void {
   try {
     const res = solveGibbs({
@@ -744,11 +955,14 @@ function runKinetics(): void {
       ['k Units', res.kUnitLabel],
     ];
     ui.kinSvg = renderKineticsDecaySvg(res);
+    const unitToMin = ui.kin.timeUnit === 'h' ? 60 : ui.kin.timeUnit === 's' ? 1 / 60 : 1;
+    ui.kinHalfLifeMin = Math.min(240, Math.max(1, Math.round(res.halfLife * unitToMin)));
     ui.kinError = null;
   } catch (err) {
     ui.kinResultText = null;
     ui.kinExtra = [];
     ui.kinSvg = null;
+    ui.kinHalfLifeMin = null;
     ui.kinError = err instanceof Error ? err.message : 'Kinetics error';
   }
 }
@@ -797,6 +1011,35 @@ function renderStoichTab(): string {
   const fRes = ui.formulaResult;
 
   return `
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <h3 class="pc-card-title">Compound Lookup (D1 + Offline Cache)</h3>
+        <span class="pc-formula-tag">MW · pKa · ΔHf°</span>
+      </div>
+      <div class="pc-input-group">
+        <input class="pc-input" data-bind="cmpQuery" aria-label="Search D1 compound by formula, CAS, or name" value="${esc(ui.cmpQuery)}" placeholder="H2SO4, 64-17-5, or eth" />
+        <button type="button" class="pc-btn pc-btn--primary" data-action="run-cmp-lookup" ${ui.cmpBusy ? 'disabled' : ''}>${ui.cmpBusy ? 'Searching…' : 'Lookup'}</button>
+      </div>
+      ${ui.cmpError ? `<div class="pc-hint" style="color:var(--text-sec)">${esc(ui.cmpError)}</div>` : ''}
+      ${ui.cmpResults.length > 0 ? `
+        <div style="display:grid;gap:8px;margin-top:8px">
+          ${ui.cmpResults.slice(0, 6).map((c, idx) => `
+            <div class="pc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div>
+                <div class="pc-stat-val" style="font-size:13px">${esc(c.iupac_name)} (${esc(c.formula)})</div>
+                <div class="pc-stat-lbl">CAS ${esc(c.cas_number)} · MW ${c.molar_mass} g/mol${c.pka !== null ? ` · pKa ${c.pka}` : ''}${c.thermo?.dHf_kJ_mol !== undefined ? ` · ΔHf° ${c.thermo.dHf_kJ_mol} kJ/mol` : ''}</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-mw" data-idx="${idx}">Use MW</button>
+                ${c.pka !== null ? `<button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-pka" data-idx="${idx}">Use pKa</button>` : ''}
+                ${c.thermo?.dHf_kJ_mol !== undefined ? `<button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-dhf" data-idx="${idx}">Use ΔHf°</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    </section>
+
     <section class="pc-card">
       <div class="pc-card-head">
         <h3 class="pc-card-title">Formula Parser &amp; Molar Mass</h3>
@@ -900,6 +1143,14 @@ function renderStoichTab(): string {
                 <input class="pc-input" data-bind="actualYieldAmount" value="${esc(ui.actualYieldAmount)}" placeholder="optional" />
                 <select class="pc-select" data-bind="actualYieldUnit">${renderOptions(['g', 'mg', 'kg', 'mol', 'mmol'], ui.actualYieldUnit)}</select>
               </div>
+              ${(() => {
+                const balRows = (activeBridge?.getLabReadings?.() || []).filter((r) => ['g', 'mg', 'kg'].includes(r.unit));
+                if (balRows.length === 0) return '';
+                return `<select class="pc-select" data-action="pick-lab-yield" aria-label="Pick actual yield mass from Lab Readings" style="width:100%;margin-top:6px">
+                  <option value="">Pick actual yield from Lab Readings…</option>
+                  ${balRows.slice(0, 10).map((r) => `<option value="${r.value}|${esc(r.unit)}">${r.value} ${esc(r.unit)} · ${esc(r.sampleLabel || r.sessionTag)}</option>`).join('')}
+                </select>`;
+              })()}
             </div>
           </div>
           <div class="pc-actions">
@@ -1146,6 +1397,124 @@ function renderSolutionsTab(): string {
           : ''
       }
     </section>
+
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <h3 class="pc-card-title">Exact Acid / Base pH</h3>
+        <span class="pc-formula-tag">Quadratic · pKw(T)</span>
+      </div>
+      <div class="pc-grid-2">
+        <div class="pc-field">
+          <label class="pc-label">System Type</label>
+          <select class="pc-select" data-bind="ab.mode" style="width:100%">
+            <option value="strong_acid"${ui.ab.mode === 'strong_acid' ? ' selected' : ''}>Strong acid</option>
+            <option value="strong_base"${ui.ab.mode === 'strong_base' ? ' selected' : ''}>Strong base</option>
+            <option value="weak_acid"${ui.ab.mode === 'weak_acid' ? ' selected' : ''}>Weak acid (pKa)</option>
+            <option value="weak_base"${ui.ab.mode === 'weak_base' ? ' selected' : ''}>Weak base (pKb)</option>
+          </select>
+        </div>
+        <div class="pc-field">
+          <label class="pc-label">Concentration (M)</label>
+          <input class="pc-input" data-bind="ab.concM" value="${esc(ui.ab.concM)}" placeholder="0.10" />
+        </div>
+        <div class="pc-field">
+          <label class="pc-label">${ui.ab.mode === 'weak_base' ? 'pKb' : 'pKa'} (weak only)</label>
+          <input class="pc-input" data-bind="ab.pKa" value="${esc(ui.ab.pKa)}" placeholder="4.76" />
+        </div>
+        <div class="pc-field">
+          <label class="pc-label">Temperature (°C)</label>
+          <input class="pc-input" data-bind="ab.tempC" value="${esc(ui.ab.tempC)}" placeholder="25" />
+        </div>
+      </div>
+      <div class="pc-actions">
+        <button type="button" class="pc-btn pc-btn--primary" data-action="run-ab">Solve pH</button>
+      </div>
+      ${ui.abError ? `<div class="pc-error">${esc(ui.abError)}</div>` : ''}
+      ${ui.abWarning ? `<div class="pc-warn">${esc(ui.abWarning)}</div>` : ''}
+      ${ui.abResultText ? `
+        <div class="pc-result">
+          <div class="pc-result-main">${esc(ui.abResultText)}</div>
+          <div class="pc-result-grid">
+            ${ui.abExtra.map(([k, v]) => `<div class="pc-stat"><div class="pc-stat-lbl">${esc(k)}</div><div class="pc-stat-val">${esc(v)}</div></div>`).join('')}
+          </div>
+          <div class="pc-actions">
+            <button type="button" class="pc-btn pc-btn--sm" data-action="pin-ab">Pin</button>
+            <button type="button" class="pc-btn pc-btn--sm" data-action="log-ab">Log to Notes</button>
+          </div>
+        </div>
+      ` : ''}
+    </section>
+
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <h3 class="pc-card-title">Titration Curve Analyzer</h3>
+        <span class="pc-formula-tag">ΔpH/ΔV · V_eq · pKa</span>
+      </div>
+      <div class="pc-field">
+        <label class="pc-label">Volume (mL) and pH pairs (one per line)</label>
+        <textarea class="pc-input" data-bind="titr.rawText" rows="5" style="min-height:96px;padding:8px 10px;resize:vertical;font-family:var(--font-mono);font-size:12px">${esc(ui.titr.rawText)}</textarea>
+      </div>
+      <div class="pc-actions">
+        <button type="button" class="pc-btn pc-btn--primary" data-action="run-titr">Analyze Titration</button>
+      </div>
+      ${ui.titrError ? `<div class="pc-error">${esc(ui.titrError)}</div>` : ''}
+      ${ui.titrWarning ? `<div class="pc-warn">${esc(ui.titrWarning)}</div>` : ''}
+      ${ui.titrResultText ? `
+        <div class="pc-result">
+          <div class="pc-result-main">${esc(ui.titrResultText)}</div>
+          <div class="pc-result-grid">
+            ${ui.titrExtra.map(([k, v]) => `<div class="pc-stat"><div class="pc-stat-lbl">${esc(k)}</div><div class="pc-stat-val">${esc(v)}</div></div>`).join('')}
+          </div>
+          ${ui.titrSvg || ''}
+          <div class="pc-actions">
+            <button type="button" class="pc-btn pc-btn--sm" data-action="pin-titr">Pin</button>
+            <button type="button" class="pc-btn pc-btn--sm" data-action="log-titr">Log to Notes</button>
+          </div>
+        </div>
+      ` : ''}
+    </section>
+
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <h3 class="pc-card-title">Beer-Lambert Calibration</h3>
+        <span class="pc-formula-tag">A = ε·b·c</span>
+      </div>
+      <div class="pc-grid-2">
+        <div class="pc-field">
+          <label class="pc-label">Wavelength λ (nm)</label>
+          <input class="pc-input" data-bind="bl.wavelengthNm" value="${esc(ui.bl.wavelengthNm)}" placeholder="540" />
+        </div>
+        <div class="pc-field">
+          <label class="pc-label">Unknown Abs (optional)</label>
+          <input class="pc-input" data-bind="bl.unknownAbs" value="${esc(ui.bl.unknownAbs)}" placeholder="0.355" />
+        </div>
+      </div>
+      <div class="pc-field">
+        <label class="pc-label">Standards (conc, Abs per line) · Unit</label>
+        <div style="display:grid;grid-template-columns:1fr 82px;gap:8px;align-items:start">
+          <textarea class="pc-input" data-bind="bl.rawText" rows="4" style="min-height:84px;padding:8px 10px;resize:vertical;font-family:var(--font-mono);font-size:12px">${esc(ui.bl.rawText)}</textarea>
+          <select class="pc-select" data-bind="bl.concUnit">${renderOptions(['uM', 'mM', 'M'], ui.bl.concUnit)}</select>
+        </div>
+      </div>
+      <div class="pc-actions">
+        <button type="button" class="pc-btn pc-btn--primary" data-action="run-bl">Fit Calibration</button>
+      </div>
+      ${ui.blError ? `<div class="pc-error">${esc(ui.blError)}</div>` : ''}
+      ${ui.blWarning ? `<div class="pc-warn">${esc(ui.blWarning)}</div>` : ''}
+      ${ui.blResultText ? `
+        <div class="pc-result">
+          <div class="pc-result-main">${esc(ui.blResultText)}</div>
+          <div class="pc-result-grid">
+            ${ui.blExtra.map(([k, v]) => `<div class="pc-stat"><div class="pc-stat-lbl">${esc(k)}</div><div class="pc-stat-val">${esc(v)}</div></div>`).join('')}
+          </div>
+          ${ui.blSvg || ''}
+          <div class="pc-actions">
+            <button type="button" class="pc-btn pc-btn--sm" data-action="pin-bl">Pin</button>
+            <button type="button" class="pc-btn pc-btn--sm" data-action="log-bl">Log to Notes</button>
+          </div>
+        </div>
+      ` : ''}
+    </section>
   `;
 }
 
@@ -1308,6 +1677,7 @@ function renderThermoTab(): string {
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-kin">Pin</button>
             <button type="button" class="pc-btn pc-btn--sm" data-action="log-kin">Log to Notes</button>
+            ${ui.kinHalfLifeMin && activeBridge?.startLabTimer ? `<button type="button" class="pc-btn pc-btn--sm" data-action="start-kin-timer">Start t½ Timer (${ui.kinHalfLifeMin}m)</button>` : ''}
           </div>
         </div>
       `
@@ -1558,11 +1928,21 @@ function associateFormLabels(root: HTMLElement): void {
 }
 
 function bindEvents(root: HTMLElement): void {
-  root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-bind]').forEach((el) => {
+  root.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-bind]').forEach((el) => {
     const evt = el.tagName === 'SELECT' ? 'change' : 'input';
     el.addEventListener(evt, () => {
       setNestedField(el.dataset.bind!, el.value);
     });
+  });
+
+  root.querySelector<HTMLSelectElement>('[data-action="pick-lab-yield"]')?.addEventListener('change', (e) => {
+    const val = (e.target as HTMLSelectElement).value;
+    if (val) {
+      const [num, unit] = val.split('|');
+      ui.actualYieldAmount = num;
+      if (['g', 'mg', 'kg'].includes(unit)) ui.actualYieldUnit = unit as AmountUnit;
+      render();
+    }
   });
 
   root.querySelectorAll<HTMLInputElement>('[data-reactant-amt]').forEach((el) => {
@@ -1808,6 +2188,59 @@ function bindEvents(root: HTMLElement): void {
           ui.kinResultText,
           ui.kinExtra
         );
+      } else if (action === 'run-cmp-lookup') {
+        void runCompoundLookup();
+      } else if (action === 'apply-cmp-mw') {
+        const c = ui.cmpResults[Number(el.dataset.idx)];
+        if (c) {
+          ui.formulaInput = c.formula;
+          ui.mol.formula = c.formula;
+          ui.mol.molarMass = String(c.molar_mass);
+          runFormula();
+          activeBridge?.showToast?.(`Loaded ${c.formula} (${c.molar_mass} g/mol)`);
+          render();
+        }
+      } else if (action === 'apply-cmp-pka') {
+        const c = ui.cmpResults[Number(el.dataset.idx)];
+        if (c && c.pka !== null) {
+          ui.buf.pKa = String(c.pka);
+          ui.ab.pKa = String(c.pka);
+          ui.tab = 'solutions';
+          activeBridge?.showToast?.(`Loaded ${c.iupac_name} pKa ${c.pka}`);
+          render();
+        }
+      } else if (action === 'apply-cmp-dhf') {
+        const c = ui.cmpResults[Number(el.dataset.idx)];
+        if (c && c.thermo?.dHf_kJ_mol !== undefined) {
+          ui.gibbs.dH = String(c.thermo.dHf_kJ_mol);
+          ui.gibbs.dHUnit = 'kJ/mol';
+          ui.tab = 'thermo';
+          activeBridge?.showToast?.(`Loaded ΔHf° = ${c.thermo.dHf_kJ_mol} kJ/mol`);
+          render();
+        }
+      } else if (action === 'run-ab') {
+        runAcidBase();
+        render();
+      } else if (action === 'pin-ab' && ui.abResultText) {
+        savePin('acid_base', `Acid/Base (${ui.ab.mode.replace('_', ' ')})`, { ...ui.ab }, {}, ui.abResultText);
+      } else if (action === 'log-ab' && ui.abResultText) {
+        logCalculationMarkdown(`Acid/Base pH (${ui.ab.mode.replace('_', ' ')})`, ui.abResultText, ui.abExtra);
+      } else if (action === 'run-titr') {
+        runTitration();
+        render();
+      } else if (action === 'pin-titr' && ui.titrResultText) {
+        savePin('titration', 'Titration Equivalence', { rawText: ui.titr.rawText }, {}, ui.titrResultText);
+      } else if (action === 'log-titr' && ui.titrResultText) {
+        logCalculationMarkdown('Titration Curve Analysis', ui.titrResultText, ui.titrExtra);
+      } else if (action === 'run-bl') {
+        runBeerLambert();
+        render();
+      } else if (action === 'pin-bl' && ui.blResultText) {
+        savePin('beer_lambert', `Beer-Lambert (${ui.bl.wavelengthNm || 'spec'} nm)`, { ...ui.bl }, { concUnit: ui.bl.concUnit }, ui.blResultText);
+      } else if (action === 'log-bl' && ui.blResultText) {
+        logCalculationMarkdown('Beer-Lambert Calibration', ui.blResultText, ui.blExtra);
+      } else if (action === 'start-kin-timer' && ui.kinHalfLifeMin) {
+        activeBridge?.startLabTimer?.({ task: `Kinetics t½ (Order ${ui.kin.order})`, durationMin: ui.kinHalfLifeMin });
       } else if (action === 'run-arr') {
         runArrhenius();
         render();
@@ -1948,21 +2381,133 @@ export function setSubRoute(subRoute: string): void {
 export function receiveTransfer(payload: unknown): void {
   if (!payload || typeof payload !== 'object') return;
   const p = payload as LabTransferPayload;
-  if (!Number.isFinite(p.value)) return;
+
+  if (p.kind === 'buffer') {
+    ui.tab = 'solutions';
+    if (p.pH !== null && p.pH !== undefined && Number.isFinite(p.pH)) ui.buf.pH = String(p.pH);
+    if (p.pKa !== null && p.pKa !== undefined && Number.isFinite(p.pKa)) ui.buf.pKa = String(p.pKa);
+    if (p.concUnit) {
+      ui.buf.acidUnit = p.concUnit;
+      ui.buf.baseUnit = p.concUnit;
+    }
+    if (p.acidConc !== null && p.acidConc !== undefined) ui.buf.acidConc = String(p.acidConc);
+    if (p.baseConc !== null && p.baseConc !== undefined) ui.buf.baseConc = String(p.baseConc);
+    if (p.pH !== null && p.pH !== undefined && p.pKa !== null && p.pKa !== undefined && p.acidConc && !p.baseConc) {
+      ui.buf.baseConc = '';
+    } else if (p.pH !== null && p.pH !== undefined && p.pKa !== null && p.pKa !== undefined && p.acidConc && p.baseConc) {
+      ui.buf.pH = '';
+    }
+    runBuffer();
+    const tempNote = p.tempC !== null && p.tempC !== undefined ? ` · ${p.tempC} °C` : '';
+    ui.transferNote = `Loaded buffer data (${p.label || 'Lab note'}${tempNote}) into Henderson-Hasselbalch solver.`;
+    render();
+    return;
+  }
+
+  if (p.kind === 'titration' && Array.isArray(p.points) && p.points.length >= 2) {
+    ui.tab = 'solutions';
+    ui.titr.rawText = p.points.map((pt) => `${pt.volumeMl} mL  ${pt.pH}`).join('\n');
+    runTitration();
+    ui.transferNote = `Loaded ${p.points.length} titration points (${p.label || 'Lab note'}) into Titration Analyzer.`;
+    render();
+    return;
+  }
+
+  if (p.kind === 'beer_lambert' && Array.isArray(p.standards) && p.standards.length >= 2) {
+    ui.tab = 'solutions';
+    ui.bl.rawText = p.standards.map((s) => `${s.conc}  ${s.abs}`).join('\n');
+    if (p.concUnit && ['uM', 'mM', 'M'].includes(p.concUnit)) ui.bl.concUnit = p.concUnit;
+    if (p.wavelengthNm !== null && p.wavelengthNm !== undefined) ui.bl.wavelengthNm = String(p.wavelengthNm);
+    if (p.unknownAbs !== null && p.unknownAbs !== undefined) ui.bl.unknownAbs = String(p.unknownAbs);
+    runBeerLambert();
+    ui.transferNote = `Loaded ${p.standards.length} calibration standards into Beer-Lambert curve.`;
+    render();
+    return;
+  }
+
+  if (p.kind === 'molarity') {
+    ui.tab = 'solutions';
+    if (p.mass !== null && p.mass !== undefined) ui.mol.mass = String(p.mass);
+    if (p.massUnit) ui.mol.massUnit = p.massUnit;
+    if (p.volume !== null && p.volume !== undefined) ui.mol.volume = String(p.volume);
+    if (p.volumeUnit) ui.mol.volumeUnit = p.volumeUnit;
+    if (p.formula) {
+      ui.mol.formula = p.formula;
+      try {
+        ui.mol.molarMass = parseFormula(p.formula).molarMass.toFixed(3);
+      } catch {}
+    }
+    ui.mol.molarity = '';
+    runMolarity();
+    ui.transferNote = `Loaded solution prep (${p.formula || p.label || 'Lab note'}) into Molarity calculator.`;
+    render();
+    return;
+  }
+
+  if (p.kind === 'dilution') {
+    ui.tab = 'solutions';
+    if (p.c1 !== null && p.c1 !== undefined) ui.dil.c1 = String(p.c1);
+    if (p.c1Unit) ui.dil.c1Unit = p.c1Unit;
+    if (p.v1 !== null && p.v1 !== undefined) ui.dil.v1 = String(p.v1);
+    if (p.v1Unit) ui.dil.v1Unit = p.v1Unit;
+    if (p.v2 !== null && p.v2 !== undefined) ui.dil.v2 = String(p.v2);
+    if (p.v2Unit) ui.dil.v2Unit = p.v2Unit;
+    ui.dil.c2 = p.c2 !== null && p.c2 !== undefined ? String(p.c2) : '';
+    if (p.c2Unit) ui.dil.c2Unit = p.c2Unit;
+    runDilution();
+    ui.transferNote = `Loaded dilution (${p.label || 'Lab note'}) into C₁V₁ = C₂V₂ calculator.`;
+    render();
+    return;
+  }
+
+  if (p.kind === 'formula') {
+    ui.tab = 'stoich';
+    ui.formulaInput = p.formula;
+    runFormula();
+    ui.transferNote = `Parsed formula ${p.formula} from Lab Note.`;
+    render();
+    return;
+  }
+
+  if (p.kind === 'equation') {
+    ui.tab = 'stoich';
+    ui.eqInput = p.equation;
+    runBalance();
+    ui.transferNote = `Balanced equation from Lab Note.`;
+    render();
+    return;
+  }
+
+  if (!('value' in p) || !Number.isFinite(p.value)) return;
   const unit = String(p.unit || '').trim();
+  const lowUnit = unit.toLowerCase();
   const label = p.sampleLabel ? `${p.sampleLabel}: ` : '';
 
-  if (unit === 'g' || unit === 'mg' || unit === 'kg' || unit === 'ug') {
+  if (unit === 'g' || unit === 'mg' || unit === 'kg' || unit === 'ug' || unit === 'µg') {
     ui.tab = 'solutions';
     ui.mol.mass = String(p.value);
-    ui.mol.massUnit = unit as MassUnit;
+    ui.mol.massUnit = (unit === 'µg' ? 'ug' : unit) as MassUnit;
     ui.mol.molarity = '';
     ui.transferNote = `Loaded balance reading (${label}${p.value} ${unit}) into Molarity mass.`;
-  } else if (unit.toLowerCase() === 'ph') {
+  } else if (lowUnit === 'ph') {
     ui.tab = 'solutions';
     ui.buf.pH = String(p.value);
     ui.buf.baseConc = '';
-    ui.transferNote = `Loaded pH meter reading (${label}pH ${p.value}) into Buffer calculator.`;
+    if (p.tempC !== null && p.tempC !== undefined) ui.ab.tempC = String(p.tempC);
+    const trisNote = p.tempC !== null && p.tempC !== undefined && Math.abs(p.tempC - 25) > 2
+      ? ` (Temp ${p.tempC} °C — check Tris dpKa/dT ≈ −0.028/°C)`
+      : '';
+    ui.transferNote = `Loaded pH meter reading (${label}pH ${p.value}${trisNote}) into Buffer calculator.`;
+  } else if (unit === 'mL' || unit === 'uL' || unit === 'µL' || unit === 'L') {
+    ui.tab = 'solutions';
+    ui.dil.v1 = String(p.value);
+    ui.dil.v1Unit = (unit === 'µL' ? 'uL' : unit) as VolumeUnit;
+    ui.transferNote = `Loaded volume (${label}${p.value} ${unit}) into Dilution V₁.`;
+  } else if (unit === 'Abs' || unit === '%T') {
+    ui.tab = 'solutions';
+    ui.bl.unknownAbs = String(p.value);
+    if (p.wavelengthNm !== null && p.wavelengthNm !== undefined) ui.bl.wavelengthNm = String(p.wavelengthNm);
+    ui.transferNote = `Loaded spectrophotometer reading (${label}${p.value} ${unit}) into Beer-Lambert unknown.`;
   } else if (unit === '°C' || unit === 'C' || unit === 'K') {
     ui.tab = 'thermo';
     ui.gibbs.T = String(p.value);

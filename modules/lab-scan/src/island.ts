@@ -1,6 +1,8 @@
 import './lab_scan.css';
 import {
   parseInstrumentOcrText,
+  parseLabNoteText,
+  type LabNoteAction,
   type ParsedReadingCandidate,
 } from './engine/parser';
 import {
@@ -57,10 +59,13 @@ function fmtStat(n: number): string {
 }
 
 interface LabScanUI {
+  scanMode: 'meter' | 'note';
   cameraActive: boolean;
   cameraError: string | null;
   ocrBusy: boolean;
   rawOcrInput: string;
+  noteInput: string;
+  noteActions: LabNoteAction[];
   candidates: ParsedReadingCandidate[];
 
   // Confirm / Manual entry form
@@ -87,10 +92,13 @@ let syncedState: LabSyncedState = { readings: [] };
 let mediaStream: MediaStream | null = null;
 
 let ui: LabScanUI = {
+  scanMode: 'meter',
   cameraActive: false,
   cameraError: null,
   ocrBusy: false,
   rawOcrInput: '',
+  noteInput: '',
+  noteActions: [],
   candidates: [],
   value: '',
   unit: 'g',
@@ -127,6 +135,17 @@ function applyCandidate(c: ParsedReadingCandidate, src: 'ocr' | 'manual' = 'ocr'
 }
 
 function handleParsedRawOcr(rawText: string, src: 'ocr' | 'manual'): void {
+  if (ui.scanMode === 'note') {
+    ui.noteInput = rawText;
+    const parsedNote = parseLabNoteText(rawText);
+    ui.noteActions = parsedNote.actions;
+    activeBridge?.showToast?.(
+      parsedNote.actions.length > 0
+        ? `Detected ${parsedNote.actions.length} chemistry action${parsedNote.actions.length === 1 ? '' : 's'}`
+        : 'No structured chemistry actions detected — try adding units, pH, or formulas'
+    );
+    return;
+  }
   ui.rawOcrInput = rawText;
   const parsed = parseInstrumentOcrText(rawText);
   ui.candidates = parsed.candidates;
@@ -137,6 +156,81 @@ function handleParsedRawOcr(rawText: string, src: 'ocr' | 'manual'): void {
     );
   } else {
     activeBridge?.showToast?.('No numeric instrument reading found — enter manually');
+  }
+}
+
+function dispatchNoteAction(action: LabNoteAction): void {
+  if (action.kind === 'buffer') {
+    activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
+      kind: 'buffer',
+      pH: action.pH,
+      pKa: action.pKa,
+      baseConc: action.baseConc,
+      acidConc: action.acidConc,
+      concUnit: action.concUnit,
+      tempC: action.tempC,
+      label: action.matchedBufferName || 'Lab note',
+    });
+  } else if (action.kind === 'titration') {
+    activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
+      kind: 'titration',
+      points: action.points,
+      tempC: action.tempC,
+      label: 'Lab note titration',
+    });
+  } else if (action.kind === 'beer_lambert') {
+    activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
+      kind: 'beer_lambert',
+      wavelengthNm: action.wavelengthNm,
+      standards: action.standards,
+      concUnit: action.concUnit,
+      unknownAbs: action.unknownAbs,
+      label: 'Lab note spec',
+    });
+  } else if (action.kind === 'molarity') {
+    activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
+      kind: 'molarity',
+      mass: action.mass,
+      massUnit: action.massUnit,
+      volume: action.volume,
+      volumeUnit: action.volumeUnit,
+      formula: action.formula,
+      label: 'Lab note prep',
+    });
+  } else if (action.kind === 'dilution') {
+    activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
+      kind: 'dilution',
+      c1: action.c1,
+      c1Unit: action.c1Unit,
+      v1: action.v1,
+      v1Unit: action.v1Unit,
+      c2: action.c2,
+      c2Unit: action.c2Unit,
+      v2: action.v2,
+      v2Unit: action.v2Unit,
+      label: 'Lab note dilution',
+    });
+  } else if (action.kind === 'formula') {
+    activeBridge?.openModuleWithPayload?.('pchem', 'stoich', {
+      kind: 'formula',
+      formula: action.formula,
+    });
+  } else if (action.kind === 'equation') {
+    activeBridge?.openModuleWithPayload?.('pchem', 'stoich', {
+      kind: 'equation',
+      equation: action.equation,
+    });
+  } else if (action.kind === 'timer') {
+    activeBridge?.startLabTimer?.({ task: action.task, durationMin: action.durationMin });
+  } else if (action === null) {
+    return;
+  } else if (action.kind === 'task') {
+    activeBridge?.addProtocolTask?.(action.text);
+  } else if (action.kind === 'orgo') {
+    activeBridge?.openModuleWithPayload?.('orgo', '', {
+      deckId: action.deckId,
+      query: action.query,
+    });
   }
 }
 
@@ -310,6 +404,53 @@ function render(): void {
 
   activeContainer.innerHTML = `
     <div id="lab-scan-root">
+      <div class="ls-chip-row" role="tablist" aria-label="Scanner mode" style="margin-bottom:2px">
+        <button type="button" class="ls-chip${ui.scanMode === 'meter' ? ' is-active' : ''}" role="tab" aria-selected="${ui.scanMode === 'meter'}" data-action="set-mode" data-mode="meter" style="${ui.scanMode === 'meter' ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : ''}">Meter / Display</button>
+        <button type="button" class="ls-chip${ui.scanMode === 'note' ? ' is-active' : ''}" role="tab" aria-selected="${ui.scanMode === 'note'}" data-action="set-mode" data-mode="note" style="${ui.scanMode === 'note' ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : ''}">Lab Note → Actions</button>
+      </div>
+
+      ${ui.scanMode === 'note' ? `
+      <section class="ls-card">
+        <div class="ls-row">
+          <div>
+            <h3 class="ls-title">Lab note scanner and smart router</h3>
+            <p class="ls-sub">Scan a notebook/whiteboard or paste notes to jump directly into PChem pH, titration, Beer-Lambert, molarity, Orgo decks, timers, or tasks.</p>
+          </div>
+          <span class="ls-meta ${nativeAvailable ? 'ls-meta--ok' : ''}">${nativeAvailable ? 'ML Kit offline' : 'Text & paste'}</span>
+        </div>
+
+        ${nativeAvailable ? `
+        <div class="ls-actions">
+          <button type="button" class="ls-btn ls-btn--primary" data-action="native-camera-ocr" ${ui.ocrBusy ? 'disabled' : ''}>${ui.ocrBusy ? 'Scanning…' : 'Scan note page'}</button>
+        </div>` : ''}
+
+        <div class="ls-field">
+          <label class="ls-label" for="ls-note-scan">Lab note text</label>
+          <textarea id="ls-note-scan" name="noteInput" class="ls-input ls-input--prose" data-bind="noteInput" rows="5" style="min-height:112px;resize:vertical;padding:10px 12px" placeholder="Example:&#10;Acetate buffer pH 4.94 at 25.0 °C&#10;0.10 M CH3COOH and 0.15 M NaOAc&#10;1.245 g NaCl in 250 mL&#10;Stir 15 min&#10;TODO: calibrate pH probe 4.01/7.00">${esc(ui.noteInput)}</textarea>
+        </div>
+
+        <div class="ls-actions">
+          <button type="button" class="ls-btn ls-btn--primary" data-action="analyze-note">Detect chemistry actions</button>
+          <button type="button" class="ls-btn" data-action="save-scanned-note">Save to today's Lab Note</button>
+          <button type="button" class="ls-btn" data-action="clear-note">Clear</button>
+        </div>
+
+        ${ui.noteActions.length > 0 ? `
+          <div style="display:grid;gap:8px;margin-top:6px">
+            <span class="ls-label">Detected actions (${ui.noteActions.length})</span>
+            ${ui.noteActions.map((a, idx) => `
+              <div class="ls-reading-row" style="align-items:center">
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--text)">${esc(a.label)}</div>
+                  <div class="ls-sub" style="font-size:11.5px">${esc(a.summary)}</div>
+                </div>
+                <button type="button" class="ls-btn ls-btn--sm ls-btn--primary" data-action="run-note-action" data-idx="${idx}">Open →</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </section>
+      ` : `
       <section class="ls-card">
         <div class="ls-row">
           <div>
@@ -444,6 +585,7 @@ function render(): void {
           <button type="button" class="ls-btn" data-action="clear-form">Clear</button>
         </div>
       </section>
+      `}
 
       <section class="ls-card">
         <div class="ls-row">
@@ -520,6 +662,16 @@ function render(): void {
                 `
                   )
                   .join('')}
+                ${grp.readings.filter((r) => r.unit.toLowerCase() === 'ph').length >= 2 || grp.readings.filter((r) => r.unit === 'Abs').length >= 2 ? `
+                  <div class="ls-actions" style="margin-top:6px">
+                    ${grp.readings.filter((r) => r.unit.toLowerCase() === 'ph').length >= 2
+                      ? `<button type="button" class="ls-btn ls-btn--sm" data-action="send-session-titration" data-session="${esc(grp.sessionTag)}">Plot pH readings in Titration →</button>`
+                      : ''}
+                    ${grp.readings.filter((r) => r.unit === 'Abs').length >= 2
+                      ? `<button type="button" class="ls-btn ls-btn--sm" data-action="send-session-bl" data-session="${esc(grp.sessionTag)}">Send Abs readings to Beer-Lambert →</button>`
+                      : ''}
+                  </div>
+                ` : ''}
               </div>
             `
                 )
@@ -537,7 +689,7 @@ function bindEvents(
   filteredReadings: LabReading[],
   scopeLabel: string
 ): void {
-  root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-bind]').forEach((el) => {
+  root.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-bind]').forEach((el) => {
     const evt = el.tagName === 'SELECT' ? 'change' : 'input';
     el.addEventListener(evt, () => {
       const key = el.dataset.bind as keyof LabScanUI;
@@ -549,7 +701,64 @@ function bindEvents(
   root.querySelectorAll<HTMLElement>('[data-action]').forEach((el) => {
     el.addEventListener('click', () => {
       const action = el.dataset.action;
-      if (action === 'start-cam') {
+      if (action === 'set-mode') {
+        ui.scanMode = el.dataset.mode === 'note' ? 'note' : 'meter';
+        if (ui.scanMode === 'note') stopCamera();
+        render();
+      } else if (action === 'analyze-note') {
+        ui.noteActions = parseLabNoteText(ui.noteInput).actions;
+        if (ui.noteActions.length === 0) {
+          activeBridge?.showToast?.('No structured chemistry actions detected');
+        }
+        render();
+      } else if (action === 'save-scanned-note') {
+        const text = ui.noteInput.trim();
+        if (!text) {
+          activeBridge?.showToast?.('Enter or scan note text first');
+          return;
+        }
+        activeBridge?.appendToTodayLabNote?.(`### Scanned Lab Note\n\n${text}`);
+      } else if (action === 'clear-note') {
+        ui.noteInput = '';
+        ui.noteActions = [];
+        render();
+      } else if (action === 'run-note-action') {
+        const act = ui.noteActions[Number(el.dataset.idx)];
+        if (act) dispatchNoteAction(act);
+      } else if (action === 'send-session-titration') {
+        const tag = el.dataset.session || 'General';
+        const phRows = (syncedState.readings || [])
+          .filter((r) => !r.deletedAt && ((r.sessionTag || '').trim() || 'General') === tag && r.unit.toLowerCase() === 'ph')
+          .sort((a, b) => a.timestamp - b.timestamp);
+        const pts = phRows.map((r, i) => {
+          const volMatch = (r.sampleLabel + ' ' + r.note).match(/(\d+(?:\.\d+)?)\s*mL\b/i);
+          return { volumeMl: volMatch ? Number(volMatch[1]) : i * 5, pH: r.value };
+        });
+        const tempRow = phRows.find((r) => r.tempC !== null);
+        activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
+          kind: 'titration',
+          points: pts,
+          tempC: tempRow?.tempC ?? null,
+          label: tag,
+        });
+      } else if (action === 'send-session-bl') {
+        const tag = el.dataset.session || 'General';
+        const absRows = (syncedState.readings || [])
+          .filter((r) => !r.deletedAt && ((r.sessionTag || '').trim() || 'General') === tag && r.unit === 'Abs')
+          .sort((a, b) => a.timestamp - b.timestamp);
+        const stds = absRows.map((r, i) => {
+          const cMatch = (r.sampleLabel + ' ' + r.note).match(/(\d+(?:\.\d+)?)\s*(?:uM|µM|mM|M)\b/i);
+          return { conc: cMatch ? Number(cMatch[1]) : i * 0.1, abs: r.value };
+        });
+        const wl = absRows.find((r) => r.wavelengthNm !== null)?.wavelengthNm ?? null;
+        activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
+          kind: 'beer_lambert',
+          wavelengthNm: wl,
+          standards: stds,
+          concUnit: 'mM',
+          label: tag,
+        });
+      } else if (action === 'start-cam') {
         void startLiveViewfinder();
       } else if (action === 'stop-cam') {
         stopCamera();
@@ -588,17 +797,19 @@ function bindEvents(
         const now = Date.now();
         const wl = ui.wavelengthNm.trim() ? Number(ui.wavelengthNm.trim()) : null;
         const tc = ui.tempC.trim() ? Number(ui.tempC.trim()) : null;
+        const activeExp = activeBridge?.getActiveExperiment?.() ?? null;
         const reading: LabReading = {
           id: uid(),
           value: val,
           unit: ui.unit || 'g',
           instrumentType: ui.instrumentType,
           sampleLabel: ui.sampleLabel.trim(),
-          sessionTag: ui.sessionTag.trim() || 'General',
+          sessionTag: ui.sessionTag.trim() || activeExp?.title || 'General',
           wavelengthNm: wl !== null && Number.isFinite(wl) ? wl : null,
           tempC: tc !== null && Number.isFinite(tc) ? tc : null,
           source: ui.source,
           note: ui.note.trim(),
+          experimentId: activeExp?.id ?? null,
           timestamp: now,
           updatedAt: now,
           deletedAt: null,
@@ -625,10 +836,13 @@ function bindEvents(
         const r = (syncedState.readings || []).find((x) => x.id === id && !x.deletedAt);
         if (r && activeBridge?.openModuleWithPayload) {
           activeBridge.openModuleWithPayload('pchem', '', {
+            kind: 'reading',
             value: r.value,
             unit: r.unit,
             sampleLabel: r.sampleLabel || r.sessionTag,
             instrumentType: r.instrumentType,
+            tempC: r.tempC,
+            wavelengthNm: r.wavelengthNm,
           });
         }
       } else if (action === 'export-md-note') {

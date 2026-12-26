@@ -17,6 +17,7 @@ const PRECACHE_ASSETS = [
   "./styles.css",
   "./sync.js",
   "./d1Sync.js",
+  "./noteActions.js",
   "./smartTaskParser.js",
   "./notificationService.js",
   "./pomodoro.js",

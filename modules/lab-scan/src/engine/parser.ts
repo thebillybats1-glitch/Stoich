@@ -237,3 +237,385 @@ export function parseInstrumentOcrText(rawText: string): OcrParseResult {
     best: sorted[0] ?? null,
   };
 }
+
+/* -------------------- Multi-line Lab Note Action Parser -------------------- */
+export type LabNoteAction =
+  | {
+      kind: 'buffer';
+      label: string;
+      summary: string;
+      pH: number | null;
+      pKa: number | null;
+      baseConc: number | null;
+      acidConc: number | null;
+      concUnit: 'uM' | 'mM' | 'M';
+      tempC: number | null;
+      matchedBufferName: string | null;
+    }
+  | {
+      kind: 'titration';
+      label: string;
+      summary: string;
+      points: Array<{ volumeMl: number; pH: number }>;
+      tempC: number | null;
+    }
+  | {
+      kind: 'beer_lambert';
+      label: string;
+      summary: string;
+      wavelengthNm: number | null;
+      standards: Array<{ conc: number; abs: number }>;
+      concUnit: string;
+      unknownAbs: number | null;
+    }
+  | {
+      kind: 'molarity';
+      label: string;
+      summary: string;
+      mass: number | null;
+      massUnit: 'ug' | 'mg' | 'g' | 'kg';
+      volume: number | null;
+      volumeUnit: 'uL' | 'mL' | 'L';
+      formula: string;
+    }
+  | {
+      kind: 'dilution';
+      label: string;
+      summary: string;
+      c1: number | null;
+      c1Unit: 'uM' | 'mM' | 'M';
+      v1: number | null;
+      v1Unit: 'uL' | 'mL' | 'L';
+      c2: number | null;
+      c2Unit: 'uM' | 'mM' | 'M';
+      v2: number | null;
+      v2Unit: 'uL' | 'mL' | 'L';
+    }
+  | {
+      kind: 'formula';
+      label: string;
+      summary: string;
+      formula: string;
+    }
+  | {
+      kind: 'equation';
+      label: string;
+      summary: string;
+      equation: string;
+    }
+  | {
+      kind: 'timer';
+      label: string;
+      summary: string;
+      durationMin: number;
+      task: string;
+    }
+  | {
+      kind: 'task';
+      label: string;
+      summary: string;
+      text: string;
+    }
+  | {
+      kind: 'orgo';
+      label: string;
+      summary: string;
+      deckId: 'sn2' | 'sn1' | 'e2' | 'e1' | 'addition' | 'eas';
+      query: string;
+    };
+
+export interface LabNoteParseResult {
+  rawText: string;
+  actions: LabNoteAction[];
+}
+
+const KNOWN_BUFFERS: Array<{ match: RegExp; name: string; pKa: number }> = [
+  { match: /\b(?:h3po4|phosphat(?:e|e\s*1))\b/i, name: 'Phosphate (pKa1)', pKa: 2.15 },
+  { match: /\b(?:citrat(?:e)?)\b/i, name: 'Citrate (pKa2)', pKa: 4.76 },
+  { match: /\b(?:formate|hcooh|formic)\b/i, name: 'Formate', pKa: 3.75 },
+  { match: /\b(?:acetate|acetic|ch3cooh|naoac|hoac)\b/i, name: 'Acetate', pKa: 4.76 },
+  { match: /\bmes\b/i, name: 'MES', pKa: 6.15 },
+  { match: /\b(?:bicarbonate|h2co3|hco3)\b/i, name: 'Bicarbonate (pKa1)', pKa: 6.35 },
+  { match: /\b(?:pbs|h2po4|hpo4|phosphate)\b/i, name: 'Phosphate (pKa2)', pKa: 7.2 },
+  { match: /\bmops\b/i, name: 'MOPS', pKa: 7.2 },
+  { match: /\bhepes\b/i, name: 'HEPES', pKa: 7.55 },
+  { match: /\btris\b/i, name: 'Tris', pKa: 8.07 },
+  { match: /\bborate\b/i, name: 'Borate', pKa: 9.24 },
+  { match: /\b(?:ammonium|nh4)\b/i, name: 'Ammonium', pKa: 9.25 },
+  { match: /\bcarbonate\b/i, name: 'Carbonate (pKa2)', pKa: 10.33 },
+];
+
+const ORGO_KEYWORDS: Array<{
+  match: RegExp;
+  deckId: 'sn2' | 'sn1' | 'e2' | 'e1' | 'addition' | 'eas';
+  label: string;
+}> = [
+  { match: /\b(?:sn2|williamson|nacn|nal|backside)\b/i, deckId: 'sn2', label: 'SN2 Mechanisms' },
+  { match: /\b(?:sn1|solvolysis|carbocation)\b/i, deckId: 'sn1', label: 'SN1 Mechanisms' },
+  { match: /\b(?:e2|t-?buok|zaitsev|hofmann|dehydrohalogenation)\b/i, deckId: 'e2', label: 'E2 Elimination' },
+  { match: /\b(?:e1|dehydration)\b/i, deckId: 'e1', label: 'E1 Elimination' },
+  { match: /\b(?:markovnikov|roor|peroxide|hbr|br2|alkene\s+add)\b/i, deckId: 'addition', label: 'Alkene Addition' },
+  { match: /\b(?:eas|friedel|nitration|bromination|benzene|hno3)\b/i, deckId: 'eas', label: 'EAS Aromatic' },
+];
+
+function normConcUnit(raw: string): 'uM' | 'mM' | 'M' {
+  const low = raw.toLowerCase();
+  if (low === 'um' || low === 'µm') return 'uM';
+  if (low === 'mm') return 'mM';
+  return 'M';
+}
+
+function normVolUnit(raw: string): 'uL' | 'mL' | 'L' {
+  const low = raw.toLowerCase();
+  if (low === 'ul' || low === 'µl') return 'uL';
+  if (low === 'ml') return 'mL';
+  return 'L';
+}
+
+function normMassUnit(raw: string): 'ug' | 'mg' | 'g' | 'kg' {
+  const low = raw.toLowerCase();
+  if (low === 'ug' || low === 'µg') return 'ug';
+  if (low === 'mg') return 'mg';
+  if (low === 'kg') return 'kg';
+  return 'g';
+}
+
+/**
+ * Parse multi-line lab notes, whiteboard OCR, or pasted text into structured
+ * cross-module chemistry actions (PChem Buffer/pH, Titration, Beer-Lambert,
+ * Molarity, Dilution, Formula, Equation, Timers, Tasks, and Orgo links).
+ */
+export function parseLabNoteText(rawText: string): LabNoteParseResult {
+  const text = String(rawText ?? '').replace(/\r/g, '\n');
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const actions: LabNoteAction[] = [];
+
+  // Shared auxiliary temperature & wavelength
+  const tempMatch = text.match(/([+-]?\d+(?:\.\d+)?)\s*°\s*C\b/i);
+  const auxTempC = tempMatch ? Number(tempMatch[1]) : null;
+  const wlMatch = text.match(/(\d{3,4}(?:\.\d+)?)\s*nm\b/i);
+  const auxWavelengthNm =
+    wlMatch && Number(wlMatch[1]) >= 180 && Number(wlMatch[1]) <= 1200
+      ? Number(wlMatch[1])
+      : null;
+
+  // 1. Titration volume/pH series (e.g., "12.5 mL  4.76", "25.0 mL: pH 8.72", "12.5, 4.76")
+  const titrationPts: Array<{ volumeMl: number; pH: number }> = [];
+  for (const line of lines) {
+    const m = line.match(
+      /^(\d+(?:\.\d+)?)\s*mL\s*(?:[:;,=\-–—→]|\s+)\s*(?:pH\s*[:=]?\s*)?(\d+(?:\.\d+)?)(?:\s*pH)?\b/i
+    );
+    if (m) {
+      const vol = Number(m[1]);
+      const ph = Number(m[2]);
+      if (Number.isFinite(vol) && vol >= 0 && vol <= 5000 && Number.isFinite(ph) && ph >= 0 && ph <= 14) {
+        titrationPts.push({ volumeMl: vol, pH: ph });
+      }
+    }
+  }
+  if (titrationPts.length >= 2) {
+    actions.push({
+      kind: 'titration',
+      label: `Plot Titration (${titrationPts.length} pts)`,
+      summary: `${titrationPts[0].volumeMl}–${titrationPts[titrationPts.length - 1].volumeMl} mL · Find V_eq & pKa`,
+      points: titrationPts,
+      tempC: auxTempC,
+    });
+  }
+
+  // 2. Beer-Lambert series (e.g., "0.20 mM -> 0.412 Abs", "0.10 M  0.145 Abs", "unknown 0.289 Abs")
+  const blStandards: Array<{ conc: number; abs: number }> = [];
+  let blConcUnit = 'mM';
+  let blUnknownAbs: number | null = null;
+  for (const line of lines) {
+    const unk = line.match(/\b(?:unk|unknown|sample)\b[^\d+-]*([+-]?\d+(?:\.\d+)?)\s*(?:Abs|AU|OD)\b/i);
+    if (unk && Number.isFinite(Number(unk[1]))) {
+      blUnknownAbs = Number(unk[1]);
+      continue;
+    }
+    const m = line.match(
+      /(\d+(?:\.\d+)?)\s*(uM|µM|mM|M)\s*(?:[:;,=\-–—→]|\s+)\s*(?:Abs\s*[:=]?\s*)?([+-]?\d+(?:\.\d+)?)\s*(?:Abs|AU|OD)\b/i
+    );
+    if (m) {
+      const conc = Number(m[1]);
+      const abs = Number(m[3]);
+      if (Number.isFinite(conc) && conc >= 0 && Number.isFinite(abs) && abs >= -0.5 && abs <= 5) {
+        blConcUnit = normConcUnit(m[2]);
+        blStandards.push({ conc, abs });
+      }
+    }
+  }
+  if (blStandards.length >= 2) {
+    actions.push({
+      kind: 'beer_lambert',
+      label: `Beer-Lambert Fit (${blStandards.length} stds${auxWavelengthNm ? ` · ${auxWavelengthNm} nm` : ''})`,
+      summary: `OLS slope ε·b & R²${blUnknownAbs !== null ? ` · Solve unknown (${blUnknownAbs} Abs)` : ''}`,
+      wavelengthNm: auxWavelengthNm,
+      standards: blStandards,
+      concUnit: blConcUnit,
+      unknownAbs: blUnknownAbs,
+    });
+  }
+
+  // 3. Buffer / pH block
+  const phMatch =
+    text.match(/\bpH\s*[:=]?\s*(\d+(?:\.\d+)?)\b/i) ??
+    text.match(/(\d+(?:\.\d+)?)\s*pH\b/i);
+  const pkaMatch = text.match(/\bpKa\s*[:=]?\s*([+-]?\d+(?:\.\d+)?)\b/i);
+  const matchedBuf = KNOWN_BUFFERS.find((b) => b.match.test(text)) ?? null;
+  const concMatches = Array.from(
+    text.matchAll(/(\d+(?:\.\d+)?)\s*(uM|µM|mM|M)\b/g)
+  );
+  if (phMatch || pkaMatch || matchedBuf) {
+    const pHVal = phMatch ? Number(phMatch[1]) : null;
+    const validPh = pHVal !== null && pHVal >= 0 && pHVal <= 14 ? pHVal : null;
+    const pKaVal = pkaMatch ? Number(pkaMatch[1]) : matchedBuf?.pKa ?? null;
+    const acidConc = concMatches[0] ? Number(concMatches[0][1]) : null;
+    const baseConc = concMatches[1] ? Number(concMatches[1][1]) : null;
+    const concUnit = concMatches[0] ? normConcUnit(concMatches[0][2]) : 'M';
+    if (validPh !== null || pKaVal !== null) {
+      const parts: string[] = [];
+      if (validPh !== null) parts.push(`pH ${validPh}`);
+      if (pKaVal !== null) parts.push(`pKa ${pKaVal}`);
+      if (matchedBuf) parts.push(matchedBuf.name);
+      if (acidConc !== null && baseConc !== null) parts.push(`${acidConc}/${baseConc} ${concUnit}`);
+      if (auxTempC !== null) parts.push(`${auxTempC} °C`);
+      actions.push({
+        kind: 'buffer',
+        label: `Buffer / pH (${validPh !== null ? `pH ${validPh}` : matchedBuf?.name ?? `pKa ${pKaVal}`})`,
+        summary: parts.join(' · '),
+        pH: validPh,
+        pKa: pKaVal,
+        baseConc,
+        acidConc,
+        concUnit,
+        tempC: auxTempC,
+        matchedBufferName: matchedBuf?.name ?? null,
+      });
+    }
+  }
+
+  // 4. Dilution line (e.g., "10 mL of 2.0 M HCl -> 100 mL" or "2.0 M -> 0.25 M in 500 mL")
+  const dilMatch = text.match(
+    /(\d+(?:\.\d+)?)\s*(uL|µL|mL|L)\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*(uM|µM|mM|M)\b[^.\n]{0,40}?(?:->|→|to|in)\s*(\d+(?:\.\d+)?)\s*(uL|µL|mL|L)\b/i
+  );
+  if (dilMatch) {
+    actions.push({
+      kind: 'dilution',
+      label: 'Dilution (C1V1 = C2V2)',
+      summary: `${dilMatch[1]} ${normVolUnit(dilMatch[2])} of ${dilMatch[3]} ${normConcUnit(dilMatch[4])} → ${dilMatch[5]} ${normVolUnit(dilMatch[6])}`,
+      v1: Number(dilMatch[1]),
+      v1Unit: normVolUnit(dilMatch[2]),
+      c1: Number(dilMatch[3]),
+      c1Unit: normConcUnit(dilMatch[4]),
+      v2: Number(dilMatch[5]),
+      v2Unit: normVolUnit(dilMatch[6]),
+      c2: null,
+      c2Unit: normConcUnit(dilMatch[4]),
+    });
+  }
+
+  // 5. Molarity prep line (e.g., "1.245 g NaCl in 250 mL")
+  const molMatch = text.match(
+    /(\d+(?:\.\d+)?)\s*(ug|µg|mg|kg|g)\s*(?:of\s+)?([A-Z][a-z]?(?:\d+)?(?:[A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*)*(?:[·.]\d*H2O)?)?\s+(?:in|to)\s+(\d+(?:\.\d+)?)\s*(uL|µL|mL|L)\b/
+  );
+  if (molMatch) {
+    const formula = (molMatch[3] || '').trim();
+    actions.push({
+      kind: 'molarity',
+      label: `Molarity (${molMatch[1]} ${normMassUnit(molMatch[2])}${formula ? ` ${formula}` : ''})`,
+      summary: `in ${molMatch[4]} ${normVolUnit(molMatch[5])}${formula ? ' · Auto MW' : ''}`,
+      mass: Number(molMatch[1]),
+      massUnit: normMassUnit(molMatch[2]),
+      volume: Number(molMatch[4]),
+      volumeUnit: normVolUnit(molMatch[5]),
+      formula,
+    });
+  }
+
+  // 6. Chemical equation (e.g., "H2 + O2 -> H2O")
+  for (const line of lines) {
+    if (/(?:->|→|⇌)/.test(line) && /[A-Z][a-z]?\d*/.test(line) && !/\bmL\b|\bAbs\b|\bM\b\s*->/i.test(line)) {
+      const cleanedEq = line.replace(/^eq(?:uation)?\s*[:=]\s*/i, '').trim();
+      if (cleanedEq.includes('+') || /\d/.test(cleanedEq)) {
+        actions.push({
+          kind: 'equation',
+          label: 'Balance Equation',
+          summary: cleanedEq.slice(0, 72),
+          equation: cleanedEq.replace(/→/g, '->'),
+        });
+        break;
+      }
+    }
+  }
+
+  // 7. Standalone chemical formulas (up to 2)
+  const seenFormulas = new Set<string>();
+  const formulaRegex = /\b((?:[A-Z][a-z]?\d*){2,}(?:[·.]\d*H2O)?|[A-Z][a-z]?\((?:[A-Z][a-z]?\d*)+\)\d+)\b/g;
+  for (const m of text.matchAll(formulaRegex)) {
+    const f = m[1];
+    if (/^(?:PH|OD|AU|AT|IN|TO|IF|ON|OK|NO|ID|SD|MW|UV|IR|GC|LC|MS|NMR|TLC|PCR|PBS|MES|MOPS|Tris|HEPES|EDTA|DMSO|EtOAc|EtOH|MeOH|SN|EA|RSD|ATC|MAX|MIN|CAL|HOLD|MODE|AUTO|ZERO|UNIT|H2O2)$/i.test(f)) {
+      if (f !== 'H2O2') continue;
+    }
+    if (seenFormulas.has(f)) continue;
+    seenFormulas.add(f);
+    actions.push({
+      kind: 'formula',
+      label: `Molar Mass · ${f}`,
+      summary: 'Parse formula & elemental composition',
+      formula: f,
+    });
+    if (seenFormulas.size >= 2) break;
+  }
+
+  // 8. Timer durations (e.g., "incubate 15 min", "stir for 30 min", "reflux 2 h")
+  const timerMatch = text.match(
+    /(?:(?:stir|heat|reflux|incubate|cool|wait|dry|centrifuge|shake|hold|mix)\s+(?:for\s+)?)?(\d{1,3})\s*(min(?:ute)?s?|hrs?|hours?)\b/i
+  );
+  if (timerMatch) {
+    const qty = Number(timerMatch[1]);
+    const isHr = /^h/i.test(timerMatch[2]);
+    const durationMin = Math.min(240, Math.max(1, isHr ? qty * 60 : qty));
+    actions.push({
+      kind: 'timer',
+      label: `Start ${durationMin}m Lab Timer`,
+      summary: timerMatch[0].trim().slice(0, 64),
+      durationMin,
+      task: timerMatch[0].trim().slice(0, 64),
+    });
+  }
+
+  // 9. Actionable TODO lines
+  for (const line of lines) {
+    const todo = line.match(/^(?:TODO|TASK|ACTION|\[\s*\])\s*[:\-]?\s*(.+)$/i);
+    if (todo && todo[1].trim()) {
+      const taskText = todo[1].trim().slice(0, 120);
+      actions.push({
+        kind: 'task',
+        label: 'Add to Protocol Tasks',
+        summary: taskText,
+        text: taskText,
+      });
+      if (actions.filter((a) => a.kind === 'task').length >= 3) break;
+    }
+  }
+
+  // 10. Orgo mechanism deck hints
+  for (const rule of ORGO_KEYWORDS) {
+    if (rule.match.test(text)) {
+      actions.push({
+        kind: 'orgo',
+        label: `Drill ${rule.label}`,
+        summary: 'Open matching reaction deck in Organic Mechanisms',
+        deckId: rule.deckId,
+        query: text.slice(0, 60),
+      });
+      break;
+    }
+  }
+
+  return { rawText: text, actions };
+}

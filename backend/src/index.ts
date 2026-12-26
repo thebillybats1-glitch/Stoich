@@ -1,6 +1,11 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { ModuleIdSchema, SyncBatchSchema } from "./schemas";
+import {
+  ModuleIdSchema,
+  ShellEntityTypeSchema,
+  ShellSyncBatchSchema,
+  SyncBatchSchema,
+} from "./schemas";
 
 type AppContext = {
   Bindings: Env;
@@ -43,6 +48,16 @@ interface ModuleEntryRow {
   user_id: string;
   module_id: string;
   entry_type: string;
+  title: string;
+  payload_json: string;
+  updated_at: number;
+  deleted_at: number | null;
+}
+
+interface ShellEntryRow {
+  id: string;
+  user_id: string;
+  entity_type: string;
   title: string;
   payload_json: string;
   updated_at: number;
@@ -396,6 +411,134 @@ app.post("/api/entries/sync", async (c) => {
       skipped,
     })
   );
+
+  return c.json({
+    user_id: userId,
+    synced_at: Date.now(),
+    applied,
+    skipped,
+    results,
+  });
+});
+
+// GET /api/shell?type=&since=<unix_ms>&limit=50&offset=0
+// Delta sync for shell entities (settings, habits, todos, routines, reminders, journal, experiments)
+app.get("/api/shell", async (c) => {
+  const page = parsePagination(c.req.query("limit"), c.req.query("offset"), MAX_LIMIT);
+  if ("error" in page) return c.json({ error: page.error }, 400);
+
+  const rawSince = c.req.query("since");
+  const since = rawSince === undefined || rawSince === "" ? 0 : Number(rawSince);
+  if (!Number.isInteger(since) || since < 0) {
+    return c.json({ error: "since must be a non-negative Unix timestamp in milliseconds" }, 400);
+  }
+
+  const rawType = c.req.query("type")?.trim();
+  const userId = c.get("userId");
+  let results: ShellEntryRow[];
+
+  if (rawType) {
+    const parsedType = ShellEntityTypeSchema.safeParse(rawType);
+    if (!parsedType.success) {
+      return c.json({ error: "Invalid entity type" }, 400);
+    }
+    const res = await c.env.DB.prepare(
+      `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
+       FROM shell_entries
+       WHERE user_id = ? AND entity_type = ? AND updated_at > ?
+       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+    )
+      .bind(userId, parsedType.data, since, page.limit, page.offset)
+      .all<ShellEntryRow>();
+    results = res.results;
+  } else {
+    const res = await c.env.DB.prepare(
+      `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
+       FROM shell_entries
+       WHERE user_id = ? AND updated_at > ?
+       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+    )
+      .bind(userId, since, page.limit, page.offset)
+      .all<ShellEntryRow>();
+    results = res.results;
+  }
+
+  const items = results.map(({ payload_json, ...rest }) => ({
+    ...rest,
+    payload: safeJsonParse(payload_json),
+  }));
+  const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
+
+  return c.json({
+    user_id: userId,
+    items,
+    next_since: nextSince,
+    limit: page.limit,
+    offset: page.offset,
+    has_more: items.length === page.limit,
+  });
+});
+
+// POST /api/shell/sync
+// Batch LWW upsert for full-app shell entities
+app.post("/api/shell/sync", async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const parsed = ShellSyncBatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json(
+      {
+        error: "Payload validation failed",
+        issues: parsed.error.issues.map((issue) => ({
+          path: issue.path.join("."),
+          message: issue.message,
+        })),
+      },
+      400
+    );
+  }
+
+  const userId = c.get("userId");
+  const upsertStmt = c.env.DB.prepare(
+    `INSERT INTO shell_entries (id, user_id, entity_type, title, payload_json, updated_at, deleted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       entity_type = excluded.entity_type,
+       title = excluded.title,
+       payload_json = excluded.payload_json,
+       updated_at = excluded.updated_at,
+       deleted_at = excluded.deleted_at
+     WHERE excluded.updated_at > shell_entries.updated_at
+       AND shell_entries.user_id = excluded.user_id`
+  );
+
+  const statements = parsed.data.entries.map((entry) =>
+    upsertStmt.bind(
+      entry.id,
+      userId,
+      entry.entity_type,
+      entry.title,
+      JSON.stringify(entry.payload),
+      entry.updated_at,
+      entry.deleted_at ?? null
+    )
+  );
+
+  const batchResults = await c.env.DB.batch(statements);
+  let applied = 0;
+  let skipped = 0;
+  const results = parsed.data.entries.map((entry, idx) => {
+    const changes = batchResults[idx]?.meta?.changes ?? 0;
+    const status = changes > 0 ? "applied" : "skipped_stale_or_conflict";
+    if (changes > 0) applied += 1;
+    else skipped += 1;
+    return { id: entry.id, entity_type: entry.entity_type, updated_at: entry.updated_at, status };
+  });
 
   return c.json({
     user_id: userId,

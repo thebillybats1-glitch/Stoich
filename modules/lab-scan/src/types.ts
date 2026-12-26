@@ -17,6 +17,7 @@ export interface LabReading {
   tempC: number | null;
   source: 'ocr' | 'manual';
   note: string;
+  experimentId?: string | null;
   timestamp: number;
   updatedAt: number;
   deletedAt: number | null;
@@ -38,6 +39,9 @@ export interface StoichHostBridge {
     subRoute?: string,
     payload?: unknown
   ) => void;
+  startLabTimer?: (opts: { task: string; durationMin: number }) => void;
+  addProtocolTask?: (text: string) => boolean;
+  getActiveExperiment?: () => { id: string; title: string } | null;
   initialSubRoute?: string;
   onSubRouteChange?: (subRoute: string) => void;
 }

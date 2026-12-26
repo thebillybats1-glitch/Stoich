@@ -1,30 +1,111 @@
-var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var ge=(S,P,q)=>P in S?he(S,P,{enumerable:!0,configurable:!0,writable:!0,value:q}):S[P]=q;var W=(S,P,q)=>ge(S,typeof P!="symbol"?P+"":P,q);const q=Object.fromEntries([{z:1,symbol:"H",name:"Hydrogen",mass:1.008},{z:2,symbol:"He",name:"Helium",mass:4.0026},{z:3,symbol:"Li",name:"Lithium",mass:6.94},{z:4,symbol:"Be",name:"Beryllium",mass:9.0122},{z:5,symbol:"B",name:"Boron",mass:10.81},{z:6,symbol:"C",name:"Carbon",mass:12.011},{z:7,symbol:"N",name:"Nitrogen",mass:14.007},{z:8,symbol:"O",name:"Oxygen",mass:15.999},{z:9,symbol:"F",name:"Fluorine",mass:18.998},{z:10,symbol:"Ne",name:"Neon",mass:20.18},{z:11,symbol:"Na",name:"Sodium",mass:22.99},{z:12,symbol:"Mg",name:"Magnesium",mass:24.305},{z:13,symbol:"Al",name:"Aluminium",mass:26.982},{z:14,symbol:"Si",name:"Silicon",mass:28.085},{z:15,symbol:"P",name:"Phosphorus",mass:30.974},{z:16,symbol:"S",name:"Sulfur",mass:32.06},{z:17,symbol:"Cl",name:"Chlorine",mass:35.45},{z:18,symbol:"Ar",name:"Argon",mass:39.948},{z:19,symbol:"K",name:"Potassium",mass:39.098},{z:20,symbol:"Ca",name:"Calcium",mass:40.078},{z:21,symbol:"Sc",name:"Scandium",mass:44.956},{z:22,symbol:"Ti",name:"Titanium",mass:47.867},{z:23,symbol:"V",name:"Vanadium",mass:50.942},{z:24,symbol:"Cr",name:"Chromium",mass:51.996},{z:25,symbol:"Mn",name:"Manganese",mass:54.938},{z:26,symbol:"Fe",name:"Iron",mass:55.845},{z:27,symbol:"Co",name:"Cobalt",mass:58.933},{z:28,symbol:"Ni",name:"Nickel",mass:58.693},{z:29,symbol:"Cu",name:"Copper",mass:63.546},{z:30,symbol:"Zn",name:"Zinc",mass:65.38},{z:31,symbol:"Ga",name:"Gallium",mass:69.723},{z:32,symbol:"Ge",name:"Germanium",mass:72.63},{z:33,symbol:"As",name:"Arsenic",mass:74.922},{z:34,symbol:"Se",name:"Selenium",mass:78.971},{z:35,symbol:"Br",name:"Bromine",mass:79.904},{z:36,symbol:"Kr",name:"Krypton",mass:83.798},{z:37,symbol:"Rb",name:"Rubidium",mass:85.468},{z:38,symbol:"Sr",name:"Strontium",mass:87.62},{z:39,symbol:"Y",name:"Yttrium",mass:88.906},{z:40,symbol:"Zr",name:"Zirconium",mass:91.224},{z:41,symbol:"Nb",name:"Niobium",mass:92.906},{z:42,symbol:"Mo",name:"Molybdenum",mass:95.95},{z:43,symbol:"Tc",name:"Technetium",mass:98},{z:44,symbol:"Ru",name:"Ruthenium",mass:101.07},{z:45,symbol:"Rh",name:"Rhodium",mass:102.91},{z:46,symbol:"Pd",name:"Palladium",mass:106.42},{z:47,symbol:"Ag",name:"Silver",mass:107.87},{z:48,symbol:"Cd",name:"Cadmium",mass:112.41},{z:49,symbol:"In",name:"Indium",mass:114.82},{z:50,symbol:"Sn",name:"Tin",mass:118.71},{z:51,symbol:"Sb",name:"Antimony",mass:121.76},{z:52,symbol:"Te",name:"Tellurium",mass:127.6},{z:53,symbol:"I",name:"Iodine",mass:126.9},{z:54,symbol:"Xe",name:"Xenon",mass:131.29},{z:55,symbol:"Cs",name:"Cesium",mass:132.91},{z:56,symbol:"Ba",name:"Barium",mass:137.33},{z:57,symbol:"La",name:"Lanthanum",mass:138.91},{z:58,symbol:"Ce",name:"Cerium",mass:140.12},{z:59,symbol:"Pr",name:"Praseodymium",mass:140.91},{z:60,symbol:"Nd",name:"Neodymium",mass:144.24},{z:61,symbol:"Pm",name:"Promethium",mass:145},{z:62,symbol:"Sm",name:"Samarium",mass:150.36},{z:63,symbol:"Eu",name:"Europium",mass:151.96},{z:64,symbol:"Gd",name:"Gadolinium",mass:157.25},{z:65,symbol:"Tb",name:"Terbium",mass:158.93},{z:66,symbol:"Dy",name:"Dysprosium",mass:162.5},{z:67,symbol:"Ho",name:"Holmium",mass:164.93},{z:68,symbol:"Er",name:"Erbium",mass:167.26},{z:69,symbol:"Tm",name:"Thulium",mass:168.93},{z:70,symbol:"Yb",name:"Ytterbium",mass:173.05},{z:71,symbol:"Lu",name:"Lutetium",mass:174.97},{z:72,symbol:"Hf",name:"Hafnium",mass:178.49},{z:73,symbol:"Ta",name:"Tantalum",mass:180.95},{z:74,symbol:"W",name:"Tungsten",mass:183.84},{z:75,symbol:"Re",name:"Rhenium",mass:186.21},{z:76,symbol:"Os",name:"Osmium",mass:190.23},{z:77,symbol:"Ir",name:"Iridium",mass:192.22},{z:78,symbol:"Pt",name:"Platinum",mass:195.08},{z:79,symbol:"Au",name:"Gold",mass:196.97},{z:80,symbol:"Hg",name:"Mercury",mass:200.59},{z:81,symbol:"Tl",name:"Thallium",mass:204.38},{z:82,symbol:"Pb",name:"Lead",mass:207.2},{z:83,symbol:"Bi",name:"Bismuth",mass:208.98},{z:84,symbol:"Po",name:"Polonium",mass:209},{z:85,symbol:"At",name:"Astatine",mass:210},{z:86,symbol:"Rn",name:"Radon",mass:222},{z:87,symbol:"Fr",name:"Francium",mass:223},{z:88,symbol:"Ra",name:"Radium",mass:226},{z:89,symbol:"Ac",name:"Actinium",mass:227},{z:90,symbol:"Th",name:"Thorium",mass:232.04},{z:91,symbol:"Pa",name:"Protactinium",mass:231.04},{z:92,symbol:"U",name:"Uranium",mass:238.03},{z:93,symbol:"Np",name:"Neptunium",mass:237},{z:94,symbol:"Pu",name:"Plutonium",mass:244},{z:95,symbol:"Am",name:"Americium",mass:243},{z:96,symbol:"Cm",name:"Curium",mass:247},{z:97,symbol:"Bk",name:"Berkelium",mass:247},{z:98,symbol:"Cf",name:"Californium",mass:251},{z:99,symbol:"Es",name:"Einsteinium",mass:252},{z:100,symbol:"Fm",name:"Fermium",mass:257},{z:101,symbol:"Md",name:"Mendelevium",mass:258},{z:102,symbol:"No",name:"Nobelium",mass:259},{z:103,symbol:"Lr",name:"Lawrencium",mass:266},{z:104,symbol:"Rf",name:"Rutherfordium",mass:267},{z:105,symbol:"Db",name:"Dubnium",mass:268},{z:106,symbol:"Sg",name:"Seaborgium",mass:269},{z:107,symbol:"Bh",name:"Bohrium",mass:270},{z:108,symbol:"Hs",name:"Hassium",mass:277},{z:109,symbol:"Mt",name:"Meitnerium",mass:278},{z:110,symbol:"Ds",name:"Darmstadtium",mass:281},{z:111,symbol:"Rg",name:"Roentgenium",mass:282},{z:112,symbol:"Cn",name:"Copernicium",mass:285},{z:113,symbol:"Nh",name:"Nihonium",mass:286},{z:114,symbol:"Fl",name:"Flerovium",mass:289},{z:115,symbol:"Mc",name:"Moscovium",mass:290},{z:116,symbol:"Lv",name:"Livermorium",mass:293},{z:117,symbol:"Ts",name:"Tennessine",mass:294},{z:118,symbol:"Og",name:"Oganesson",mass:294}].map(t=>[t.symbol,t])),lt={"(":")","[":"]","{":"}"},gt=new Set([")","]","}"]),Gt={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"};function Ot(t){let a=t.trim();return a=a.replace(/[₀-₉]/g,s=>Gt[s]??s),a=a.replace(/\^\{?[0-9]*[+-]\}?$/u,""),a=a.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]$/u,""),a=a.replace(/[+-]$/u,""),a.replace(/\s+/g,"")}function It(t){const a=[];let s=0,l=0;for(let n=0;n<t.length;n++){const i=t[n];if(i in lt)l++;else if(gt.has(i))l=Math.max(0,l-1);else if(l===0){if(i==="·"||i==="•"||i==="*")a.push(t.slice(s,n)),s=n+1;else if(i==="."){const o=n>0?t[n-1]:"",c=n+1<t.length?t[n+1]:"";/[0-9]/.test(o)&&/[0-9]/.test(c)&&n>=2&&/[A-Za-z)\]}]/.test(t[n-2])&&o==="0"||(a.push(t.slice(s,n)),s=n+1)}}}return a.push(t.slice(s)),a}function nt(t,a,s){for(const[l,n]of Object.entries(a))t[l]=(t[l]??0)+n*s}function Jt(t){if(!t)throw new Error("Empty hydrate segment in chemical formula.");let a=0;const s=t.length;function l(u){const d=a;let b=!1;for(;a<s;){const g=t[a];if(g>="0"&&g<="9")a++;else if(g==="."&&!b)b=!0,a++;else break}if(a===d)return 1;const p=Number(t.slice(d,a));if(!Number.isFinite(p)||p<=0)throw new Error(`Invalid multiplier "${t.slice(d,a)}" in formula.`);return p}const n=t[0]>="0"&&t[0]<="9"?l():1;if(a>=s)throw new Error(`Missing chemical species after coefficient in "${t}".`);function i(u){const d={};for(;a<s;){const b=t[a];if(gt.has(b)){if(u===null)throw new Error(`Unmatched closing bracket "${b}" in "${t}".`);if(b!==u)throw new Error(`Mismatched bracket: expected "${u}" but found "${b}".`);return a++,d}if(b in lt){const p=lt[b];a++;const g=i(p);if(Object.keys(g).length===0)throw new Error(`Empty bracket group "${b}${p}" in "${t}".`);const U=l();nt(d,g,U);continue}if(b>="A"&&b<="Z"){let p=b;if(a++,a<s&&t[a]>="a"&&t[a]<="z"&&(p+=t[a],a++),!q[p])throw new Error(`Unknown chemical element symbol "${p}".`);const g=l();d[p]=(d[p]??0)+g;continue}throw new Error(`Unexpected character "${b}" at position ${a+1} in "${t}".`)}if(u!==null)throw new Error(`Missing closing bracket "${u}" in "${t}".`);return d}const o=i(null),c={};return nt(c,o,n),c}function _(t){const a=String(t??"").trim();if(!a)throw new Error("Enter a chemical formula (e.g., CuSO4·5H2O or [Co(NH3)6]Cl3).");const s=Ot(a);if(!s)throw new Error("Invalid chemical formula.");const l=It(s),n={};for(const u of l){const d=Jt(u);nt(n,d,1)}const i=Object.keys(n);if(i.length===0)throw new Error("No elements found in chemical formula.");let o=0;for(const u of i)o+=q[u].mass*n[u];const c=i.map(u=>{const d=q[u],b=n[u],p=d.mass*b,g=o>0?p/o*100:0;return{symbol:u,name:d.name,count:b,massContribution:p,massPercent:g}});return{input:a,normalized:s,counts:n,molarMass:o,breakdown:c}}function Z(t){return t<0n?-t:t}function it(t,a){let s=Z(t),l=Z(a);for(;l!==0n;){const n=s%l;s=l,l=n}return s===0n?1n:s}function _t(t,a){return t===0n||a===0n?0n:Z(t/it(t,a)*a)}const R=class R{constructor(a,s=1n){W(this,"num");W(this,"den");if(s===0n)throw new Error("Division by zero in rational solver.");if(a===0n){this.num=0n,this.den=1n;return}const l=s<0n?-1n:1n,n=it(a,s);this.num=l*a/n,this.den=Z(s)/n}isZero(){return this.num===0n}neg(){return new R(-this.num,this.den)}add(a){return new R(this.num*a.den+a.num*this.den,this.den*a.den)}sub(a){return new R(this.num*a.den-a.num*this.den,this.den*a.den)}mul(a){return new R(this.num*a.num,this.den*a.den)}div(a){if(a.isZero())throw new Error("Division by zero in rational solver.");return new R(this.num*a.den,this.den*a.num)}};W(R,"ZERO",new R(0n,1n)),W(R,"ONE",new R(1n,1n));let D=R;function yt(t){const a=t.trim(),s=a.match(/^\d+\s*(.+)$/);return s?s[1].trim():a}function $t(t){const a=[];let s=0,l=0;for(let i=0;i<t.length;i++){const o=t[i];if(o==="("||o==="["||o==="{")l++;else if(o===")"||o==="]"||o==="}")l=Math.max(0,l-1);else if(o==="+"&&l===0){const c=t.slice(s,i).trim(),u=t.slice(i+1).trim();if(c.length>0&&u.length>0&&!c.endsWith("^")){const d=t[i+1];if(d===" "||d==="	"||/[A-Za-z0-9(\[{]/.test(d)){if(u.startsWith("+"))continue;a.push(c),s=i+1}}}}const n=t.slice(s).trim();return n&&a.push(n),a}function Tt(t){const a=String(t??"").trim();if(!a)throw new Error("Enter a reaction (e.g., Fe2O3 + CO -> Fe + CO2).");const s=a.match(/\s*(?:->|=>|→|⇌|=)\s*/);if(!s||s.index===void 0)throw new Error("Equation must include a reaction arrow (->, =>, →, or =).");const l=a.slice(0,s.index).trim(),n=a.slice(s.index+s[0].length).trim();if(!l||!n)throw new Error("Both reactants and products are required.");const i=$t(l).map(yt),o=$t(n).map(yt);if(i.length===0||o.length===0)throw new Error("Provide at least one reactant and one product.");const c=i.map(m=>_(m)),u=o.map(m=>_(m)),d=new Set,b=new Set;c.forEach(m=>Object.keys(m.counts).forEach(T=>d.add(T))),u.forEach(m=>Object.keys(m.counts).forEach(T=>b.add(T)));for(const m of d)if(!b.has(m))throw new Error(`Element "${m}" appears in reactants but is missing from products.`);for(const m of b)if(!d.has(m))throw new Error(`Element "${m}" appears in products but is missing from reactants.`);const p=Array.from(d).sort(),g=c.length,U=g+u.length,w=[...c,...u],y=p.map(m=>w.map((T,V)=>{const k=T.counts[m]??0,L=BigInt(Math.round(k*1e4)),O=new D(L,10000n);return V<g?O:O.neg()})),C=y.length,K=U,A=[];let x=0;for(let m=0;m<K&&x<C;m++){let T=-1;for(let k=x;k<C;k++)if(!y[k][m].isZero()){T=k;break}if(T===-1)continue;if(T!==x){const k=y[x];y[x]=y[T],y[T]=k}const V=y[x][m];for(let k=m;k<K;k++)y[x][k]=y[x][k].div(V);for(let k=0;k<C;k++)if(k!==x&&!y[k][m].isZero()){const L=y[k][m];for(let O=m;O<K;O++)y[k][O]=y[k][O].sub(L.mul(y[x][O]))}A.push(m),x++}const M=new Set(A),z=[];for(let m=0;m<K;m++)M.has(m)||z.push(m);if(z.length===0)throw new Error("This reaction has no non-trivial balanced solution.");if(z.length>1)throw new Error("Equation has multiple independent solutions (underdetermined system). Split into individual reactions.");const at=z[0],st=Array.from({length:K},()=>D.ZERO);st[at]=D.ONE;for(let m=0;m<A.length;m++){const T=A[m];st[T]=y[m][at].neg()}let pt=1n;for(const m of st)pt=_t(pt,m.den);let G=st.map(m=>m.num*pt/m.den);if(G[0]<0n&&(G=G.map(m=>-m)),G.some(m=>m<=0n))throw new Error("Cannot balance with strictly positive stoichiometric coefficients. Check reactants and products.");let ft=G[0];for(let m=1;m<G.length;m++)ft=it(ft,G[m]);const qt=G.map(m=>Number(m/ft)),vt=i.map((m,T)=>({formula:m,coefficient:qt[T],parsed:c[T]})),ht=o.map((m,T)=>({formula:m,coefficient:qt[g+T],parsed:u[T]}));for(const m of p){const T=vt.reduce((k,L)=>k+L.coefficient*(L.parsed.counts[m]??0),0),V=ht.reduce((k,L)=>k+L.coefficient*(L.parsed.counts[m]??0),0);if(Math.abs(T-V)>1e-6)throw new Error(`Conservation check failed for element "${m}".`)}const Nt=m=>m.map(T=>T.coefficient===1?T.formula:`${T.coefficient} ${T.formula}`).join(" + ");return{reactants:vt,products:ht,formatted:`${Nt(vt)} → ${Nt(ht)}`}}function Dt(t,a,s){if(!Number.isFinite(t)||t<0)throw new Error("Amount must be a non-negative number.");if(a==="mol")return t;if(a==="mmol")return t*.001;if(s<=0)throw new Error("Invalid molar mass.");return a==="g"?t/s:a==="mg"?t*.001/s:a==="kg"?t*1e3/s:t/s}function Yt(t,a,s){return a==="g"?t:a==="mg"?t*.001:a==="kg"?t*1e3:a==="mol"?t*s:t*.001*s}function Bt(t,a,s,l){if(s<0||s>=t.products.length)throw new Error("Invalid target product selection.");const n=t.reactants.map((w,y)=>{const C=a[y];if(!C||!Number.isFinite(C.amount)||C.amount<=0)return null;const K=Dt(C.amount,C.unit,w.parsed.molarMass);return{idx:y,moles:K,equivalents:K/w.coefficient}}),i=n.filter(w=>w!==null);if(i.length===0)throw new Error("Enter a positive mass or mole amount for at least one reactant.");i.sort((w,y)=>w.equivalents-y.equivalents);const o=i[0],c=o.equivalents,u=t.reactants.map((w,y)=>{const C=n[y],K=C?C.moles:0,A=C?C.equivalents:0,x=y===o.idx,M=c*w.coefficient,z=C?Math.max(0,K-M):0,at=z*w.parsed.molarMass;return{formula:w.formula,coefficient:w.coefficient,molarMass:w.parsed.molarMass,molesProvided:K,reactionEquivalents:A,isLimiting:x,excessMoles:z,excessGrams:at}}),d=t.products[s],b=c*d.coefficient,p=b*d.parsed.molarMass;let g=null,U=null;return l&&Number.isFinite(l.amount)&&l.amount>=0&&(g=Yt(l.amount,l.unit,d.parsed.molarMass),U=p>0?g/p*100:null),{limitingIndex:o.idx,limitingFormula:t.reactants[o.idx].formula,reactionExtentMol:c,reactantSummaries:u,targetProduct:{formula:d.formula,coefficient:d.coefficient,molarMass:d.parsed.molarMass,theoreticalYieldMol:b,theoreticalYieldGrams:p,actualYieldGrams:g,percentYield:U}}}const kt={ug:1e-6,mg:.001,g:1,kg:1e3},Et={uL:1e-6,mL:.001,L:1},wt={uM:1e-6,mM:.001,M:1};function jt(t,a){return t*kt[a]}function Vt(t,a){return t/kt[a]}function ot(t,a){return t*Et[a]}function rt(t,a){return t/Et[a]}function Y(t,a){return t*wt[a]}function B(t,a){return t/wt[a]}function Wt(t){const a=[];if(t.c1===null&&a.push("c1"),t.v1===null&&a.push("v1"),t.c2===null&&a.push("c2"),t.v2===null&&a.push("v2"),a.length!==1)throw new Error("Leave exactly one field blank to solve C1V1 = C2V2.");const s=(u,d)=>{if(u!==null&&(!Number.isFinite(u)||u<=0))throw new Error(`${d} must be a positive number.`)};s(t.c1,"C1"),s(t.v1,"V1"),s(t.c2,"C2"),s(t.v2,"V2");const l=a[0];let n=t.c1!==null?Y(t.c1,t.c1Unit):0,i=t.v1!==null?ot(t.v1,t.v1Unit):0,o=t.c2!==null?Y(t.c2,t.c2Unit):0,c=t.v2!==null?ot(t.v2,t.v2Unit):0;return l==="c1"?n=o*c/i:l==="v1"?i=o*c/n:l==="c2"?o=n*i/c:c=n*i/o,{solvedField:l,c1:B(n,t.c1Unit),v1:rt(i,t.v1Unit),c2:B(o,t.c2Unit),v2:rt(c,t.v2Unit),c1M:n,v1L:i,c2M:o,v2L:c,dilutionFactor:o>0?n/o:0,solventToAddL:Math.max(0,c-i)}}function Zt(t){const a=[];if(t.mass===null&&a.push("mass"),t.molarMass===null&&a.push("molarMass"),t.volume===null&&a.push("volume"),t.molarity===null&&a.push("molarity"),a.length!==1)throw new Error("Leave exactly one field blank among Mass, Molar Mass, Volume, and Molarity.");for(const[p,g]of[[t.mass,"Mass"],[t.molarMass,"Molar mass"],[t.volume,"Volume"],[t.molarity,"Molarity"]])if(p!==null&&(!Number.isFinite(p)||p<=0))throw new Error(`${g} must be a positive number.`);const s=a[0];let l=t.mass!==null?jt(t.mass,t.massUnit):0,n=t.molarMass??0,i=t.volume!==null?ot(t.volume,t.volumeUnit):0,o=t.molarity!==null?Y(t.molarity,t.molarityUnit):0;s==="mass"?l=o*i*n:s==="molarMass"?n=l/(o*i):s==="volume"?i=l/(n*o):o=l/(n*i);const c=l/n,u=l*1e3/i,d=u*1e3,b=t.solventMassKg!==null&&t.solventMassKg!==void 0&&Number.isFinite(t.solventMassKg)&&t.solventMassKg>0?c/t.solventMassKg:null;return{solvedField:s,mass:Vt(l,t.massUnit),massG:l,molarMass:n,volume:rt(i,t.volumeUnit),volumeL:i,molarity:B(o,t.molarityUnit),molarityM:o,moles:c,ppmMgPerL:u,ppbUgPerL:d,molalityMolPerKg:b}}function Xt(t){const a=[];if(t.pH===null&&a.push("pH"),t.pKa===null&&a.push("pKa"),t.baseConc===null&&a.push("baseConc"),t.acidConc===null&&a.push("acidConc"),a.length!==1)throw new Error("Leave exactly one field blank among pH, pKa, [A⁻], and [HA].");if(t.baseConc!==null&&(!Number.isFinite(t.baseConc)||t.baseConc<=0))throw new Error("Conjugate base [A⁻] must be positive.");if(t.acidConc!==null&&(!Number.isFinite(t.acidConc)||t.acidConc<=0))throw new Error("Weak acid [HA] must be positive.");if(t.pH!==null&&!Number.isFinite(t.pH))throw new Error("pH must be a valid number.");if(t.pKa!==null&&!Number.isFinite(t.pKa))throw new Error("pKa must be a valid number.");const s=a[0];let l=t.pH??0,n=t.pKa??0,i=t.baseConc!==null?Y(t.baseConc,t.baseUnit):0,o=t.acidConc!==null?Y(t.acidConc,t.acidUnit):0;s==="pH"?l=n+Math.log10(i/o):s==="pKa"?n=l-Math.log10(i/o):s==="baseConc"?i=o*Math.pow(10,l-n):o=i/Math.pow(10,l-n);const c=i/o,u=i+o,d=[];return(c<.1||c>10)&&d.push(`[A⁻]/[HA] ratio (${c.toPrecision(3)}) is outside the 0.1–10 (pKa ± 1) buffer capacity window; Henderson-Hasselbalch loses accuracy.`),u<1e-4&&d.push(`Total buffer concentration (${(u*1e6).toFixed(1)} µM) is very dilute (< 10⁻⁴ M); water auto-ionization affects true pH.`),{solvedField:s,pH:l,pKa:n,baseConc:B(i,t.baseUnit),acidConc:B(o,t.acidUnit),baseM:i,acidM:o,ratio:c,totalBufferM:u,warnings:d}}const I=8.314462618;function X(t,a){return a==="C"?t+273.15:t}function Ct(t,a){return a==="C"?t-273.15:t}function ct(t,a){return a==="kJ/mol"?t*1e3:t}function ut(t,a){return a==="kJ/mol"?t/1e3:t}function Qt(t,a){return a==="kJ/(mol·K)"?t*1e3:t}function te(t,a){return a==="kJ/(mol·K)"?t/1e3:t}function ee(t){const a=[];if(t.dG===null&&a.push("dG"),t.dH===null&&a.push("dH"),t.T===null&&a.push("T"),t.dS===null&&a.push("dS"),a.length!==1)throw new Error("Leave exactly one field blank among ΔG, ΔH, T, and ΔS.");const s=a[0];let l=t.dG!==null?ct(t.dG,t.dGUnit):0,n=t.dH!==null?ct(t.dH,t.dHUnit):0,i=t.T!==null?X(t.T,t.TUnit):0,o=t.dS!==null?Qt(t.dS,t.dSUnit):0;if(t.T!==null&&i<=0)throw new Error("Temperature must be above absolute zero (> 0 K).");if(s==="dG")l=n-i*o;else if(s==="dH")n=l+i*o;else if(s==="dS")o=(n-l)/i;else{if(Math.abs(o)<1e-12)throw new Error("Cannot solve for T when ΔS = 0.");if(i=(n-l)/o,i<=0)throw new Error(`Solved temperature (${i.toFixed(2)} K) is non-physical (≤ 0 K).`)}let c,u=null;return n<0&&o>0?c="Spontaneous at all temperatures (exothermic & entropy-increasing).":n>0&&o<0?c="Non-spontaneous at all temperatures (endothermic & entropy-decreasing).":n<0&&o<0?(u=n/o,c=`Spontaneous at low T (below ${u.toFixed(1)} K / ${(u-273.15).toFixed(1)} °C).`):n>0&&o>0?(u=n/o,c=`Spontaneous at high T (above ${u.toFixed(1)} K / ${(u-273.15).toFixed(1)} °C).`):c=l<0?"Spontaneous (ΔG < 0).":l>0?"Non-spontaneous (ΔG > 0).":"At equilibrium (ΔG = 0).",{solvedField:s,dG:ut(l,t.dGUnit),dH:ut(n,t.dHUnit),T:Ct(i,t.TUnit),dS:te(o,t.dSUnit),dGJ:l,dHJ:n,TK:i,dSJ:o,spontaneous:l<0,quadrantNote:c,crossoverTK:u,crossoverTC:u!==null?u-273.15:null}}function ae(t){const a=[];if(t.dG0===null&&a.push("dG0"),t.T===null&&a.push("T"),t.K===null&&a.push("K"),a.length!==1)throw new Error("Leave exactly one field blank among ΔG°, T, and K.");const s=a[0];let l=t.dG0!==null?ct(t.dG0,t.dG0Unit):0,n=t.T!==null?X(t.T,t.TUnit):0,i=t.K??0;if(t.T!==null&&n<=0)throw new Error("Temperature must be above 0 K.");if(t.K!==null&&(!Number.isFinite(i)||i<=0))throw new Error("Equilibrium constant K must be positive.");if(s==="dG0")l=-I*n*Math.log(i);else if(s==="K"){const u=-l/(I*n);i=Math.exp(u)}else{const u=Math.log(i);if(Math.abs(u)<1e-12)throw new Error("Cannot solve for T when K = 1 (ln K = 0).");if(n=-l/(I*u),n<=0)throw new Error("Solved temperature is non-physical (≤ 0 K).")}const o=-l/(I*n*Math.LN10),c=i>1.001?"Product-favored (K > 1, ΔG° < 0)":i<.999?"Reactant-favored (K < 1, ΔG° > 0)":"Balanced equilibrium (K ≈ 1, ΔG° ≈ 0)";return{solvedField:s,dG0:ut(l,t.dG0Unit),dG0J:l,T:Ct(n,t.TUnit),TK:n,K:i,log10K:o,favorability:c}}function se(t,a){return t===0?`M·${a}⁻¹`:t===1?`${a}⁻¹`:`M⁻¹·${a}⁻¹`}function le(t){const a=[];if(t.a0===null&&a.push("a0"),t.at===null&&a.push("at"),t.k===null&&a.push("k"),t.t===null&&a.push("t"),a.length!==1)throw new Error("Leave exactly one field blank among [A]₀, [A]_t, k, and t.");const s=a[0];let l=t.a0??0,n=t.at??0,i=t.k??0,o=t.t??0;if(t.a0!==null&&l<=0)throw new Error("[A]₀ must be positive.");if(t.k!==null&&i<=0)throw new Error("Rate constant k must be positive.");if(t.t!==null&&o<0)throw new Error("Time t cannot be negative.");if(t.at!==null&&n<0)throw new Error("[A]_t cannot be negative.");if(t.order===0)if(s==="at")n=Math.max(0,l-i*o);else if(s==="a0")l=n+i*o;else if(s==="k"){if(o<=0)throw new Error("Time t must be > 0 to solve for k.");if(n>=l)throw new Error("[A]_t must be less than [A]₀ for decay.");i=(l-n)/o}else{if(n>l)throw new Error("[A]_t cannot exceed [A]₀.");o=(l-n)/i}else if(t.order===1){if(t.at!==null&&n<=0)throw new Error("[A]_t must be > 0 for 1st-order kinetics.");if(s==="at")n=l*Math.exp(-i*o);else if(s==="a0")l=n*Math.exp(i*o);else if(s==="k"){if(o<=0)throw new Error("Time t must be > 0 to solve for k.");if(n>=l)throw new Error("[A]_t must be less than [A]₀.");i=Math.log(l/n)/o}else{if(n>l)throw new Error("[A]_t cannot exceed [A]₀.");o=Math.log(l/n)/i}}else{if(t.at!==null&&n<=0)throw new Error("[A]_t must be > 0 for 2nd-order kinetics.");if(s==="at")n=1/(1/l+i*o);else if(s==="a0"){const p=1/n-i*o;if(p<=0)throw new Error("No positive [A]₀ satisfies 1/[A]₀ = 1/[A]_t − kt.");l=1/p}else if(s==="k"){if(o<=0)throw new Error("Time t must be > 0 to solve for k.");if(n>=l)throw new Error("[A]_t must be less than [A]₀.");i=(1/n-1/l)/o}else{if(n>l)throw new Error("[A]_t cannot exceed [A]₀.");o=(1/n-1/l)/i}}const c=t.order===0?l/(2*i):t.order===1?Math.LN2/i:1/(i*l),u=Math.max(o*1.25,c*3,1e-6),d=40,b=[];for(let p=0;p<=d;p++){const g=u*p/d;let U;t.order===0?U=Math.max(0,l-i*g):t.order===1?U=l*Math.exp(-i*g):U=1/(1/l+i*g),b.push({t:g,conc:U})}return{solvedField:s,order:t.order,a0:l,at:n,k:i,kUnitLabel:se(t.order,t.timeUnit),t:o,timeUnit:t.timeUnit,halfLife:c,percentRemaining:l>0?n/l*100:0,curvePoints:b}}function ne(t){if(t.T1===null||t.T2===null)throw new Error("Both T1 and T2 are required for two-point Arrhenius.");const a=X(t.T1,t.T1Unit),s=X(t.T2,t.T2Unit);if(a<=0||s<=0)throw new Error("Temperatures must be above 0 K.");if(Math.abs(a-s)<1e-9)throw new Error("T1 and T2 must be distinct temperatures.");const l=[];if(t.EaKJ===null&&l.push("EaKJ"),t.k2===null&&l.push("k2"),t.k1===null&&l.push("k1"),l.length!==1)throw new Error("Leave exactly one field blank among k1, k2, and Ea.");const n=l[0];let i=t.k1??0,o=t.k2??0,c=t.EaKJ!==null?t.EaKJ*1e3:0;if(t.k1!==null&&i<=0)throw new Error("k1 must be positive.");if(t.k2!==null&&o<=0)throw new Error("k2 must be positive.");const u=1/a-1/s;return n==="EaKJ"?c=I*Math.log(o/i)/u:n==="k2"?o=i*Math.exp(c/I*u):i=o/Math.exp(c/I*u),{solvedField:n,k1:i,T1K:a,k2:o,T2K:s,EaKJ:c/1e3,EaJ:c,rateRatio:i>0?o/i:0}}const ie=[{id:"phosphate_1",label:"Phosphate (pKa1)",acidFormula:"H3PO4",baseFormula:"H2PO4⁻",pKa:2.15,usefulRange:"1.2–3.1"},{id:"citrate_1",label:"Citrate (pKa1)",acidFormula:"H3Cit",baseFormula:"H2Cit⁻",pKa:3.13,usefulRange:"2.1–4.1"},{id:"formate",label:"Formate",acidFormula:"HCOOH",baseFormula:"HCOO⁻",pKa:3.75,usefulRange:"2.8–4.8"},{id:"acetate",label:"Acetate",acidFormula:"CH3COOH",baseFormula:"CH3COO⁻",pKa:4.76,usefulRange:"3.8–5.8"},{id:"citrate_2",label:"Citrate (pKa2)",acidFormula:"H2Cit⁻",baseFormula:"HCit²⁻",pKa:4.76,usefulRange:"3.8–5.8"},{id:"mes",label:"MES",acidFormula:"MES-H",baseFormula:"MES⁻",pKa:6.15,usefulRange:"5.5–6.7"},{id:"carbonate_1",label:"Bicarbonate (pKa1)",acidFormula:"H2CO3",baseFormula:"HCO3⁻",pKa:6.35,usefulRange:"5.4–7.4"},{id:"citrate_3",label:"Citrate (pKa3)",acidFormula:"HCit²⁻",baseFormula:"Cit³⁻",pKa:6.4,usefulRange:"5.4–7.4"},{id:"phosphate_2",label:"Phosphate (pKa2)",acidFormula:"H2PO4⁻",baseFormula:"HPO4²⁻",pKa:7.2,usefulRange:"6.2–8.2"},{id:"mops",label:"MOPS",acidFormula:"MOPS-H",baseFormula:"MOPS⁻",pKa:7.2,usefulRange:"6.5–7.9"},{id:"hepes",label:"HEPES",acidFormula:"HEPES-H",baseFormula:"HEPES⁻",pKa:7.55,usefulRange:"6.8–8.2"},{id:"tris",label:"Tris",acidFormula:"Tris-H⁺",baseFormula:"Tris",pKa:8.07,usefulRange:"7.1–9.1"},{id:"borate",label:"Borate",acidFormula:"H3BO3",baseFormula:"B(OH)4⁻",pKa:9.24,usefulRange:"8.2–10.2"},{id:"ammonium",label:"Ammonium",acidFormula:"NH4⁺",baseFormula:"NH3",pKa:9.25,usefulRange:"8.3–10.3"},{id:"carbonate_2",label:"Carbonate (pKa2)",acidFormula:"HCO3⁻",baseFormula:"CO3²⁻",pKa:10.33,usefulRange:"9.3–11.3"},{id:"phosphate_3",label:"Phosphate (pKa3)",acidFormula:"HPO4²⁻",baseFormula:"PO4³⁻",pKa:12.35,usefulRange:"11.4–13.4"}];function oe(t){var x;const d=((x=t.curvePoints[t.curvePoints.length-1])==null?void 0:x.t)||1,b=Math.max(t.a0,1e-9),p=M=>42+Math.min(M,d)/d*284,g=M=>14+(1-Math.max(0,Math.min(M,b))/b)*122,U=t.curvePoints.map((M,z)=>`${z===0?"M":"L"}${p(M.t).toFixed(1)},${g(M.conc).toFixed(1)}`).join(" "),w=p(t.halfLife),y=g(t.a0/2),C=p(t.t),K=g(t.at),A=M=>M>=100||M>0&&M<.01?M.toExponential(1):Number(M.toPrecision(3)).toString();return`
+var StoichPchemBundle=(function(F){"use strict";var Ue=Object.defineProperty;var Se=(F,q,O)=>q in F?Ue(F,q,{enumerable:!0,configurable:!0,writable:!0,value:O}):F[q]=O;var Q=(F,q,O)=>Se(F,typeof q!="symbol"?q+"":q,O);const O=Object.fromEntries([{z:1,symbol:"H",name:"Hydrogen",mass:1.008},{z:2,symbol:"He",name:"Helium",mass:4.0026},{z:3,symbol:"Li",name:"Lithium",mass:6.94},{z:4,symbol:"Be",name:"Beryllium",mass:9.0122},{z:5,symbol:"B",name:"Boron",mass:10.81},{z:6,symbol:"C",name:"Carbon",mass:12.011},{z:7,symbol:"N",name:"Nitrogen",mass:14.007},{z:8,symbol:"O",name:"Oxygen",mass:15.999},{z:9,symbol:"F",name:"Fluorine",mass:18.998},{z:10,symbol:"Ne",name:"Neon",mass:20.18},{z:11,symbol:"Na",name:"Sodium",mass:22.99},{z:12,symbol:"Mg",name:"Magnesium",mass:24.305},{z:13,symbol:"Al",name:"Aluminium",mass:26.982},{z:14,symbol:"Si",name:"Silicon",mass:28.085},{z:15,symbol:"P",name:"Phosphorus",mass:30.974},{z:16,symbol:"S",name:"Sulfur",mass:32.06},{z:17,symbol:"Cl",name:"Chlorine",mass:35.45},{z:18,symbol:"Ar",name:"Argon",mass:39.948},{z:19,symbol:"K",name:"Potassium",mass:39.098},{z:20,symbol:"Ca",name:"Calcium",mass:40.078},{z:21,symbol:"Sc",name:"Scandium",mass:44.956},{z:22,symbol:"Ti",name:"Titanium",mass:47.867},{z:23,symbol:"V",name:"Vanadium",mass:50.942},{z:24,symbol:"Cr",name:"Chromium",mass:51.996},{z:25,symbol:"Mn",name:"Manganese",mass:54.938},{z:26,symbol:"Fe",name:"Iron",mass:55.845},{z:27,symbol:"Co",name:"Cobalt",mass:58.933},{z:28,symbol:"Ni",name:"Nickel",mass:58.693},{z:29,symbol:"Cu",name:"Copper",mass:63.546},{z:30,symbol:"Zn",name:"Zinc",mass:65.38},{z:31,symbol:"Ga",name:"Gallium",mass:69.723},{z:32,symbol:"Ge",name:"Germanium",mass:72.63},{z:33,symbol:"As",name:"Arsenic",mass:74.922},{z:34,symbol:"Se",name:"Selenium",mass:78.971},{z:35,symbol:"Br",name:"Bromine",mass:79.904},{z:36,symbol:"Kr",name:"Krypton",mass:83.798},{z:37,symbol:"Rb",name:"Rubidium",mass:85.468},{z:38,symbol:"Sr",name:"Strontium",mass:87.62},{z:39,symbol:"Y",name:"Yttrium",mass:88.906},{z:40,symbol:"Zr",name:"Zirconium",mass:91.224},{z:41,symbol:"Nb",name:"Niobium",mass:92.906},{z:42,symbol:"Mo",name:"Molybdenum",mass:95.95},{z:43,symbol:"Tc",name:"Technetium",mass:98},{z:44,symbol:"Ru",name:"Ruthenium",mass:101.07},{z:45,symbol:"Rh",name:"Rhodium",mass:102.91},{z:46,symbol:"Pd",name:"Palladium",mass:106.42},{z:47,symbol:"Ag",name:"Silver",mass:107.87},{z:48,symbol:"Cd",name:"Cadmium",mass:112.41},{z:49,symbol:"In",name:"Indium",mass:114.82},{z:50,symbol:"Sn",name:"Tin",mass:118.71},{z:51,symbol:"Sb",name:"Antimony",mass:121.76},{z:52,symbol:"Te",name:"Tellurium",mass:127.6},{z:53,symbol:"I",name:"Iodine",mass:126.9},{z:54,symbol:"Xe",name:"Xenon",mass:131.29},{z:55,symbol:"Cs",name:"Cesium",mass:132.91},{z:56,symbol:"Ba",name:"Barium",mass:137.33},{z:57,symbol:"La",name:"Lanthanum",mass:138.91},{z:58,symbol:"Ce",name:"Cerium",mass:140.12},{z:59,symbol:"Pr",name:"Praseodymium",mass:140.91},{z:60,symbol:"Nd",name:"Neodymium",mass:144.24},{z:61,symbol:"Pm",name:"Promethium",mass:145},{z:62,symbol:"Sm",name:"Samarium",mass:150.36},{z:63,symbol:"Eu",name:"Europium",mass:151.96},{z:64,symbol:"Gd",name:"Gadolinium",mass:157.25},{z:65,symbol:"Tb",name:"Terbium",mass:158.93},{z:66,symbol:"Dy",name:"Dysprosium",mass:162.5},{z:67,symbol:"Ho",name:"Holmium",mass:164.93},{z:68,symbol:"Er",name:"Erbium",mass:167.26},{z:69,symbol:"Tm",name:"Thulium",mass:168.93},{z:70,symbol:"Yb",name:"Ytterbium",mass:173.05},{z:71,symbol:"Lu",name:"Lutetium",mass:174.97},{z:72,symbol:"Hf",name:"Hafnium",mass:178.49},{z:73,symbol:"Ta",name:"Tantalum",mass:180.95},{z:74,symbol:"W",name:"Tungsten",mass:183.84},{z:75,symbol:"Re",name:"Rhenium",mass:186.21},{z:76,symbol:"Os",name:"Osmium",mass:190.23},{z:77,symbol:"Ir",name:"Iridium",mass:192.22},{z:78,symbol:"Pt",name:"Platinum",mass:195.08},{z:79,symbol:"Au",name:"Gold",mass:196.97},{z:80,symbol:"Hg",name:"Mercury",mass:200.59},{z:81,symbol:"Tl",name:"Thallium",mass:204.38},{z:82,symbol:"Pb",name:"Lead",mass:207.2},{z:83,symbol:"Bi",name:"Bismuth",mass:208.98},{z:84,symbol:"Po",name:"Polonium",mass:209},{z:85,symbol:"At",name:"Astatine",mass:210},{z:86,symbol:"Rn",name:"Radon",mass:222},{z:87,symbol:"Fr",name:"Francium",mass:223},{z:88,symbol:"Ra",name:"Radium",mass:226},{z:89,symbol:"Ac",name:"Actinium",mass:227},{z:90,symbol:"Th",name:"Thorium",mass:232.04},{z:91,symbol:"Pa",name:"Protactinium",mass:231.04},{z:92,symbol:"U",name:"Uranium",mass:238.03},{z:93,symbol:"Np",name:"Neptunium",mass:237},{z:94,symbol:"Pu",name:"Plutonium",mass:244},{z:95,symbol:"Am",name:"Americium",mass:243},{z:96,symbol:"Cm",name:"Curium",mass:247},{z:97,symbol:"Bk",name:"Berkelium",mass:247},{z:98,symbol:"Cf",name:"Californium",mass:251},{z:99,symbol:"Es",name:"Einsteinium",mass:252},{z:100,symbol:"Fm",name:"Fermium",mass:257},{z:101,symbol:"Md",name:"Mendelevium",mass:258},{z:102,symbol:"No",name:"Nobelium",mass:259},{z:103,symbol:"Lr",name:"Lawrencium",mass:266},{z:104,symbol:"Rf",name:"Rutherfordium",mass:267},{z:105,symbol:"Db",name:"Dubnium",mass:268},{z:106,symbol:"Sg",name:"Seaborgium",mass:269},{z:107,symbol:"Bh",name:"Bohrium",mass:270},{z:108,symbol:"Hs",name:"Hassium",mass:277},{z:109,symbol:"Mt",name:"Meitnerium",mass:278},{z:110,symbol:"Ds",name:"Darmstadtium",mass:281},{z:111,symbol:"Rg",name:"Roentgenium",mass:282},{z:112,symbol:"Cn",name:"Copernicium",mass:285},{z:113,symbol:"Nh",name:"Nihonium",mass:286},{z:114,symbol:"Fl",name:"Flerovium",mass:289},{z:115,symbol:"Mc",name:"Moscovium",mass:290},{z:116,symbol:"Lv",name:"Livermorium",mass:293},{z:117,symbol:"Ts",name:"Tennessine",mass:294},{z:118,symbol:"Og",name:"Oganesson",mass:294}].map(e=>[e.symbol,e])),it={"(":")","[":"]","{":"}"},xt=new Set([")","]","}"]),It={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"};function Dt(e){let a=e.trim();return a=a.replace(/[₀-₉]/g,n=>It[n]??n),a=a.replace(/\^\{?[0-9]*[+-]\}?$/u,""),a=a.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]$/u,""),a=a.replace(/[+-]$/u,""),a.replace(/\s+/g,"")}function Wt(e){const a=[];let n=0,s=0;for(let l=0;l<e.length;l++){const i=e[l];if(i in it)s++;else if(xt.has(i))s=Math.max(0,s-1);else if(s===0){if(i==="·"||i==="•"||i==="*")a.push(e.slice(n,l)),n=l+1;else if(i==="."){const o=l>0?e[l-1]:"",u=l+1<e.length?e[l+1]:"";/[0-9]/.test(o)&&/[0-9]/.test(u)&&l>=2&&/[A-Za-z)\]}]/.test(e[l-2])&&o==="0"||(a.push(e.slice(n,l)),n=l+1)}}}return a.push(e.slice(n)),a}function ot(e,a,n){for(const[s,l]of Object.entries(a))e[s]=(e[s]??0)+l*n}function Jt(e){if(!e)throw new Error("Empty hydrate segment in chemical formula.");let a=0;const n=e.length;function s(d){const m=a;let y=!1;for(;a<n;){const h=e[a];if(h>="0"&&h<="9")a++;else if(h==="."&&!y)y=!0,a++;else break}if(a===m)return 1;const v=Number(e.slice(m,a));if(!Number.isFinite(v)||v<=0)throw new Error(`Invalid multiplier "${e.slice(m,a)}" in formula.`);return v}const l=e[0]>="0"&&e[0]<="9"?s():1;if(a>=n)throw new Error(`Missing chemical species after coefficient in "${e}".`);function i(d){const m={};for(;a<n;){const y=e[a];if(xt.has(y)){if(d===null)throw new Error(`Unmatched closing bracket "${y}" in "${e}".`);if(y!==d)throw new Error(`Mismatched bracket: expected "${d}" but found "${y}".`);return a++,m}if(y in it){const v=it[y];a++;const h=i(v);if(Object.keys(h).length===0)throw new Error(`Empty bracket group "${y}${v}" in "${e}".`);const p=s();ot(m,h,p);continue}if(y>="A"&&y<="Z"){let v=y;if(a++,a<n&&e[a]>="a"&&e[a]<="z"&&(v+=e[a],a++),!O[v])throw new Error(`Unknown chemical element symbol "${v}".`);const h=s();m[v]=(m[v]??0)+h;continue}throw new Error(`Unexpected character "${y}" at position ${a+1} in "${e}".`)}if(d!==null)throw new Error(`Missing closing bracket "${d}" in "${e}".`);return m}const o=i(null),u={};return ot(u,o,l),u}function D(e){const a=String(e??"").trim();if(!a)throw new Error("Enter a chemical formula (e.g., CuSO4·5H2O or [Co(NH3)6]Cl3).");const n=Dt(a);if(!n)throw new Error("Invalid chemical formula.");const s=Wt(n),l={};for(const d of s){const m=Jt(d);ot(l,m,1)}const i=Object.keys(l);if(i.length===0)throw new Error("No elements found in chemical formula.");let o=0;for(const d of i)o+=O[d].mass*l[d];const u=i.map(d=>{const m=O[d],y=l[d],v=m.mass*y,h=o>0?v/o*100:0;return{symbol:d,name:m.name,count:y,massContribution:v,massPercent:h}});return{input:a,normalized:n,counts:l,molarMass:o,breakdown:u}}function tt(e){return e<0n?-e:e}function rt(e,a){let n=tt(e),s=tt(a);for(;s!==0n;){const l=n%s;n=s,s=l}return n===0n?1n:n}function Bt(e,a){return e===0n||a===0n?0n:tt(e/rt(e,a)*a)}const A=class A{constructor(a,n=1n){Q(this,"num");Q(this,"den");if(n===0n)throw new Error("Division by zero in rational solver.");if(a===0n){this.num=0n,this.den=1n;return}const s=n<0n?-1n:1n,l=rt(a,n);this.num=s*a/l,this.den=tt(n)/l}isZero(){return this.num===0n}neg(){return new A(-this.num,this.den)}add(a){return new A(this.num*a.den+a.num*this.den,this.den*a.den)}sub(a){return new A(this.num*a.den-a.num*this.den,this.den*a.den)}mul(a){return new A(this.num*a.num,this.den*a.den)}div(a){if(a.isZero())throw new Error("Division by zero in rational solver.");return new A(this.num*a.den,this.den*a.num)}};Q(A,"ZERO",new A(0n,1n)),Q(A,"ONE",new A(1n,1n));let B=A;function kt(e){const a=e.trim(),n=a.match(/^\d+\s*(.+)$/);return n?n[1].trim():a}function Tt(e){const a=[];let n=0,s=0;for(let i=0;i<e.length;i++){const o=e[i];if(o==="("||o==="["||o==="{")s++;else if(o===")"||o==="]"||o==="}")s=Math.max(0,s-1);else if(o==="+"&&s===0){const u=e.slice(n,i).trim(),d=e.slice(i+1).trim();if(u.length>0&&d.length>0&&!u.endsWith("^")){const m=e[i+1];if(m===" "||m==="	"||/[A-Za-z0-9(\[{]/.test(m)){if(d.startsWith("+"))continue;a.push(u),n=i+1}}}}const l=e.slice(n).trim();return l&&a.push(l),a}function Mt(e){const a=String(e??"").trim();if(!a)throw new Error("Enter a reaction (e.g., Fe2O3 + CO -> Fe + CO2).");const n=a.match(/\s*(?:->|=>|→|⇌|=)\s*/);if(!n||n.index===void 0)throw new Error("Equation must include a reaction arrow (->, =>, →, or =).");const s=a.slice(0,n.index).trim(),l=a.slice(n.index+n[0].length).trim();if(!s||!l)throw new Error("Both reactants and products are required.");const i=Tt(s).map(kt),o=Tt(l).map(kt);if(i.length===0||o.length===0)throw new Error("Provide at least one reactant and one product.");const u=i.map(g=>D(g)),d=o.map(g=>D(g)),m=new Set,y=new Set;u.forEach(g=>Object.keys(g.counts).forEach(E=>m.add(E))),d.forEach(g=>Object.keys(g.counts).forEach(E=>y.add(E)));for(const g of m)if(!y.has(g))throw new Error(`Element "${g}" appears in reactants but is missing from products.`);for(const g of y)if(!m.has(g))throw new Error(`Element "${g}" appears in products but is missing from reactants.`);const v=Array.from(m).sort(),h=u.length,p=h+d.length,$=[...u,...d],b=v.map(g=>$.map((E,X)=>{const U=E.counts[g]??0,P=BigInt(Math.round(U*1e4)),I=new B(P,10000n);return X<h?I:I.neg()})),c=b.length,x=p,w=[];let C=0;for(let g=0;g<x&&C<c;g++){let E=-1;for(let U=C;U<c;U++)if(!b[U][g].isZero()){E=U;break}if(E===-1)continue;if(E!==C){const U=b[C];b[C]=b[E],b[E]=U}const X=b[C][g];for(let U=g;U<x;U++)b[C][U]=b[C][U].div(X);for(let U=0;U<c;U++)if(U!==C&&!b[U][g].isZero()){const P=b[U][g];for(let I=g;I<x;I++)b[U][I]=b[U][I].sub(P.mul(b[C][I]))}w.push(g),C++}const H=new Set(w),z=[];for(let g=0;g<x;g++)H.has(g)||z.push(g);if(z.length===0)throw new Error("This reaction has no non-trivial balanced solution.");if(z.length>1)throw new Error("Equation has multiple independent solutions (underdetermined system). Split into individual reactions.");const N=z[0],K=Array.from({length:x},()=>B.ZERO);K[N]=B.ONE;for(let g=0;g<w.length;g++){const E=w[g];K[E]=b[g][N].neg()}let ht=1n;for(const g of K)ht=Bt(ht,g.den);let _=K.map(g=>g.num*ht/g.den);if(_[0]<0n&&(_=_.map(g=>-g)),_.some(g=>g<=0n))throw new Error("Cannot balance with strictly positive stoichiometric coefficients. Check reactants and products.");let gt=_[0];for(let g=1;g<_.length;g++)gt=rt(gt,_[g]);const Gt=_.map(g=>Number(g/gt)),$t=i.map((g,E)=>({formula:g,coefficient:Gt[E],parsed:u[E]})),yt=o.map((g,E)=>({formula:g,coefficient:Gt[h+E],parsed:d[E]}));for(const g of v){const E=$t.reduce((U,P)=>U+P.coefficient*(P.parsed.counts[g]??0),0),X=yt.reduce((U,P)=>U+P.coefficient*(P.parsed.counts[g]??0),0);if(Math.abs(E-X)>1e-6)throw new Error(`Conservation check failed for element "${g}".`)}const _t=g=>g.map(E=>E.coefficient===1?E.formula:`${E.coefficient} ${E.formula}`).join(" + ");return{reactants:$t,products:yt,formatted:`${_t($t)} → ${_t(yt)}`}}function Vt(e,a,n){if(!Number.isFinite(e)||e<0)throw new Error("Amount must be a non-negative number.");if(a==="mol")return e;if(a==="mmol")return e*.001;if(n<=0)throw new Error("Invalid molar mass.");return a==="g"?e/n:a==="mg"?e*.001/n:a==="kg"?e*1e3/n:e/n}function jt(e,a,n){return a==="g"?e:a==="mg"?e*.001:a==="kg"?e*1e3:a==="mol"?e*n:e*.001*n}function Yt(e,a,n,s){if(n<0||n>=e.products.length)throw new Error("Invalid target product selection.");const l=e.reactants.map(($,b)=>{const c=a[b];if(!c||!Number.isFinite(c.amount)||c.amount<=0)return null;const x=Vt(c.amount,c.unit,$.parsed.molarMass);return{idx:b,moles:x,equivalents:x/$.coefficient}}),i=l.filter($=>$!==null);if(i.length===0)throw new Error("Enter a positive mass or mole amount for at least one reactant.");i.sort(($,b)=>$.equivalents-b.equivalents);const o=i[0],u=o.equivalents,d=e.reactants.map(($,b)=>{const c=l[b],x=c?c.moles:0,w=c?c.equivalents:0,C=b===o.idx,H=u*$.coefficient,z=c?Math.max(0,x-H):0,N=z*$.parsed.molarMass;return{formula:$.formula,coefficient:$.coefficient,molarMass:$.parsed.molarMass,molesProvided:x,reactionEquivalents:w,isLimiting:C,excessMoles:z,excessGrams:N}}),m=e.products[n],y=u*m.coefficient,v=y*m.parsed.molarMass;let h=null,p=null;return s&&Number.isFinite(s.amount)&&s.amount>=0&&(h=jt(s.amount,s.unit,m.parsed.molarMass),p=v>0?h/v*100:null),{limitingIndex:o.idx,limitingFormula:e.reactants[o.idx].formula,reactionExtentMol:u,reactantSummaries:d,targetProduct:{formula:m.formula,coefficient:m.coefficient,molarMass:m.parsed.molarMass,theoreticalYieldMol:y,theoreticalYieldGrams:v,actualYieldGrams:h,percentYield:p}}}const wt={ug:1e-6,mg:.001,g:1,kg:1e3},Et={uL:1e-6,mL:.001,L:1},Ct={uM:1e-6,mM:.001,M:1};function Zt(e,a){return e*wt[a]}function Xt(e,a){return e/wt[a]}function ct(e,a){return e*Et[a]}function dt(e,a){return e/Et[a]}function V(e,a){return e*Ct[a]}function j(e,a){return e/Ct[a]}function Qt(e){const a=[];if(e.c1===null&&a.push("c1"),e.v1===null&&a.push("v1"),e.c2===null&&a.push("c2"),e.v2===null&&a.push("v2"),a.length!==1)throw new Error("Leave exactly one field blank to solve C1V1 = C2V2.");const n=(d,m)=>{if(d!==null&&(!Number.isFinite(d)||d<=0))throw new Error(`${m} must be a positive number.`)};n(e.c1,"C1"),n(e.v1,"V1"),n(e.c2,"C2"),n(e.v2,"V2");const s=a[0];let l=e.c1!==null?V(e.c1,e.c1Unit):0,i=e.v1!==null?ct(e.v1,e.v1Unit):0,o=e.c2!==null?V(e.c2,e.c2Unit):0,u=e.v2!==null?ct(e.v2,e.v2Unit):0;return s==="c1"?l=o*u/i:s==="v1"?i=o*u/l:s==="c2"?o=l*i/u:u=l*i/o,{solvedField:s,c1:j(l,e.c1Unit),v1:dt(i,e.v1Unit),c2:j(o,e.c2Unit),v2:dt(u,e.v2Unit),c1M:l,v1L:i,c2M:o,v2L:u,dilutionFactor:o>0?l/o:0,solventToAddL:Math.max(0,u-i)}}function te(e){const a=[];if(e.mass===null&&a.push("mass"),e.molarMass===null&&a.push("molarMass"),e.volume===null&&a.push("volume"),e.molarity===null&&a.push("molarity"),a.length!==1)throw new Error("Leave exactly one field blank among Mass, Molar Mass, Volume, and Molarity.");for(const[v,h]of[[e.mass,"Mass"],[e.molarMass,"Molar mass"],[e.volume,"Volume"],[e.molarity,"Molarity"]])if(v!==null&&(!Number.isFinite(v)||v<=0))throw new Error(`${h} must be a positive number.`);const n=a[0];let s=e.mass!==null?Zt(e.mass,e.massUnit):0,l=e.molarMass??0,i=e.volume!==null?ct(e.volume,e.volumeUnit):0,o=e.molarity!==null?V(e.molarity,e.molarityUnit):0;n==="mass"?s=o*i*l:n==="molarMass"?l=s/(o*i):n==="volume"?i=s/(l*o):o=s/(l*i);const u=s/l,d=s*1e3/i,m=d*1e3,y=e.solventMassKg!==null&&e.solventMassKg!==void 0&&Number.isFinite(e.solventMassKg)&&e.solventMassKg>0?u/e.solventMassKg:null;return{solvedField:n,mass:Xt(s,e.massUnit),massG:s,molarMass:l,volume:dt(i,e.volumeUnit),volumeL:i,molarity:j(o,e.molarityUnit),molarityM:o,moles:u,ppmMgPerL:d,ppbUgPerL:m,molalityMolPerKg:y}}function ee(e){const a=[];if(e.pH===null&&a.push("pH"),e.pKa===null&&a.push("pKa"),e.baseConc===null&&a.push("baseConc"),e.acidConc===null&&a.push("acidConc"),a.length!==1)throw new Error("Leave exactly one field blank among pH, pKa, [A⁻], and [HA].");if(e.baseConc!==null&&(!Number.isFinite(e.baseConc)||e.baseConc<=0))throw new Error("Conjugate base [A⁻] must be positive.");if(e.acidConc!==null&&(!Number.isFinite(e.acidConc)||e.acidConc<=0))throw new Error("Weak acid [HA] must be positive.");if(e.pH!==null&&!Number.isFinite(e.pH))throw new Error("pH must be a valid number.");if(e.pKa!==null&&!Number.isFinite(e.pKa))throw new Error("pKa must be a valid number.");const n=a[0];let s=e.pH??0,l=e.pKa??0,i=e.baseConc!==null?V(e.baseConc,e.baseUnit):0,o=e.acidConc!==null?V(e.acidConc,e.acidUnit):0;n==="pH"?s=l+Math.log10(i/o):n==="pKa"?l=s-Math.log10(i/o):n==="baseConc"?i=o*Math.pow(10,s-l):o=i/Math.pow(10,s-l);const u=i/o,d=i+o,m=[];return(u<.1||u>10)&&m.push(`[A⁻]/[HA] ratio (${u.toPrecision(3)}) is outside the 0.1–10 (pKa ± 1) buffer capacity window; Henderson-Hasselbalch loses accuracy.`),d<1e-4&&m.push(`Total buffer concentration (${(d*1e6).toFixed(1)} µM) is very dilute (< 10⁻⁴ M); water auto-ionization affects true pH.`),{solvedField:n,pH:s,pKa:l,baseConc:j(i,e.baseUnit),acidConc:j(o,e.acidUnit),baseM:i,acidM:o,ratio:u,totalBufferM:d,warnings:m}}const W=8.314462618;function et(e,a){return a==="C"?e+273.15:e}function Ut(e,a){return a==="C"?e-273.15:e}function ut(e,a){return a==="kJ/mol"?e*1e3:e}function mt(e,a){return a==="kJ/mol"?e/1e3:e}function ae(e,a){return a==="kJ/(mol·K)"?e*1e3:e}function ne(e,a){return a==="kJ/(mol·K)"?e/1e3:e}function le(e){const a=[];if(e.dG===null&&a.push("dG"),e.dH===null&&a.push("dH"),e.T===null&&a.push("T"),e.dS===null&&a.push("dS"),a.length!==1)throw new Error("Leave exactly one field blank among ΔG, ΔH, T, and ΔS.");const n=a[0];let s=e.dG!==null?ut(e.dG,e.dGUnit):0,l=e.dH!==null?ut(e.dH,e.dHUnit):0,i=e.T!==null?et(e.T,e.TUnit):0,o=e.dS!==null?ae(e.dS,e.dSUnit):0;if(e.T!==null&&i<=0)throw new Error("Temperature must be above absolute zero (> 0 K).");if(n==="dG")s=l-i*o;else if(n==="dH")l=s+i*o;else if(n==="dS")o=(l-s)/i;else{if(Math.abs(o)<1e-12)throw new Error("Cannot solve for T when ΔS = 0.");if(i=(l-s)/o,i<=0)throw new Error(`Solved temperature (${i.toFixed(2)} K) is non-physical (≤ 0 K).`)}let u,d=null;return l<0&&o>0?u="Spontaneous at all temperatures (exothermic & entropy-increasing).":l>0&&o<0?u="Non-spontaneous at all temperatures (endothermic & entropy-decreasing).":l<0&&o<0?(d=l/o,u=`Spontaneous at low T (below ${d.toFixed(1)} K / ${(d-273.15).toFixed(1)} °C).`):l>0&&o>0?(d=l/o,u=`Spontaneous at high T (above ${d.toFixed(1)} K / ${(d-273.15).toFixed(1)} °C).`):u=s<0?"Spontaneous (ΔG < 0).":s>0?"Non-spontaneous (ΔG > 0).":"At equilibrium (ΔG = 0).",{solvedField:n,dG:mt(s,e.dGUnit),dH:mt(l,e.dHUnit),T:Ut(i,e.TUnit),dS:ne(o,e.dSUnit),dGJ:s,dHJ:l,TK:i,dSJ:o,spontaneous:s<0,quadrantNote:u,crossoverTK:d,crossoverTC:d!==null?d-273.15:null}}function se(e){const a=[];if(e.dG0===null&&a.push("dG0"),e.T===null&&a.push("T"),e.K===null&&a.push("K"),a.length!==1)throw new Error("Leave exactly one field blank among ΔG°, T, and K.");const n=a[0];let s=e.dG0!==null?ut(e.dG0,e.dG0Unit):0,l=e.T!==null?et(e.T,e.TUnit):0,i=e.K??0;if(e.T!==null&&l<=0)throw new Error("Temperature must be above 0 K.");if(e.K!==null&&(!Number.isFinite(i)||i<=0))throw new Error("Equilibrium constant K must be positive.");if(n==="dG0")s=-W*l*Math.log(i);else if(n==="K"){const d=-s/(W*l);i=Math.exp(d)}else{const d=Math.log(i);if(Math.abs(d)<1e-12)throw new Error("Cannot solve for T when K = 1 (ln K = 0).");if(l=-s/(W*d),l<=0)throw new Error("Solved temperature is non-physical (≤ 0 K).")}const o=-s/(W*l*Math.LN10),u=i>1.001?"Product-favored (K > 1, ΔG° < 0)":i<.999?"Reactant-favored (K < 1, ΔG° > 0)":"Balanced equilibrium (K ≈ 1, ΔG° ≈ 0)";return{solvedField:n,dG0:mt(s,e.dG0Unit),dG0J:s,T:Ut(l,e.TUnit),TK:l,K:i,log10K:o,favorability:u}}function ie(e,a){return e===0?`M·${a}⁻¹`:e===1?`${a}⁻¹`:`M⁻¹·${a}⁻¹`}function oe(e){const a=[];if(e.a0===null&&a.push("a0"),e.at===null&&a.push("at"),e.k===null&&a.push("k"),e.t===null&&a.push("t"),a.length!==1)throw new Error("Leave exactly one field blank among [A]₀, [A]_t, k, and t.");const n=a[0];let s=e.a0??0,l=e.at??0,i=e.k??0,o=e.t??0;if(e.a0!==null&&s<=0)throw new Error("[A]₀ must be positive.");if(e.k!==null&&i<=0)throw new Error("Rate constant k must be positive.");if(e.t!==null&&o<0)throw new Error("Time t cannot be negative.");if(e.at!==null&&l<0)throw new Error("[A]_t cannot be negative.");if(e.order===0)if(n==="at")l=Math.max(0,s-i*o);else if(n==="a0")s=l+i*o;else if(n==="k"){if(o<=0)throw new Error("Time t must be > 0 to solve for k.");if(l>=s)throw new Error("[A]_t must be less than [A]₀ for decay.");i=(s-l)/o}else{if(l>s)throw new Error("[A]_t cannot exceed [A]₀.");o=(s-l)/i}else if(e.order===1){if(e.at!==null&&l<=0)throw new Error("[A]_t must be > 0 for 1st-order kinetics.");if(n==="at")l=s*Math.exp(-i*o);else if(n==="a0")s=l*Math.exp(i*o);else if(n==="k"){if(o<=0)throw new Error("Time t must be > 0 to solve for k.");if(l>=s)throw new Error("[A]_t must be less than [A]₀.");i=Math.log(s/l)/o}else{if(l>s)throw new Error("[A]_t cannot exceed [A]₀.");o=Math.log(s/l)/i}}else{if(e.at!==null&&l<=0)throw new Error("[A]_t must be > 0 for 2nd-order kinetics.");if(n==="at")l=1/(1/s+i*o);else if(n==="a0"){const v=1/l-i*o;if(v<=0)throw new Error("No positive [A]₀ satisfies 1/[A]₀ = 1/[A]_t − kt.");s=1/v}else if(n==="k"){if(o<=0)throw new Error("Time t must be > 0 to solve for k.");if(l>=s)throw new Error("[A]_t must be less than [A]₀.");i=(1/l-1/s)/o}else{if(l>s)throw new Error("[A]_t cannot exceed [A]₀.");o=(1/l-1/s)/i}}const u=e.order===0?s/(2*i):e.order===1?Math.LN2/i:1/(i*s),d=Math.max(o*1.25,u*3,1e-6),m=40,y=[];for(let v=0;v<=m;v++){const h=d*v/m;let p;e.order===0?p=Math.max(0,s-i*h):e.order===1?p=s*Math.exp(-i*h):p=1/(1/s+i*h),y.push({t:h,conc:p})}return{solvedField:n,order:e.order,a0:s,at:l,k:i,kUnitLabel:ie(e.order,e.timeUnit),t:o,timeUnit:e.timeUnit,halfLife:u,percentRemaining:s>0?l/s*100:0,curvePoints:y}}function re(e){if(e.T1===null||e.T2===null)throw new Error("Both T1 and T2 are required for two-point Arrhenius.");const a=et(e.T1,e.T1Unit),n=et(e.T2,e.T2Unit);if(a<=0||n<=0)throw new Error("Temperatures must be above 0 K.");if(Math.abs(a-n)<1e-9)throw new Error("T1 and T2 must be distinct temperatures.");const s=[];if(e.EaKJ===null&&s.push("EaKJ"),e.k2===null&&s.push("k2"),e.k1===null&&s.push("k1"),s.length!==1)throw new Error("Leave exactly one field blank among k1, k2, and Ea.");const l=s[0];let i=e.k1??0,o=e.k2??0,u=e.EaKJ!==null?e.EaKJ*1e3:0;if(e.k1!==null&&i<=0)throw new Error("k1 must be positive.");if(e.k2!==null&&o<=0)throw new Error("k2 must be positive.");const d=1/a-1/n;return l==="EaKJ"?u=W*Math.log(o/i)/d:l==="k2"?o=i*Math.exp(u/W*d):i=o/Math.exp(u/W*d),{solvedField:l,k1:i,T1K:a,k2:o,T2K:n,EaKJ:u/1e3,EaJ:u,rateRatio:i>0?o/i:0}}const ce=[{id:"phosphate_1",label:"Phosphate (pKa1)",acidFormula:"H3PO4",baseFormula:"H2PO4⁻",pKa:2.15,usefulRange:"1.2–3.1"},{id:"citrate_1",label:"Citrate (pKa1)",acidFormula:"H3Cit",baseFormula:"H2Cit⁻",pKa:3.13,usefulRange:"2.1–4.1"},{id:"formate",label:"Formate",acidFormula:"HCOOH",baseFormula:"HCOO⁻",pKa:3.75,usefulRange:"2.8–4.8"},{id:"acetate",label:"Acetate",acidFormula:"CH3COOH",baseFormula:"CH3COO⁻",pKa:4.76,usefulRange:"3.8–5.8"},{id:"citrate_2",label:"Citrate (pKa2)",acidFormula:"H2Cit⁻",baseFormula:"HCit²⁻",pKa:4.76,usefulRange:"3.8–5.8"},{id:"mes",label:"MES",acidFormula:"MES-H",baseFormula:"MES⁻",pKa:6.15,usefulRange:"5.5–6.7"},{id:"carbonate_1",label:"Bicarbonate (pKa1)",acidFormula:"H2CO3",baseFormula:"HCO3⁻",pKa:6.35,usefulRange:"5.4–7.4"},{id:"citrate_3",label:"Citrate (pKa3)",acidFormula:"HCit²⁻",baseFormula:"Cit³⁻",pKa:6.4,usefulRange:"5.4–7.4"},{id:"phosphate_2",label:"Phosphate (pKa2)",acidFormula:"H2PO4⁻",baseFormula:"HPO4²⁻",pKa:7.2,usefulRange:"6.2–8.2"},{id:"mops",label:"MOPS",acidFormula:"MOPS-H",baseFormula:"MOPS⁻",pKa:7.2,usefulRange:"6.5–7.9"},{id:"hepes",label:"HEPES",acidFormula:"HEPES-H",baseFormula:"HEPES⁻",pKa:7.55,usefulRange:"6.8–8.2"},{id:"tris",label:"Tris",acidFormula:"Tris-H⁺",baseFormula:"Tris",pKa:8.07,usefulRange:"7.1–9.1"},{id:"borate",label:"Borate",acidFormula:"H3BO3",baseFormula:"B(OH)4⁻",pKa:9.24,usefulRange:"8.2–10.2"},{id:"ammonium",label:"Ammonium",acidFormula:"NH4⁺",baseFormula:"NH3",pKa:9.25,usefulRange:"8.3–10.3"},{id:"carbonate_2",label:"Carbonate (pKa2)",acidFormula:"HCO3⁻",baseFormula:"CO3²⁻",pKa:10.33,usefulRange:"9.3–11.3"},{id:"phosphate_3",label:"Phosphate (pKa3)",acidFormula:"HPO4²⁻",baseFormula:"PO4³⁻",pKa:12.35,usefulRange:"11.4–13.4"}];function de(e=25){const n=Math.min(60,Math.max(0,e))+273.15;return 4470.99/n-6.0875+.01706*n}function ue(e){const a=e.concM;if(!Number.isFinite(a)||a<=0)throw new Error("Concentration must be a positive number (M).");const n=e.tempC!==null&&e.tempC!==void 0&&Number.isFinite(e.tempC)?e.tempC:25,s=de(n),l=Math.pow(10,-s);let i=0,o=0,u=100,d=null;{if(e.pKa===null||e.pKa===void 0||!Number.isFinite(e.pKa))throw new Error("Enter pKa for weak acid calculation.");const v=Math.pow(10,-e.pKa),h=(-v+Math.sqrt(v*v+4*v*a))/2;i=Math.max(h,Math.sqrt(l)*(h<1e-9?1:0)),o=l/i,u=Math.min(100,h/a*100),u>5&&(d=`5% approximation invalid (${u.toFixed(1)}% ionized) — exact quadratic used.`)}const m=-Math.log10(Math.max(i,1e-18)),y=-Math.log10(Math.max(o,1e-18));return{mode:e.mode,pH:m,pOH:y,pKw:s,hConcM:i,ohConcM:o,percentIonized:u,usedApproximationWarning:d}}function me(e){const a=e.filter(b=>Number.isFinite(b.volumeMl)&&b.volumeMl>=0&&Number.isFinite(b.pH)).sort((b,c)=>b.volumeMl-c.volumeMl),n=new Map;for(const b of a){const c=n.get(b.volumeMl)??[];c.push(b.pH),n.set(b.volumeMl,c)}const s=Array.from(n.entries()).map(([b,c])=>({volumeMl:b,pH:c.reduce((x,w)=>x+w,0)/c.length}));if(s.length<2)throw new Error("Provide at least 2 distinct (mL, pH) titration points.");const l=[];let i=-1,o=0;for(let b=0;b<s.length-1;b++){const c=s[b],x=s[b+1],w=x.volumeMl-c.volumeMl;if(w<=1e-9)continue;const C=(x.pH-c.pH)/w;l.push({midVolMl:(c.volumeMl+x.volumeMl)/2,dPhDv:C}),Math.abs(C)>i&&(i=Math.abs(C),o=l.length-1)}const u=l[o],d=u.midVolMl,m=s[o],y=s[o+1]??m,v=(m.pH+y.pH)/2,h=d/2;let p=null;if(h>=s[0].volumeMl&&h<=s[s.length-1].volumeMl)for(let b=0;b<s.length-1;b++){const c=s[b],x=s[b+1];if(h>=c.volumeMl&&h<=x.volumeMl){const w=(h-c.volumeMl)/Math.max(1e-9,x.volumeMl-c.volumeMl);p=c.pH+w*(x.pH-c.pH);break}}const $=s.length<4?"Only a few points provided — add readings closer to the steep jump for sharper V_eq accuracy.":null;return{points:s,derivatives:l,equivalenceVolMl:d,equivalencePH:v,maxSlope:u.dPhDv,halfEquivalenceVolMl:h,estimatedPka:p,warning:$}}function pe(e,a=null){const n=e.filter(c=>Number.isFinite(c.conc)&&c.conc>=0&&Number.isFinite(c.abs));if(n.length<2)throw new Error("Provide at least 2 (concentration, Abs) calibration standards.");const s=n.length,l=n.reduce((c,x)=>c+x.conc,0)/s,i=n.reduce((c,x)=>c+x.abs,0)/s;let o=0,u=0,d=0;for(const c of n){const x=c.conc-l,w=c.abs-i;o+=x*x,u+=x*w,d+=w*w}if(o<=1e-18)throw new Error("Calibration standards must span at least 2 distinct concentrations.");const m=u/o,y=i-m*l;let v=0;for(const c of n){const x=c.abs-(m*c.conc+y);v+=x*x}const h=d>1e-18?Math.max(0,1-v/d):1;let p=null,$=!1;if(a!==null&&Number.isFinite(a)&&Math.abs(m)>1e-12){p=(a-y)/m;const c=Math.min(...n.map(w=>w.abs)),x=Math.max(...n.map(w=>w.abs));$=a<c||a>x}const b=[];return h<.99&&b.push(`Linearity R² = ${h.toFixed(4)} (< 0.99) — check dilutions or stray light.`),$&&b.push("Unknown absorbance lies outside the calibration standard range (extrapolated)."),{standards:n,slope:m,intercept:y,rSquared:h,unknownAbs:a,solvedUnknownConc:p,extrapolated:$,warning:b.length>0?b.join(" "):null}}function St(e){const a=[];for(const n of String(e??"").split(/\r?\n/)){const s=n.trim();if(!s)continue;const l=s.match(/^([+-]?\d+(?:\.\d+)?)\s*(?:[a-zA-Zµ°]+)?\s*(?:[,;:\t]|->|→|\s+)\s*(?:pH|Abs|AU|OD)?\s*[:=]?\s*([+-]?\d+(?:\.\d+)?)/i);if(l){const i=Number(l[1]),o=Number(l[2]);Number.isFinite(i)&&Number.isFinite(o)&&a.push({x:i,y:o})}}return a}function be(e){var C;const m=((C=e.curvePoints[e.curvePoints.length-1])==null?void 0:C.t)||1,y=Math.max(e.a0,1e-9),v=H=>42+Math.min(H,m)/m*284,h=H=>14+(1-Math.max(0,Math.min(H,y))/y)*122,p=e.curvePoints.map((H,z)=>`${z===0?"M":"L"}${v(H.t).toFixed(1)},${h(H.conc).toFixed(1)}`).join(" "),$=v(e.halfLife),b=h(e.a0/2),c=v(e.t),x=h(e.at),w=H=>H>=100||H>0&&H<.01?H.toExponential(1):Number(H.toPrecision(3)).toString();return`
     <div class="pc-svg-wrap">
-      <svg viewBox="0 0 340 164" width="100%" style="display:block;max-height:190px" role="img" aria-label="Order ${t.order} reaction decay curve">
+      <svg viewBox="0 0 340 164" width="100%" style="display:block;max-height:190px" role="img" aria-label="Order ${e.order} reaction decay curve">
         <!-- Axes -->
         <line x1="42" y1="14" x2="42" y2="136" stroke="rgba(237,239,243,0.14)" stroke-width="1" />
         <line x1="42" y1="136" x2="326" y2="136" stroke="rgba(237,239,243,0.14)" stroke-width="1" />
         <!-- Half-life guides -->
-        ${t.halfLife<=d?`
-          <line x1="42" y1="${y.toFixed(1)}" x2="${w.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#D99B38" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />
-          <line x1="${w.toFixed(1)}" y1="${y.toFixed(1)}" x2="${w.toFixed(1)}" y2="136" stroke="#D99B38" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />
-          <circle cx="${w.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#D99B38" />
-          <text x="${Math.min(w+5,276).toFixed(1)}" y="${Math.max(y-5,14).toFixed(1)}" fill="#D99B38" font-size="9.5" font-family="IBM Plex Mono, monospace">t½=${A(t.halfLife)}${t.timeUnit}</text>
+        ${e.halfLife<=m?`
+          <line x1="42" y1="${b.toFixed(1)}" x2="${$.toFixed(1)}" y2="${b.toFixed(1)}" stroke="#D99B38" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />
+          <line x1="${$.toFixed(1)}" y1="${b.toFixed(1)}" x2="${$.toFixed(1)}" y2="136" stroke="#D99B38" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />
+          <circle cx="${$.toFixed(1)}" cy="${b.toFixed(1)}" r="3.2" fill="#D99B38" />
+          <text x="${Math.min($+5,276).toFixed(1)}" y="${Math.max(b-5,14).toFixed(1)}" fill="#D99B38" font-size="9.5" font-family="IBM Plex Mono, monospace">t½=${w(e.halfLife)}${e.timeUnit}</text>
         `:""}
         <!-- Decay curve -->
-        <path d="${U}" fill="none" stroke="#34C38F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${p}" fill="none" stroke="#34C38F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         <!-- Solved point -->
-        <circle cx="${C.toFixed(1)}" cy="${K.toFixed(1)}" r="4" fill="#EDEFF3" stroke="#121417" stroke-width="1.4" />
+        <circle cx="${c.toFixed(1)}" cy="${x.toFixed(1)}" r="4" fill="#EDEFF3" stroke="#121417" stroke-width="1.4" />
         <!-- Axis Labels -->
-        <text x="37" y="18" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${A(b)}</text>
+        <text x="37" y="18" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${w(y)}</text>
         <text x="37" y="136" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">0</text>
-        <text x="42" y="156" text-anchor="start" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">0 ${t.timeUnit}</text>
-        <text x="326" y="156" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${A(d)} ${t.timeUnit}</text>
-        <text x="184" y="156" text-anchor="middle" fill="#9DA4B0" font-size="9.5" font-family="IBM Plex Sans, sans-serif">Time (${t.timeUnit}) · [A] (M)</text>
+        <text x="42" y="156" text-anchor="start" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">0 ${e.timeUnit}</text>
+        <text x="326" y="156" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${w(m)} ${e.timeUnit}</text>
+        <text x="184" y="156" text-anchor="middle" fill="#9DA4B0" font-size="9.5" font-family="IBM Plex Sans, sans-serif">Time (${e.timeUnit}) · [A] (M)</text>
       </svg>
     </div>
-  `}function r(t){return String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function h(t){const a=String(t??"").trim();if(!a)return null;const s=Number(a);return Number.isFinite(s)?s:null}function f(t,a=4){if(!Number.isFinite(t))return"—";if(t===0)return"0";const s=Math.abs(t);return s>=1e5||s<.001?t.toExponential(a-1):Number(t.toPrecision(a)).toString()}function Ut(t){return`${t}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,6)}`}function re(){const t="CuSO4·5H2O",a="Fe2O3 + CO -> Fe + CO2";let s=null;try{s=Tt(a)}catch{s=null}return{tab:"stoich",transferNote:null,formulaInput:t,formulaResult:_(t),formulaError:null,eqInput:a,balanced:s,eqError:null,reactantAmounts:[{amount:"15.0",unit:"g"},{amount:"10.0",unit:"g"}],targetProductIdx:0,actualYieldAmount:"9.2",actualYieldUnit:"g",stoichResult:null,stoichError:null,dil:{c1:"1.0",c1Unit:"M",v1:"",v1Unit:"mL",c2:"50",c2Unit:"mM",v2:"250",v2Unit:"mL"},dilResultText:null,dilExtra:[],dilError:null,mol:{formula:"NaCl",mass:"",massUnit:"g",molarMass:"58.44",volume:"500",volumeUnit:"mL",molarity:"0.1",molarityUnit:"M",solventKg:""},molResultText:null,molExtra:[],molError:null,buf:{pH:"",pKa:"4.76",baseConc:"100",baseUnit:"mM",acidConc:"100",acidUnit:"mM"},bufResultText:null,bufExtra:[],bufWarnings:[],bufError:null,gibbs:{dG:"",dGUnit:"kJ/mol",dH:"-92.4",dHUnit:"kJ/mol",T:"25",TUnit:"C",dS:"-198.7",dSUnit:"J/(mol·K)"},gibbsResultText:null,gibbsExtra:[],gibbsNote:null,gibbsError:null,eqK:{dG0:"-33.0",dG0Unit:"kJ/mol",T:"298.15",TUnit:"K",K:""},eqKResultText:null,eqKExtra:[],eqKError:null,kin:{order:1,a0:"0.50",at:"",k:"0.025",t:"40",timeUnit:"min"},kinResultText:null,kinExtra:[],kinSvg:null,kinError:null,arr:{k1:"0.012",T1:"25",T1Unit:"C",k2:"0.048",T2:"45",T2Unit:"C",EaKJ:""},arrResultText:null,arrExtra:[],arrError:null,newConstName:"",newConstKind:"reagent_mw",newConstFormula:"",newConstValue:""}}let N=null,v=null,Q=null,J={pinnedCalcs:[],customConstants:{}},e=re();function tt(){return(J.pinnedCalcs||[]).filter(t=>!t.deletedAt).sort((t,a)=>(a.updatedAt||0)-(t.updatedAt||0))}function j(){return Object.values(J.customConstants||{}).filter(t=>t&&!t.deletedAt).sort((t,a)=>(a.updatedAt||0)-(t.updatedAt||0))}function et(t){J=t(J),v==null||v.saveModuleState(J)}function H(t,a,s,l,n){var c;const i=Date.now(),o={id:Ut("pchem"),calcType:t,title:a,inputs:s,units:l,resultSummary:n,note:"",createdAt:i,updatedAt:i,deletedAt:null};et(u=>({...u,pinnedCalcs:[o,...u.pinnedCalcs||[]].slice(0,120)})),(c=v==null?void 0:v.showToast)==null||c.call(v,`Pinned "${a}"`),$()}function F(t,a,s){var i;const l=[`### PChem · ${t}`,`- **Result:** ${a}`];if(s&&s.length>0)for(const[o,c]of s)l.push(`- ${o}: ${c}`);const n=l.join(`
-`);v!=null&&v.appendToTodayLabNote?v.appendToTodayLabNote(n):(i=v==null?void 0:v.showToast)==null||i.call(v,"Lab note bridge unavailable")}function ce(t){var l;const a=t.inputs||{},s=t.units||{};t.calcType==="formula"?(e.tab="stoich",e.formulaInput=String(a.formula??""),dt()):t.calcType==="stoichiometry"?(e.tab="stoich",e.eqInput=String(a.equation??""),mt(),e.balanced&&(e.reactantAmounts=e.balanced.reactants.map((n,i)=>({amount:String(a[`r_${i}`]??""),unit:s[`r_${i}`]||"g"})),e.targetProductIdx=Number(a.targetProductIdx??0)||0,e.actualYieldAmount=String(a.actualYieldAmount??""),e.actualYieldUnit=s.actualYieldUnit||"g",xt())):t.calcType==="dilution"?(e.tab="solutions",e.dil={c1:String(a.c1??""),c1Unit:s.c1Unit||"M",v1:String(a.v1??""),v1Unit:s.v1Unit||"mL",c2:String(a.c2??""),c2Unit:s.c2Unit||"mM",v2:String(a.v2??""),v2Unit:s.v2Unit||"mL"},Mt()):t.calcType==="molarity"?(e.tab="solutions",e.mol={formula:String(a.formula??""),mass:String(a.mass??""),massUnit:s.massUnit||"g",molarMass:String(a.molarMass??""),volume:String(a.volume??""),volumeUnit:s.volumeUnit||"mL",molarity:String(a.molarity??""),molarityUnit:s.molarityUnit||"M",solventKg:String(a.solventKg??"")},Kt()):t.calcType==="buffer"?(e.tab="solutions",e.buf={pH:String(a.pH??""),pKa:String(a.pKa??""),baseConc:String(a.baseConc??""),baseUnit:s.baseUnit||"mM",acidConc:String(a.acidConc??""),acidUnit:s.acidUnit||"mM"},St()):t.calcType==="gibbs"?(e.tab="thermo",e.gibbs={dG:String(a.dG??""),dGUnit:s.dGUnit||"kJ/mol",dH:String(a.dH??""),dHUnit:s.dHUnit||"kJ/mol",T:String(a.T??""),TUnit:s.TUnit||"C",dS:String(a.dS??""),dSUnit:s.dSUnit||"J/(mol·K)"},Rt()):t.calcType==="equilibrium"?(e.tab="thermo",e.eqK={dG0:String(a.dG0??""),dG0Unit:s.dG0Unit||"kJ/mol",T:String(a.T??""),TUnit:s.TUnit||"K",K:String(a.K??"")},Ft()):t.calcType==="kinetics"?(e.tab="thermo",e.kin={order:Number(a.order??1)||1,a0:String(a.a0??""),at:String(a.at??""),k:String(a.k??""),t:String(a.t??""),timeUnit:s.timeUnit||"min"},At()):t.calcType==="arrhenius"&&(e.tab="thermo",e.arr={k1:String(a.k1??""),T1:String(a.T1??""),T1Unit:s.T1Unit||"C",k2:String(a.k2??""),T2:String(a.T2??""),T2Unit:s.T2Unit||"C",EaKJ:String(a.EaKJ??"")},Ht()),(l=v==null?void 0:v.showToast)==null||l.call(v,`Loaded "${t.title}"`),$()}function dt(){try{e.formulaResult=_(e.formulaInput),e.formulaError=null}catch(t){e.formulaResult=null,e.formulaError=t instanceof Error?t.message:"Invalid formula"}}function mt(){try{e.balanced=Tt(e.eqInput),e.eqError=null,e.reactantAmounts=e.balanced.reactants.map((t,a)=>e.reactantAmounts[a]??{amount:"",unit:"g"}),e.targetProductIdx>=e.balanced.products.length&&(e.targetProductIdx=0),e.stoichResult=null,e.stoichError=null}catch(t){e.balanced=null,e.stoichResult=null,e.eqError=t instanceof Error?t.message:"Could not balance equation"}}function xt(){if(e.balanced)try{const t=e.balanced.reactants.map((l,n)=>{const i=e.reactantAmounts[n],o=i?h(i.amount):null;return o!==null&&o>0?{amount:o,unit:i.unit}:null}),a=h(e.actualYieldAmount),s=a!==null?{amount:a,unit:e.actualYieldUnit}:null;e.stoichResult=Bt(e.balanced,t,e.targetProductIdx,s),e.stoichError=null}catch(t){e.stoichResult=null,e.stoichError=t instanceof Error?t.message:"Stoichiometry error"}}function Mt(){try{const t=Wt({c1:h(e.dil.c1),c1Unit:e.dil.c1Unit,v1:h(e.dil.v1),v1Unit:e.dil.v1Unit,c2:h(e.dil.c2),c2Unit:e.dil.c2Unit,v2:h(e.dil.v2),v2Unit:e.dil.v2Unit}),a={c1:`C₁ = ${f(t.c1)} ${e.dil.c1Unit}`,v1:`V₁ = ${f(t.v1)} ${e.dil.v1Unit}`,c2:`C₂ = ${f(t.c2)} ${e.dil.c2Unit}`,v2:`V₂ = ${f(t.v2)} ${e.dil.v2Unit}`};e.dilResultText=a[t.solvedField],e.dilExtra=[["Dilution Factor",`${f(t.dilutionFactor)}×`],["Solvent to Add",`${f(t.solventToAddL*1e3)} mL`]],e.dilError=null}catch(t){e.dilResultText=null,e.dilExtra=[],e.dilError=t instanceof Error?t.message:"Dilution error"}}function Kt(){try{const t=Zt({mass:h(e.mol.mass),massUnit:e.mol.massUnit,molarMass:h(e.mol.molarMass),volume:h(e.mol.volume),volumeUnit:e.mol.volumeUnit,molarity:h(e.mol.molarity),molarityUnit:e.mol.molarityUnit,solventMassKg:h(e.mol.solventKg)}),a={mass:`Mass = ${f(t.mass)} ${e.mol.massUnit}`,molarMass:`MW = ${f(t.molarMass)} g/mol`,volume:`Volume = ${f(t.volume)} ${e.mol.volumeUnit}`,molarity:`Molarity = ${f(t.molarity)} ${e.mol.molarityUnit}`};e.molResultText=a[t.solvedField],e.molExtra=[["Moles",`${f(t.moles)} mol`],["ppm (mg/L)",`${f(t.ppmMgPerL)} ppm`],["ppb (µg/L)",`${f(t.ppbUgPerL)} ppb`],...t.molalityMolPerKg!==null?[["Molality",`${f(t.molalityMolPerKg)} mol/kg`]]:[]],e.molError=null}catch(t){e.molResultText=null,e.molExtra=[],e.molError=t instanceof Error?t.message:"Molarity error"}}function St(){try{const t=Xt({pH:h(e.buf.pH),pKa:h(e.buf.pKa),baseConc:h(e.buf.baseConc),baseUnit:e.buf.baseUnit,acidConc:h(e.buf.acidConc),acidUnit:e.buf.acidUnit}),a={pH:`pH = ${t.pH.toFixed(2)}`,pKa:`pKa = ${t.pKa.toFixed(2)}`,baseConc:`[A⁻] = ${f(t.baseConc)} ${e.buf.baseUnit}`,acidConc:`[HA] = ${f(t.acidConc)} ${e.buf.acidUnit}`};e.bufResultText=a[t.solvedField],e.bufExtra=[["[A⁻]/[HA] Ratio",f(t.ratio)],["Total Buffer",`${f(t.totalBufferM*1e3)} mM`]],e.bufWarnings=t.warnings,e.bufError=null}catch(t){e.bufResultText=null,e.bufExtra=[],e.bufWarnings=[],e.bufError=t instanceof Error?t.message:"Buffer error"}}function Rt(){try{const t=ee({dG:h(e.gibbs.dG),dGUnit:e.gibbs.dGUnit,dH:h(e.gibbs.dH),dHUnit:e.gibbs.dHUnit,T:h(e.gibbs.T),TUnit:e.gibbs.TUnit,dS:h(e.gibbs.dS),dSUnit:e.gibbs.dSUnit}),a={dG:`ΔG = ${f(t.dG)} ${e.gibbs.dGUnit}`,dH:`ΔH = ${f(t.dH)} ${e.gibbs.dHUnit}`,T:`T = ${f(t.T)} ${e.gibbs.TUnit}`,dS:`ΔS = ${f(t.dS)} ${e.gibbs.dSUnit}`};e.gibbsResultText=a[t.solvedField],e.gibbsExtra=[["Spontaneity",t.spontaneous?"Spontaneous (ΔG < 0)":"Non-spontaneous (ΔG ≥ 0)"],["T (Kelvin)",`${t.TK.toFixed(2)} K`],...t.crossoverTK!==null?[["Crossover T_eq",`${t.crossoverTK.toFixed(1)} K (${t.crossoverTC.toFixed(1)} °C)`]]:[]],e.gibbsNote=t.quadrantNote,e.gibbsError=null}catch(t){e.gibbsResultText=null,e.gibbsExtra=[],e.gibbsNote=null,e.gibbsError=t instanceof Error?t.message:"Gibbs error"}}function Ft(){try{const t=ae({dG0:h(e.eqK.dG0),dG0Unit:e.eqK.dG0Unit,T:h(e.eqK.T),TUnit:e.eqK.TUnit,K:h(e.eqK.K)}),a={dG0:`ΔG° = ${f(t.dG0)} ${e.eqK.dG0Unit}`,T:`T = ${f(t.T)} ${e.eqK.TUnit}`,K:`K = ${f(t.K)}`};e.eqKResultText=a[t.solvedField],e.eqKExtra=[["log₁₀(K)",t.log10K.toFixed(3)],["Direction",t.favorability]],e.eqKError=null}catch(t){e.eqKResultText=null,e.eqKExtra=[],e.eqKError=t instanceof Error?t.message:"Equilibrium error"}}function At(){try{const t=le({order:e.kin.order,a0:h(e.kin.a0),at:h(e.kin.at),k:h(e.kin.k),t:h(e.kin.t),timeUnit:e.kin.timeUnit}),a={a0:`[A]₀ = ${f(t.a0)} M`,at:`[A]_t = ${f(t.at)} M`,k:`k = ${f(t.k)} ${t.kUnitLabel}`,t:`t = ${f(t.t)} ${t.timeUnit}`};e.kinResultText=a[t.solvedField],e.kinExtra=[["Half-Life t½",`${f(t.halfLife)} ${t.timeUnit}`],["Remaining",`${t.percentRemaining.toFixed(1)}%`],["k Units",t.kUnitLabel]],e.kinSvg=oe(t),e.kinError=null}catch(t){e.kinResultText=null,e.kinExtra=[],e.kinSvg=null,e.kinError=t instanceof Error?t.message:"Kinetics error"}}function Ht(){try{const t=ne({k1:h(e.arr.k1),T1:h(e.arr.T1),T1Unit:e.arr.T1Unit,k2:h(e.arr.k2),T2:h(e.arr.T2),T2Unit:e.arr.T2Unit,EaKJ:h(e.arr.EaKJ)}),a={EaKJ:`Ea = ${f(t.EaKJ)} kJ/mol`,k2:`k₂ = ${f(t.k2)}`,k1:`k₁ = ${f(t.k1)}`};e.arrResultText=a[t.solvedField],e.arrExtra=[["Ea (J/mol)",`${f(t.EaJ)} J/mol`],["Rate Ratio k₂/k₁",`${f(t.rateRatio)}×`]],e.arrError=null}catch(t){e.arrResultText=null,e.arrExtra=[],e.arrError=t instanceof Error?t.message:"Arrhenius error"}}function E(t,a){return t.map(s=>`<option value="${r(s)}"${s===a?" selected":""}>${r(s)}</option>`).join("")}function ue(){const t=j().filter(s=>s.kind==="reagent_mw"),a=e.formulaResult;return`
+  `}function fe(e){const m=Math.min(...e.points.map(c=>c.volumeMl)),y=Math.max(...e.points.map(c=>c.volumeMl),m+1),v=c=>38+(c-m)/Math.max(1e-9,y-m)*288,h=c=>14+(1-Math.max(0,Math.min(14,c))/14)*130,p=e.points.map((c,x)=>`${x===0?"M":"L"}${v(c.volumeMl).toFixed(1)},${h(c.pH).toFixed(1)}`).join(" "),$=v(e.equivalenceVolMl),b=h(e.equivalencePH);return`
+    <div class="pc-svg-wrap">
+      <svg viewBox="0 0 340 172" width="100%" style="display:block;max-height:196px" role="img" aria-label="Titration curve pH vs volume">
+        <line x1="38" y1="14" x2="38" y2="144" stroke="rgba(237,239,243,0.14)" stroke-width="1" />
+        <line x1="38" y1="144" x2="326" y2="144" stroke="rgba(237,239,243,0.14)" stroke-width="1" />
+        <line x1="38" y1="${h(7).toFixed(1)}" x2="326" y2="${h(7).toFixed(1)}" stroke="rgba(237,239,243,0.08)" stroke-width="1" stroke-dasharray="2,3" />
+        <!-- Equivalence point crosshair -->
+        <line x1="${$.toFixed(1)}" y1="14" x2="${$.toFixed(1)}" y2="144" stroke="#D99B38" stroke-width="1" stroke-dasharray="3,3" opacity="0.75" />
+        <path d="${p}" fill="none" stroke="#34C38F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        ${e.points.map(c=>`<circle cx="${v(c.volumeMl).toFixed(1)}" cy="${h(c.pH).toFixed(1)}" r="2.6" fill="#34C38F" />`).join("")}
+        <circle cx="${$.toFixed(1)}" cy="${b.toFixed(1)}" r="4.2" fill="#D99B38" stroke="#121417" stroke-width="1.4" />
+        <text x="${Math.min($+6,250).toFixed(1)}" y="${Math.max(b-6,14).toFixed(1)}" fill="#D99B38" font-size="9.5" font-family="IBM Plex Mono, monospace">Veq=${e.equivalenceVolMl.toFixed(2)} mL</text>
+        ${e.estimatedPka!==null?`
+          <circle cx="${v(e.halfEquivalenceVolMl).toFixed(1)}" cy="${h(e.estimatedPka).toFixed(1)}" r="3.4" fill="#EDEFF3" stroke="#121417" stroke-width="1.2" />
+          <text x="${Math.max(42,v(e.halfEquivalenceVolMl)-36).toFixed(1)}" y="${Math.min(138,h(e.estimatedPka)+14).toFixed(1)}" fill="#EDEFF3" font-size="9" font-family="IBM Plex Mono, monospace">pKa≈${e.estimatedPka.toFixed(2)}</text>
+        `:""}
+        <text x="33" y="18" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">14</text>
+        <text x="33" y="${h(7).toFixed(1)}" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">7</text>
+        <text x="33" y="144" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">0</text>
+        <text x="38" y="164" text-anchor="start" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${m.toFixed(1)}</text>
+        <text x="326" y="164" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${y.toFixed(1)} mL</text>
+        <text x="182" y="164" text-anchor="middle" fill="#9DA4B0" font-size="9.5" font-family="IBM Plex Sans, sans-serif">Titrant Volume (mL) · pH</text>
+      </svg>
+    </div>
+  `}function ve(e,a="mM"){const y=[...e.standards.map(K=>K.conc)],v=[...e.standards.map(K=>K.abs)];e.solvedUnknownConc!==null&&e.unknownAbs!==null&&(y.push(e.solvedUnknownConc),v.push(e.unknownAbs));const h=Math.max(...y,1e-6)*1.08,p=Math.max(...v,.1)*1.12,$=Math.min(0,...y),b=Math.min(0,...v),c=K=>42+(K-$)/Math.max(1e-9,h-$)*284,x=K=>14+(1-(K-b)/Math.max(1e-9,p-b))*130,w=$,C=e.slope*w+e.intercept,H=h,z=e.slope*H+e.intercept,N=K=>Math.abs(K)>=100||Math.abs(K)>0&&Math.abs(K)<.01?K.toExponential(1):Number(K.toPrecision(3)).toString();return`
+    <div class="pc-svg-wrap">
+      <svg viewBox="0 0 340 172" width="100%" style="display:block;max-height:196px" role="img" aria-label="Beer-Lambert calibration curve">
+        <line x1="42" y1="14" x2="42" y2="144" stroke="rgba(237,239,243,0.14)" stroke-width="1" />
+        <line x1="42" y1="144" x2="326" y2="144" stroke="rgba(237,239,243,0.14)" stroke-width="1" />
+        <line x1="${c(w).toFixed(1)}" y1="${x(C).toFixed(1)}" x2="${c(H).toFixed(1)}" y2="${x(z).toFixed(1)}" stroke="#34C38F" stroke-width="1.8" opacity="0.85" />
+        ${e.standards.map(K=>`<circle cx="${c(K.conc).toFixed(1)}" cy="${x(K.abs).toFixed(1)}" r="3.4" fill="#34C38F" stroke="#121417" stroke-width="1" />`).join("")}
+        ${e.solvedUnknownConc!==null&&e.unknownAbs!==null?`
+          <line x1="42" y1="${x(e.unknownAbs).toFixed(1)}" x2="${c(e.solvedUnknownConc).toFixed(1)}" y2="${x(e.unknownAbs).toFixed(1)}" stroke="#D99B38" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />
+          <line x1="${c(e.solvedUnknownConc).toFixed(1)}" y1="${x(e.unknownAbs).toFixed(1)}" x2="${c(e.solvedUnknownConc).toFixed(1)}" y2="144" stroke="#D99B38" stroke-width="1" stroke-dasharray="3,3" opacity="0.7" />
+          <circle cx="${c(e.solvedUnknownConc).toFixed(1)}" cy="${x(e.unknownAbs).toFixed(1)}" r="4.2" fill="#D99B38" stroke="#121417" stroke-width="1.4" />
+        `:""}
+        <text x="48" y="24" fill="#9DA4B0" font-size="9" font-family="IBM Plex Mono, monospace">R² = ${e.rSquared.toFixed(4)}</text>
+        <text x="37" y="18" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${N(p)}</text>
+        <text x="37" y="144" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${N(b)}</text>
+        <text x="42" y="164" text-anchor="start" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${N($)}</text>
+        <text x="326" y="164" text-anchor="end" fill="#757D8A" font-size="9" font-family="IBM Plex Mono, monospace">${N(h)} ${a}</text>
+        <text x="184" y="164" text-anchor="middle" fill="#9DA4B0" font-size="9.5" font-family="IBM Plex Sans, sans-serif">Concentration (${a}) · Abs</text>
+      </svg>
+    </div>
+  `}function r(e){return String(e??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function M(e){const a=String(e??"").trim();if(!a)return null;const n=Number(a);return Number.isFinite(n)?n:null}function k(e,a=4){if(!Number.isFinite(e))return"—";if(e===0)return"0";const n=Math.abs(e);return n>=1e5||n<.001?e.toExponential(a-1):Number(e.toPrecision(a)).toString()}function Kt(e){return`${e}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,6)}`}function he(){const e="CuSO4·5H2O",a="Fe2O3 + CO -> Fe + CO2";let n=null;try{n=Mt(a)}catch{n=null}return{tab:"stoich",transferNote:null,formulaInput:e,formulaResult:D(e),formulaError:null,eqInput:a,balanced:n,eqError:null,reactantAmounts:[{amount:"15.0",unit:"g"},{amount:"10.0",unit:"g"}],targetProductIdx:0,actualYieldAmount:"9.2",actualYieldUnit:"g",stoichResult:null,stoichError:null,dil:{c1:"1.0",c1Unit:"M",v1:"",v1Unit:"mL",c2:"50",c2Unit:"mM",v2:"250",v2Unit:"mL"},dilResultText:null,dilExtra:[],dilError:null,mol:{formula:"NaCl",mass:"",massUnit:"g",molarMass:"58.44",volume:"500",volumeUnit:"mL",molarity:"0.1",molarityUnit:"M",solventKg:""},molResultText:null,molExtra:[],molError:null,buf:{pH:"",pKa:"4.76",baseConc:"100",baseUnit:"mM",acidConc:"100",acidUnit:"mM"},bufResultText:null,bufExtra:[],bufWarnings:[],bufError:null,ab:{mode:"weak_acid",concM:"0.10",pKa:"4.76",tempC:"25"},abResultText:null,abExtra:[],abWarning:null,abError:null,titr:{rawText:`0.0 mL  2.88
+12.5 mL  4.76
+20.0 mL  5.36
+24.5 mL  6.50
+25.5 mL  10.90
+30.0 mL  12.00`},titrResultText:null,titrExtra:[],titrSvg:null,titrWarning:null,titrError:null,bl:{rawText:`0.00  0.000
+0.10  0.148
+0.20  0.295
+0.40  0.588`,concUnit:"mM",wavelengthNm:"540",unknownAbs:"0.355"},blResultText:null,blExtra:[],blSvg:null,blWarning:null,blError:null,cmpQuery:"",cmpResults:[],cmpBusy:!1,cmpError:null,kinHalfLifeMin:null,gibbs:{dG:"",dGUnit:"kJ/mol",dH:"-92.4",dHUnit:"kJ/mol",T:"25",TUnit:"C",dS:"-198.7",dSUnit:"J/(mol·K)"},gibbsResultText:null,gibbsExtra:[],gibbsNote:null,gibbsError:null,eqK:{dG0:"-33.0",dG0Unit:"kJ/mol",T:"298.15",TUnit:"K",K:""},eqKResultText:null,eqKExtra:[],eqKError:null,kin:{order:1,a0:"0.50",at:"",k:"0.025",t:"40",timeUnit:"min"},kinResultText:null,kinExtra:[],kinSvg:null,kinError:null,arr:{k1:"0.012",T1:"25",T1Unit:"C",k2:"0.048",T2:"45",T2Unit:"C",EaKJ:""},arrResultText:null,arrExtra:[],arrError:null,newConstName:"",newConstKind:"reagent_mw",newConstFormula:"",newConstValue:""}}let G=null,f=null,at=null,J={pinnedCalcs:[],customConstants:{}},t=he();function nt(){return(J.pinnedCalcs||[]).filter(e=>!e.deletedAt).sort((e,a)=>(a.updatedAt||0)-(e.updatedAt||0))}function Y(){return Object.values(J.customConstants||{}).filter(e=>e&&!e.deletedAt).sort((e,a)=>(a.updatedAt||0)-(e.updatedAt||0))}function lt(e){J=e(J),f==null||f.saveModuleState(J)}function R(e,a,n,s,l){var d,m;const i=Date.now(),o=((d=f==null?void 0:f.getActiveExperiment)==null?void 0:d.call(f))??null,u={id:Kt("pchem"),calcType:e,title:a,inputs:n,units:s,resultSummary:l,note:"",experimentId:(o==null?void 0:o.id)??null,createdAt:i,updatedAt:i,deletedAt:null};lt(y=>({...y,pinnedCalcs:[u,...y.pinnedCalcs||[]].slice(0,120)})),(m=f==null?void 0:f.showToast)==null||m.call(f,`Pinned "${a}"`),T()}function L(e,a,n){var i;const s=[`### PChem · ${e}`,`- **Result:** ${a}`];if(n&&n.length>0)for(const[o,u]of n)s.push(`- ${o}: ${u}`);const l=s.join(`
+`);f!=null&&f.appendToTodayLabNote?f.appendToTodayLabNote(l):(i=f==null?void 0:f.showToast)==null||i.call(f,"Lab note bridge unavailable")}function ge(e){var s;const a=e.inputs||{},n=e.units||{};e.calcType==="formula"?(t.tab="stoich",t.formulaInput=String(a.formula??""),Z()):e.calcType==="stoichiometry"?(t.tab="stoich",t.eqInput=String(a.equation??""),st(),t.balanced&&(t.reactantAmounts=t.balanced.reactants.map((l,i)=>({amount:String(a[`r_${i}`]??""),unit:n[`r_${i}`]||"g"})),t.targetProductIdx=Number(a.targetProductIdx??0)||0,t.actualYieldAmount=String(a.actualYieldAmount??""),t.actualYieldUnit=n.actualYieldUnit||"g",Ht())):e.calcType==="dilution"?(t.tab="solutions",t.dil={c1:String(a.c1??""),c1Unit:n.c1Unit||"M",v1:String(a.v1??""),v1Unit:n.v1Unit||"mL",c2:String(a.c2??""),c2Unit:n.c2Unit||"mM",v2:String(a.v2??""),v2Unit:n.v2Unit||"mL"},pt()):e.calcType==="molarity"?(t.tab="solutions",t.mol={formula:String(a.formula??""),mass:String(a.mass??""),massUnit:n.massUnit||"g",molarMass:String(a.molarMass??""),volume:String(a.volume??""),volumeUnit:n.volumeUnit||"mL",molarity:String(a.molarity??""),molarityUnit:n.molarityUnit||"M",solventKg:String(a.solventKg??"")},bt()):e.calcType==="buffer"?(t.tab="solutions",t.buf={pH:String(a.pH??""),pKa:String(a.pKa??""),baseConc:String(a.baseConc??""),baseUnit:n.baseUnit||"mM",acidConc:String(a.acidConc??""),acidUnit:n.acidUnit||"mM"},ft()):e.calcType==="gibbs"?(t.tab="thermo",t.gibbs={dG:String(a.dG??""),dGUnit:n.dGUnit||"kJ/mol",dH:String(a.dH??""),dHUnit:n.dHUnit||"kJ/mol",T:String(a.T??""),TUnit:n.TUnit||"C",dS:String(a.dS??""),dSUnit:n.dSUnit||"J/(mol·K)"},Rt()):e.calcType==="equilibrium"?(t.tab="thermo",t.eqK={dG0:String(a.dG0??""),dG0Unit:n.dG0Unit||"kJ/mol",T:String(a.T??""),TUnit:n.TUnit||"K",K:String(a.K??"")},At()):e.calcType==="kinetics"?(t.tab="thermo",t.kin={order:Number(a.order??1)||1,a0:String(a.a0??""),at:String(a.at??""),k:String(a.k??""),t:String(a.t??""),timeUnit:n.timeUnit||"min"},zt()):e.calcType==="arrhenius"&&(t.tab="thermo",t.arr={k1:String(a.k1??""),T1:String(a.T1??""),T1Unit:n.T1Unit||"C",k2:String(a.k2??""),T2:String(a.T2??""),T2Unit:n.T2Unit||"C",EaKJ:String(a.EaKJ??"")},Nt()),(s=f==null?void 0:f.showToast)==null||s.call(f,`Loaded "${e.title}"`),T()}function Z(){try{t.formulaResult=D(t.formulaInput),t.formulaError=null}catch(e){t.formulaResult=null,t.formulaError=e instanceof Error?e.message:"Invalid formula"}}function st(){try{t.balanced=Mt(t.eqInput),t.eqError=null,t.reactantAmounts=t.balanced.reactants.map((e,a)=>t.reactantAmounts[a]??{amount:"",unit:"g"}),t.targetProductIdx>=t.balanced.products.length&&(t.targetProductIdx=0),t.stoichResult=null,t.stoichError=null}catch(e){t.balanced=null,t.stoichResult=null,t.eqError=e instanceof Error?e.message:"Could not balance equation"}}function Ht(){if(t.balanced)try{const e=t.balanced.reactants.map((s,l)=>{const i=t.reactantAmounts[l],o=i?M(i.amount):null;return o!==null&&o>0?{amount:o,unit:i.unit}:null}),a=M(t.actualYieldAmount),n=a!==null?{amount:a,unit:t.actualYieldUnit}:null;t.stoichResult=Yt(t.balanced,e,t.targetProductIdx,n),t.stoichError=null}catch(e){t.stoichResult=null,t.stoichError=e instanceof Error?e.message:"Stoichiometry error"}}function pt(){try{const e=Qt({c1:M(t.dil.c1),c1Unit:t.dil.c1Unit,v1:M(t.dil.v1),v1Unit:t.dil.v1Unit,c2:M(t.dil.c2),c2Unit:t.dil.c2Unit,v2:M(t.dil.v2),v2Unit:t.dil.v2Unit}),a={c1:`C₁ = ${k(e.c1)} ${t.dil.c1Unit}`,v1:`V₁ = ${k(e.v1)} ${t.dil.v1Unit}`,c2:`C₂ = ${k(e.c2)} ${t.dil.c2Unit}`,v2:`V₂ = ${k(e.v2)} ${t.dil.v2Unit}`};t.dilResultText=a[e.solvedField],t.dilExtra=[["Dilution Factor",`${k(e.dilutionFactor)}×`],["Solvent to Add",`${k(e.solventToAddL*1e3)} mL`]],t.dilError=null}catch(e){t.dilResultText=null,t.dilExtra=[],t.dilError=e instanceof Error?e.message:"Dilution error"}}function bt(){try{const e=te({mass:M(t.mol.mass),massUnit:t.mol.massUnit,molarMass:M(t.mol.molarMass),volume:M(t.mol.volume),volumeUnit:t.mol.volumeUnit,molarity:M(t.mol.molarity),molarityUnit:t.mol.molarityUnit,solventMassKg:M(t.mol.solventKg)}),a={mass:`Mass = ${k(e.mass)} ${t.mol.massUnit}`,molarMass:`MW = ${k(e.molarMass)} g/mol`,volume:`Volume = ${k(e.volume)} ${t.mol.volumeUnit}`,molarity:`Molarity = ${k(e.molarity)} ${t.mol.molarityUnit}`};t.molResultText=a[e.solvedField],t.molExtra=[["Moles",`${k(e.moles)} mol`],["ppm (mg/L)",`${k(e.ppmMgPerL)} ppm`],["ppb (µg/L)",`${k(e.ppbUgPerL)} ppb`],...e.molalityMolPerKg!==null?[["Molality",`${k(e.molalityMolPerKg)} mol/kg`]]:[]],t.molError=null}catch(e){t.molResultText=null,t.molExtra=[],t.molError=e instanceof Error?e.message:"Molarity error"}}function ft(){try{const e=ee({pH:M(t.buf.pH),pKa:M(t.buf.pKa),baseConc:M(t.buf.baseConc),baseUnit:t.buf.baseUnit,acidConc:M(t.buf.acidConc),acidUnit:t.buf.acidUnit}),a={pH:`pH = ${e.pH.toFixed(2)}`,pKa:`pKa = ${e.pKa.toFixed(2)}`,baseConc:`[A⁻] = ${k(e.baseConc)} ${t.buf.baseUnit}`,acidConc:`[HA] = ${k(e.acidConc)} ${t.buf.acidUnit}`};t.bufResultText=a[e.solvedField],t.bufExtra=[["[A⁻]/[HA] Ratio",k(e.ratio)],["Total Buffer",`${k(e.totalBufferM*1e3)} mM`]],t.bufWarnings=e.warnings,t.bufError=null}catch(e){t.bufResultText=null,t.bufExtra=[],t.bufWarnings=[],t.bufError=e instanceof Error?e.message:"Buffer error"}}function $e(){try{const e=ue({mode:t.ab.mode,concM:M(t.ab.concM)??0,pKa:M(t.ab.pKa),tempC:M(t.ab.tempC)});t.abResultText=`pH = ${e.pH.toFixed(2)}`,t.abExtra=[["pOH",e.pOH.toFixed(2)],["[H⁺]",`${k(e.hConcM)} M`],["[OH⁻]",`${k(e.ohConcM)} M`],["pKw (T)",e.pKw.toFixed(2)],["Ionized",`${e.percentIonized.toFixed(2)}%`]],t.abWarning=e.usedApproximationWarning,t.abError=null}catch(e){t.abResultText=null,t.abExtra=[],t.abWarning=null,t.abError=e instanceof Error?e.message:"Acid/base error"}}function Lt(){try{const e=St(t.titr.rawText).map(n=>({volumeMl:n.x,pH:n.y})),a=me(e);t.titrResultText=`V_eq ≈ ${a.equivalenceVolMl.toFixed(2)} mL (pH ${a.equivalencePH.toFixed(2)})`,t.titrExtra=[["Points",String(a.points.length)],["Max ΔpH/ΔV",`${a.maxSlope.toFixed(2)} /mL`],["V½",`${a.halfEquivalenceVolMl.toFixed(2)} mL`],...a.estimatedPka!==null?[["Est. pKa (V½)",a.estimatedPka.toFixed(2)]]:[]],t.titrSvg=fe(a),t.titrWarning=a.warning,t.titrError=null}catch(e){t.titrResultText=null,t.titrExtra=[],t.titrSvg=null,t.titrWarning=null,t.titrError=e instanceof Error?e.message:"Titration error"}}function Ft(){try{const e=St(t.bl.rawText).map(n=>({conc:n.x,abs:n.y})),a=pe(e,M(t.bl.unknownAbs));t.blResultText=a.solvedUnknownConc!==null?`Unknown = ${k(a.solvedUnknownConc)} ${t.bl.concUnit}`:`Slope (ε·b) = ${k(a.slope)} ${t.bl.concUnit}⁻¹`,t.blExtra=[["Slope (ε·b)",k(a.slope)],["Intercept",k(a.intercept)],["R²",a.rSquared.toFixed(5)],...t.bl.wavelengthNm.trim()?[["λ",`${t.bl.wavelengthNm.trim()} nm`]]:[]],t.blSvg=ve(a,t.bl.concUnit||"mM"),t.blWarning=a.warning,t.blError=null}catch(e){t.blResultText=null,t.blExtra=[],t.blSvg=null,t.blWarning=null,t.blError=e instanceof Error?e.message:"Beer-Lambert error"}}async function ye(){if(!(f!=null&&f.lookupCompounds)){t.cmpError="Configure Cloudflare D1 Sync in Settings to search compounds.",T();return}const e=t.cmpQuery.trim();if(!e){t.cmpError="Enter a formula (H2SO4), CAS (64-17-5), or IUPAC prefix (eth).",T();return}t.cmpBusy=!0,t.cmpError=null,T();try{t.cmpResults=await f.lookupCompounds(e),t.cmpResults.length===0&&(t.cmpError=`No D1 compounds matched "${e}".`)}catch(a){t.cmpResults=[],t.cmpError=a instanceof Error?a.message:"Compound lookup failed"}finally{t.cmpBusy=!1,T()}}function Rt(){try{const e=le({dG:M(t.gibbs.dG),dGUnit:t.gibbs.dGUnit,dH:M(t.gibbs.dH),dHUnit:t.gibbs.dHUnit,T:M(t.gibbs.T),TUnit:t.gibbs.TUnit,dS:M(t.gibbs.dS),dSUnit:t.gibbs.dSUnit}),a={dG:`ΔG = ${k(e.dG)} ${t.gibbs.dGUnit}`,dH:`ΔH = ${k(e.dH)} ${t.gibbs.dHUnit}`,T:`T = ${k(e.T)} ${t.gibbs.TUnit}`,dS:`ΔS = ${k(e.dS)} ${t.gibbs.dSUnit}`};t.gibbsResultText=a[e.solvedField],t.gibbsExtra=[["Spontaneity",e.spontaneous?"Spontaneous (ΔG < 0)":"Non-spontaneous (ΔG ≥ 0)"],["T (Kelvin)",`${e.TK.toFixed(2)} K`],...e.crossoverTK!==null?[["Crossover T_eq",`${e.crossoverTK.toFixed(1)} K (${e.crossoverTC.toFixed(1)} °C)`]]:[]],t.gibbsNote=e.quadrantNote,t.gibbsError=null}catch(e){t.gibbsResultText=null,t.gibbsExtra=[],t.gibbsNote=null,t.gibbsError=e instanceof Error?e.message:"Gibbs error"}}function At(){try{const e=se({dG0:M(t.eqK.dG0),dG0Unit:t.eqK.dG0Unit,T:M(t.eqK.T),TUnit:t.eqK.TUnit,K:M(t.eqK.K)}),a={dG0:`ΔG° = ${k(e.dG0)} ${t.eqK.dG0Unit}`,T:`T = ${k(e.T)} ${t.eqK.TUnit}`,K:`K = ${k(e.K)}`};t.eqKResultText=a[e.solvedField],t.eqKExtra=[["log₁₀(K)",e.log10K.toFixed(3)],["Direction",e.favorability]],t.eqKError=null}catch(e){t.eqKResultText=null,t.eqKExtra=[],t.eqKError=e instanceof Error?e.message:"Equilibrium error"}}function zt(){try{const e=oe({order:t.kin.order,a0:M(t.kin.a0),at:M(t.kin.at),k:M(t.kin.k),t:M(t.kin.t),timeUnit:t.kin.timeUnit}),a={a0:`[A]₀ = ${k(e.a0)} M`,at:`[A]_t = ${k(e.at)} M`,k:`k = ${k(e.k)} ${e.kUnitLabel}`,t:`t = ${k(e.t)} ${e.timeUnit}`};t.kinResultText=a[e.solvedField],t.kinExtra=[["Half-Life t½",`${k(e.halfLife)} ${e.timeUnit}`],["Remaining",`${e.percentRemaining.toFixed(1)}%`],["k Units",e.kUnitLabel]],t.kinSvg=be(e);const n=t.kin.timeUnit==="h"?60:t.kin.timeUnit==="s"?1/60:1;t.kinHalfLifeMin=Math.min(240,Math.max(1,Math.round(e.halfLife*n))),t.kinError=null}catch(e){t.kinResultText=null,t.kinExtra=[],t.kinSvg=null,t.kinHalfLifeMin=null,t.kinError=e instanceof Error?e.message:"Kinetics error"}}function Nt(){try{const e=re({k1:M(t.arr.k1),T1:M(t.arr.T1),T1Unit:t.arr.T1Unit,k2:M(t.arr.k2),T2:M(t.arr.T2),T2Unit:t.arr.T2Unit,EaKJ:M(t.arr.EaKJ)}),a={EaKJ:`Ea = ${k(e.EaKJ)} kJ/mol`,k2:`k₂ = ${k(e.k2)}`,k1:`k₁ = ${k(e.k1)}`};t.arrResultText=a[e.solvedField],t.arrExtra=[["Ea (J/mol)",`${k(e.EaJ)} J/mol`],["Rate Ratio k₂/k₁",`${k(e.rateRatio)}×`]],t.arrError=null}catch(e){t.arrResultText=null,t.arrExtra=[],t.arrError=e instanceof Error?e.message:"Arrhenius error"}}function S(e,a){return e.map(n=>`<option value="${r(n)}"${n===a?" selected":""}>${r(n)}</option>`).join("")}function xe(){const e=Y().filter(n=>n.kind==="reagent_mw"),a=t.formulaResult;return`
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <h3 class="pc-card-title">Compound Lookup (D1 + Offline Cache)</h3>
+        <span class="pc-formula-tag">MW · pKa · ΔHf°</span>
+      </div>
+      <div class="pc-input-group">
+        <input class="pc-input" data-bind="cmpQuery" aria-label="Search D1 compound by formula, CAS, or name" value="${r(t.cmpQuery)}" placeholder="H2SO4, 64-17-5, or eth" />
+        <button type="button" class="pc-btn pc-btn--primary" data-action="run-cmp-lookup" ${t.cmpBusy?"disabled":""}>${t.cmpBusy?"Searching…":"Lookup"}</button>
+      </div>
+      ${t.cmpError?`<div class="pc-hint" style="color:var(--text-sec)">${r(t.cmpError)}</div>`:""}
+      ${t.cmpResults.length>0?`
+        <div style="display:grid;gap:8px;margin-top:8px">
+          ${t.cmpResults.slice(0,6).map((n,s)=>{var l,i;return`
+            <div class="pc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div>
+                <div class="pc-stat-val" style="font-size:13px">${r(n.iupac_name)} (${r(n.formula)})</div>
+                <div class="pc-stat-lbl">CAS ${r(n.cas_number)} · MW ${n.molar_mass} g/mol${n.pka!==null?` · pKa ${n.pka}`:""}${((l=n.thermo)==null?void 0:l.dHf_kJ_mol)!==void 0?` · ΔHf° ${n.thermo.dHf_kJ_mol} kJ/mol`:""}</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-mw" data-idx="${s}">Use MW</button>
+                ${n.pka!==null?`<button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-pka" data-idx="${s}">Use pKa</button>`:""}
+                ${((i=n.thermo)==null?void 0:i.dHf_kJ_mol)!==void 0?`<button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-dhf" data-idx="${s}">Use ΔHf°</button>`:""}
+              </div>
+            </div>
+          `}).join("")}
+        </div>
+      `:""}
+    </section>
+
     <section class="pc-card">
       <div class="pc-card-head">
         <h3 class="pc-card-title">Formula Parser &amp; Molar Mass</h3>
@@ -32,7 +113,7 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
       </div>
       <p class="pc-hint">Supports nested brackets, hydrates (CuSO4·5H2O), and coordination complexes ([Co(NH3)6]Cl3).</p>
       <div class="pc-input-group">
-        <input class="pc-input" data-bind="formulaInput" aria-label="Chemical formula" value="${r(e.formulaInput)}" placeholder="e.g. CuSO4·5H2O" />
+        <input class="pc-input" data-bind="formulaInput" aria-label="Chemical formula" value="${r(t.formulaInput)}" placeholder="e.g. CuSO4·5H2O" />
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-formula">Parse</button>
       </div>
       <div class="pc-chip-row">
@@ -40,16 +121,16 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         <button type="button" class="pc-chip" data-action="preset-formula" data-val="[Co(NH3)6]Cl3">[Co(NH3)6]Cl3</button>
         <button type="button" class="pc-chip" data-action="preset-formula" data-val="Ca3(PO4)2">Ca3(PO4)2</button>
         <button type="button" class="pc-chip" data-action="preset-formula" data-val="K4[Fe(CN)6]">K4[Fe(CN)6]</button>
-        ${t.map(s=>`<button type="button" class="pc-chip" data-action="preset-formula" data-val="${r(s.formula||s.name)}">${r(s.name)}</button>`).join("")}
+        ${e.map(n=>`<button type="button" class="pc-chip" data-action="preset-formula" data-val="${r(n.formula||n.name)}">${r(n.name)}</button>`).join("")}
       </div>
-      ${e.formulaError?`<div class="pc-error">${r(e.formulaError)}</div>`:""}
+      ${t.formulaError?`<div class="pc-error">${r(t.formulaError)}</div>`:""}
       ${a?`
         <div class="pc-result">
           <div class="pc-result-main">${a.molarMass.toFixed(3)} g/mol</div>
           <table class="pc-table">
             <thead><tr><th>Element</th><th>Count</th><th>Mass (g/mol)</th><th>Mass %</th></tr></thead>
             <tbody>
-              ${a.breakdown.map(s=>`<tr><td>${r(s.symbol)} (${r(s.name)})</td><td>${s.count}</td><td>${s.massContribution.toFixed(3)}</td><td>${s.massPercent.toFixed(2)}%</td></tr>`).join("")}
+              ${a.breakdown.map(n=>`<tr><td>${r(n.symbol)} (${r(n.name)})</td><td>${n.count}</td><td>${n.massContribution.toFixed(3)}</td><td>${n.massPercent.toFixed(2)}%</td></tr>`).join("")}
             </tbody>
           </table>
           <div class="pc-actions">
@@ -67,7 +148,7 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         <span class="pc-formula-tag">Exact Rational RREF</span>
       </div>
       <div class="pc-input-group">
-        <input class="pc-input" data-bind="eqInput" aria-label="Chemical equation" value="${r(e.eqInput)}" placeholder="e.g. Fe2O3 + CO -> Fe + CO2" />
+        <input class="pc-input" data-bind="eqInput" aria-label="Chemical equation" value="${r(t.eqInput)}" placeholder="e.g. Fe2O3 + CO -> Fe + CO2" />
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-balance">Balance</button>
       </div>
       <div class="pc-chip-row">
@@ -75,17 +156,17 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         <button type="button" class="pc-chip" data-action="preset-eq" data-val="KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2">KMnO4 + HCl</button>
         <button type="button" class="pc-chip" data-action="preset-eq" data-val="C3H8 + O2 -> CO2 + H2O">C3H8 Combustion</button>
       </div>
-      ${e.eqError?`<div class="pc-error">${r(e.eqError)}</div>`:""}
-      ${e.balanced?`
+      ${t.eqError?`<div class="pc-error">${r(t.eqError)}</div>`:""}
+      ${t.balanced?`
         <div class="pc-result">
-          <div class="pc-result-main">${r(e.balanced.formatted)}</div>
+          <div class="pc-result-main">${r(t.balanced.formatted)}</div>
           <div class="pc-grid-2">
-            ${e.balanced.reactants.map((s,l)=>{var n,i;return`
+            ${t.balanced.reactants.map((n,s)=>{var l,i;return`
               <div class="pc-field">
-                <label class="pc-label">${s.coefficient} ${r(s.formula)} (${s.parsed.molarMass.toFixed(2)} g/mol)</label>
+                <label class="pc-label">${n.coefficient} ${r(n.formula)} (${n.parsed.molarMass.toFixed(2)} g/mol)</label>
                 <div class="pc-input-group">
-                  <input class="pc-input" data-reactant-amt="${l}" value="${r(((n=e.reactantAmounts[l])==null?void 0:n.amount)??"")}" placeholder="amount" />
-                  <select class="pc-select" data-reactant-unit="${l}">${E(["g","mg","kg","mol","mmol"],((i=e.reactantAmounts[l])==null?void 0:i.unit)??"g")}</select>
+                  <input class="pc-input" data-reactant-amt="${s}" value="${r(((l=t.reactantAmounts[s])==null?void 0:l.amount)??"")}" placeholder="amount" />
+                  <select class="pc-select" data-reactant-unit="${s}">${S(["g","mg","kg","mol","mmol"],((i=t.reactantAmounts[s])==null?void 0:i.unit)??"g")}</select>
                 </div>
               </div>
             `}).join("")}
@@ -94,26 +175,30 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
             <div class="pc-field">
               <label class="pc-label">Target Product</label>
               <select class="pc-select" data-bind="targetProductIdx" style="width:100%">
-                ${e.balanced.products.map((s,l)=>`<option value="${l}"${l===e.targetProductIdx?" selected":""}>${s.coefficient} ${r(s.formula)} (${s.parsed.molarMass.toFixed(2)} g/mol)</option>`).join("")}
+                ${t.balanced.products.map((n,s)=>`<option value="${s}"${s===t.targetProductIdx?" selected":""}>${n.coefficient} ${r(n.formula)} (${n.parsed.molarMass.toFixed(2)} g/mol)</option>`).join("")}
               </select>
             </div>
             <div class="pc-field">
               <label class="pc-label">Actual Yield (optional for % yield)</label>
               <div class="pc-input-group">
-                <input class="pc-input" data-bind="actualYieldAmount" value="${r(e.actualYieldAmount)}" placeholder="optional" />
-                <select class="pc-select" data-bind="actualYieldUnit">${E(["g","mg","kg","mol","mmol"],e.actualYieldUnit)}</select>
+                <input class="pc-input" data-bind="actualYieldAmount" value="${r(t.actualYieldAmount)}" placeholder="optional" />
+                <select class="pc-select" data-bind="actualYieldUnit">${S(["g","mg","kg","mol","mmol"],t.actualYieldUnit)}</select>
               </div>
+              ${(()=>{var s;const n=(((s=f==null?void 0:f.getLabReadings)==null?void 0:s.call(f))||[]).filter(l=>["g","mg","kg"].includes(l.unit));return n.length===0?"":`<select class="pc-select" data-action="pick-lab-yield" aria-label="Pick actual yield mass from Lab Readings" style="width:100%;margin-top:6px">
+                  <option value="">Pick actual yield from Lab Readings…</option>
+                  ${n.slice(0,10).map(l=>`<option value="${l.value}|${r(l.unit)}">${l.value} ${r(l.unit)} · ${r(l.sampleLabel||l.sessionTag)}</option>`).join("")}
+                </select>`})()}
             </div>
           </div>
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--primary" data-action="run-stoich">Compute Yield</button>
           </div>
-          ${e.stoichError?`<div class="pc-error">${r(e.stoichError)}</div>`:""}
-          ${e.stoichResult?`
+          ${t.stoichError?`<div class="pc-error">${r(t.stoichError)}</div>`:""}
+          ${t.stoichResult?`
             <div class="pc-result-grid">
-              <div class="pc-stat"><div class="pc-stat-lbl">Limiting Reagent</div><div class="pc-stat-val">${r(e.stoichResult.limitingFormula)}</div></div>
-              <div class="pc-stat"><div class="pc-stat-lbl">Theoretical Yield</div><div class="pc-stat-val">${f(e.stoichResult.targetProduct.theoreticalYieldGrams)} g (${f(e.stoichResult.targetProduct.theoreticalYieldMol)} mol)</div></div>
-              ${e.stoichResult.targetProduct.percentYield!==null?`<div class="pc-stat"><div class="pc-stat-lbl">Percent Yield</div><div class="pc-stat-val">${e.stoichResult.targetProduct.percentYield.toFixed(1)}%</div></div>`:""}
+              <div class="pc-stat"><div class="pc-stat-lbl">Limiting Reagent</div><div class="pc-stat-val">${r(t.stoichResult.limitingFormula)}</div></div>
+              <div class="pc-stat"><div class="pc-stat-lbl">Theoretical Yield</div><div class="pc-stat-val">${k(t.stoichResult.targetProduct.theoreticalYieldGrams)} g (${k(t.stoichResult.targetProduct.theoreticalYieldMol)} mol)</div></div>
+              ${t.stoichResult.targetProduct.percentYield!==null?`<div class="pc-stat"><div class="pc-stat-lbl">Percent Yield</div><div class="pc-stat-val">${t.stoichResult.targetProduct.percentYield.toFixed(1)}%</div></div>`:""}
             </div>
             <div class="pc-actions">
               <button type="button" class="pc-btn pc-btn--sm" data-action="pin-stoich">Pin</button>
@@ -123,53 +208,53 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         </div>
       `:""}
     </section>
-  `}function de(){const t=j().filter(l=>l.kind==="buffer_pka"),a=j().filter(l=>l.kind==="stock_molarity"),s=j().filter(l=>l.kind==="reagent_mw");return`
+  `}function ke(){const e=Y().filter(s=>s.kind==="buffer_pka"),a=Y().filter(s=>s.kind==="stock_molarity"),n=Y().filter(s=>s.kind==="reagent_mw");return`
     <section class="pc-card">
       <div class="pc-card-head">
         <h3 class="pc-card-title">Dilution Calculator</h3>
         <span class="pc-formula-tag">C₁V₁ = C₂V₂</span>
       </div>
       <p class="pc-hint">Leave any 1 of the 4 fields blank to solve for it.</p>
-      ${a.length>0?`<div class="pc-chip-row">${a.map(l=>`<button type="button" class="pc-chip" data-action="preset-stock" data-val="${l.value}" data-unit="${r(l.unit||"M")}">${r(l.name)} (${l.value} ${r(l.unit||"M")})</button>`).join("")}</div>`:""}
+      ${a.length>0?`<div class="pc-chip-row">${a.map(s=>`<button type="button" class="pc-chip" data-action="preset-stock" data-val="${s.value}" data-unit="${r(s.unit||"M")}">${r(s.name)} (${s.value} ${r(s.unit||"M")})</button>`).join("")}</div>`:""}
       <div class="pc-grid-2">
         <div class="pc-field">
           <label class="pc-label">Stock C₁</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="dil.c1" value="${r(e.dil.c1)}" placeholder="leave blank to solve" />
-            <select class="pc-select" data-bind="dil.c1Unit">${E(["uM","mM","M"],e.dil.c1Unit)}</select>
+            <input class="pc-input" data-bind="dil.c1" value="${r(t.dil.c1)}" placeholder="leave blank to solve" />
+            <select class="pc-select" data-bind="dil.c1Unit">${S(["uM","mM","M"],t.dil.c1Unit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Stock Volume V₁</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="dil.v1" value="${r(e.dil.v1)}" placeholder="leave blank to solve" />
-            <select class="pc-select" data-bind="dil.v1Unit">${E(["uL","mL","L"],e.dil.v1Unit)}</select>
+            <input class="pc-input" data-bind="dil.v1" value="${r(t.dil.v1)}" placeholder="leave blank to solve" />
+            <select class="pc-select" data-bind="dil.v1Unit">${S(["uL","mL","L"],t.dil.v1Unit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Target C₂</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="dil.c2" value="${r(e.dil.c2)}" placeholder="leave blank to solve" />
-            <select class="pc-select" data-bind="dil.c2Unit">${E(["uM","mM","M"],e.dil.c2Unit)}</select>
+            <input class="pc-input" data-bind="dil.c2" value="${r(t.dil.c2)}" placeholder="leave blank to solve" />
+            <select class="pc-select" data-bind="dil.c2Unit">${S(["uM","mM","M"],t.dil.c2Unit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Final Volume V₂</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="dil.v2" value="${r(e.dil.v2)}" placeholder="leave blank to solve" />
-            <select class="pc-select" data-bind="dil.v2Unit">${E(["uL","mL","L"],e.dil.v2Unit)}</select>
+            <input class="pc-input" data-bind="dil.v2" value="${r(t.dil.v2)}" placeholder="leave blank to solve" />
+            <select class="pc-select" data-bind="dil.v2Unit">${S(["uL","mL","L"],t.dil.v2Unit)}</select>
           </div>
         </div>
       </div>
       <div class="pc-actions">
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-dil">Solve Dilution</button>
       </div>
-      ${e.dilError?`<div class="pc-error">${r(e.dilError)}</div>`:""}
-      ${e.dilResultText?`
+      ${t.dilError?`<div class="pc-error">${r(t.dilError)}</div>`:""}
+      ${t.dilResultText?`
         <div class="pc-result">
-          <div class="pc-result-main">${r(e.dilResultText)}</div>
+          <div class="pc-result-main">${r(t.dilResultText)}</div>
           <div class="pc-result-grid">
-            ${e.dilExtra.map(([l,n])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(l)}</div><div class="pc-stat-val">${r(n)}</div></div>`).join("")}
+            ${t.dilExtra.map(([s,l])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(s)}</div><div class="pc-stat-val">${r(l)}</div></div>`).join("")}
           </div>
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-dil">Pin</button>
@@ -185,50 +270,50 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         <span class="pc-formula-tag">M = (m / MW) / V</span>
       </div>
       <div class="pc-input-group">
-        <input class="pc-input" data-bind="mol.formula" aria-label="Formula for molar mass lookup" value="${r(e.mol.formula)}" placeholder="Formula for MW lookup (e.g. NaCl)" />
+        <input class="pc-input" data-bind="mol.formula" aria-label="Formula for molar mass lookup" value="${r(t.mol.formula)}" placeholder="Formula for MW lookup (e.g. NaCl)" />
         <button type="button" class="pc-btn" data-action="lookup-mol-mw">Fill MW</button>
       </div>
-      ${s.length>0?`<div class="pc-chip-row">${s.map(l=>`<button type="button" class="pc-chip" data-action="preset-mw" data-name="${r(l.formula||l.name)}" data-val="${l.value}">${r(l.name)} (${l.value} g/mol)</button>`).join("")}</div>`:""}
+      ${n.length>0?`<div class="pc-chip-row">${n.map(s=>`<button type="button" class="pc-chip" data-action="preset-mw" data-name="${r(s.formula||s.name)}" data-val="${s.value}">${r(s.name)} (${s.value} g/mol)</button>`).join("")}</div>`:""}
       <div class="pc-grid-2">
         <div class="pc-field">
           <label class="pc-label">Solute Mass</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="mol.mass" value="${r(e.mol.mass)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="mol.massUnit">${E(["ug","mg","g","kg"],e.mol.massUnit)}</select>
+            <input class="pc-input" data-bind="mol.mass" value="${r(t.mol.mass)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="mol.massUnit">${S(["ug","mg","g","kg"],t.mol.massUnit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Molar Mass (g/mol)</label>
-          <input class="pc-input" data-bind="mol.molarMass" value="${r(e.mol.molarMass)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="mol.molarMass" value="${r(t.mol.molarMass)}" placeholder="blank to solve" />
         </div>
         <div class="pc-field">
           <label class="pc-label">Solution Volume</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="mol.volume" value="${r(e.mol.volume)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="mol.volumeUnit">${E(["uL","mL","L"],e.mol.volumeUnit)}</select>
+            <input class="pc-input" data-bind="mol.volume" value="${r(t.mol.volume)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="mol.volumeUnit">${S(["uL","mL","L"],t.mol.volumeUnit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Molarity</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="mol.molarity" value="${r(e.mol.molarity)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="mol.molarityUnit">${E(["uM","mM","M"],e.mol.molarityUnit)}</select>
+            <input class="pc-input" data-bind="mol.molarity" value="${r(t.mol.molarity)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="mol.molarityUnit">${S(["uM","mM","M"],t.mol.molarityUnit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Solvent Mass (kg, optional for molality)</label>
-          <input class="pc-input" data-bind="mol.solventKg" value="${r(e.mol.solventKg)}" placeholder="optional kg solvent" />
+          <input class="pc-input" data-bind="mol.solventKg" value="${r(t.mol.solventKg)}" placeholder="optional kg solvent" />
         </div>
       </div>
       <div class="pc-actions">
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-mol">Solve Molarity</button>
       </div>
-      ${e.molError?`<div class="pc-error">${r(e.molError)}</div>`:""}
-      ${e.molResultText?`
+      ${t.molError?`<div class="pc-error">${r(t.molError)}</div>`:""}
+      ${t.molResultText?`
         <div class="pc-result">
-          <div class="pc-result-main">${r(e.molResultText)}</div>
+          <div class="pc-result-main">${r(t.molResultText)}</div>
           <div class="pc-result-grid">
-            ${e.molExtra.map(([l,n])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(l)}</div><div class="pc-stat-val">${r(n)}</div></div>`).join("")}
+            ${t.molExtra.map(([s,l])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(s)}</div><div class="pc-stat-val">${r(l)}</div></div>`).join("")}
           </div>
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-mol">Pin</button>
@@ -247,44 +332,44 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         <label class="pc-label">Bundled &amp; Custom Buffer pKa Presets</label>
         <select class="pc-select" data-action="pick-pka" style="width:100%">
           <option value="">Select a buffer preset to fill pKa…</option>
-          ${ie.map(l=>`<option value="${l.pKa}">${r(l.label)} · pKa ${l.pKa.toFixed(2)} (${r(l.acidFormula)}/${r(l.baseFormula)})</option>`).join("")}
-          ${t.map(l=>`<option value="${l.value}">Custom: ${r(l.name)} · pKa ${l.value}</option>`).join("")}
+          ${ce.map(s=>`<option value="${s.pKa}">${r(s.label)} · pKa ${s.pKa.toFixed(2)} (${r(s.acidFormula)}/${r(s.baseFormula)})</option>`).join("")}
+          ${e.map(s=>`<option value="${s.value}">Custom: ${r(s.name)} · pKa ${s.value}</option>`).join("")}
         </select>
       </div>
       <div class="pc-grid-2">
         <div class="pc-field">
           <label class="pc-label">Buffer pH</label>
-          <input class="pc-input" data-bind="buf.pH" value="${r(e.buf.pH)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="buf.pH" value="${r(t.buf.pH)}" placeholder="blank to solve" />
         </div>
         <div class="pc-field">
           <label class="pc-label">pKa</label>
-          <input class="pc-input" data-bind="buf.pKa" value="${r(e.buf.pKa)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="buf.pKa" value="${r(t.buf.pKa)}" placeholder="blank to solve" />
         </div>
         <div class="pc-field">
           <label class="pc-label">Conjugate Base [A⁻]</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="buf.baseConc" value="${r(e.buf.baseConc)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="buf.baseUnit">${E(["uM","mM","M"],e.buf.baseUnit)}</select>
+            <input class="pc-input" data-bind="buf.baseConc" value="${r(t.buf.baseConc)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="buf.baseUnit">${S(["uM","mM","M"],t.buf.baseUnit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Weak Acid [HA]</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="buf.acidConc" value="${r(e.buf.acidConc)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="buf.acidUnit">${E(["uM","mM","M"],e.buf.acidUnit)}</select>
+            <input class="pc-input" data-bind="buf.acidConc" value="${r(t.buf.acidConc)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="buf.acidUnit">${S(["uM","mM","M"],t.buf.acidUnit)}</select>
           </div>
         </div>
       </div>
       <div class="pc-actions">
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-buf">Solve Buffer</button>
       </div>
-      ${e.bufError?`<div class="pc-error">${r(e.bufError)}</div>`:""}
-      ${e.bufWarnings.map(l=>`<div class="pc-warn">${r(l)}</div>`).join("")}
-      ${e.bufResultText?`
+      ${t.bufError?`<div class="pc-error">${r(t.bufError)}</div>`:""}
+      ${t.bufWarnings.map(s=>`<div class="pc-warn">${r(s)}</div>`).join("")}
+      ${t.bufResultText?`
         <div class="pc-result">
-          <div class="pc-result-main">${r(e.bufResultText)}</div>
+          <div class="pc-result-main">${r(t.bufResultText)}</div>
           <div class="pc-result-grid">
-            ${e.bufExtra.map(([l,n])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(l)}</div><div class="pc-stat-val">${r(n)}</div></div>`).join("")}
+            ${t.bufExtra.map(([s,l])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(s)}</div><div class="pc-stat-val">${r(l)}</div></div>`).join("")}
           </div>
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-buf">Pin</button>
@@ -293,7 +378,125 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         </div>
       `:""}
     </section>
-  `}function me(){return`
+
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <h3 class="pc-card-title">Exact Acid / Base pH</h3>
+        <span class="pc-formula-tag">Quadratic · pKw(T)</span>
+      </div>
+      <div class="pc-grid-2">
+        <div class="pc-field">
+          <label class="pc-label">System Type</label>
+          <select class="pc-select" data-bind="ab.mode" style="width:100%">
+            <option value="strong_acid">Strong acid</option>
+            <option value="strong_base">Strong base</option>
+            <option value="weak_acid" selected>Weak acid (pKa)</option>
+            <option value="weak_base">Weak base (pKb)</option>
+          </select>
+        </div>
+        <div class="pc-field">
+          <label class="pc-label">Concentration (M)</label>
+          <input class="pc-input" data-bind="ab.concM" value="${r(t.ab.concM)}" placeholder="0.10" />
+        </div>
+        <div class="pc-field">
+          <label class="pc-label">pKa (weak only)</label>
+          <input class="pc-input" data-bind="ab.pKa" value="${r(t.ab.pKa)}" placeholder="4.76" />
+        </div>
+        <div class="pc-field">
+          <label class="pc-label">Temperature (°C)</label>
+          <input class="pc-input" data-bind="ab.tempC" value="${r(t.ab.tempC)}" placeholder="25" />
+        </div>
+      </div>
+      <div class="pc-actions">
+        <button type="button" class="pc-btn pc-btn--primary" data-action="run-ab">Solve pH</button>
+      </div>
+      ${t.abError?`<div class="pc-error">${r(t.abError)}</div>`:""}
+      ${t.abWarning?`<div class="pc-warn">${r(t.abWarning)}</div>`:""}
+      ${t.abResultText?`
+        <div class="pc-result">
+          <div class="pc-result-main">${r(t.abResultText)}</div>
+          <div class="pc-result-grid">
+            ${t.abExtra.map(([s,l])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(s)}</div><div class="pc-stat-val">${r(l)}</div></div>`).join("")}
+          </div>
+          <div class="pc-actions">
+            <button type="button" class="pc-btn pc-btn--sm" data-action="pin-ab">Pin</button>
+            <button type="button" class="pc-btn pc-btn--sm" data-action="log-ab">Log to Notes</button>
+          </div>
+        </div>
+      `:""}
+    </section>
+
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <h3 class="pc-card-title">Titration Curve Analyzer</h3>
+        <span class="pc-formula-tag">ΔpH/ΔV · V_eq · pKa</span>
+      </div>
+      <div class="pc-field">
+        <label class="pc-label">Volume (mL) and pH pairs (one per line)</label>
+        <textarea class="pc-input" data-bind="titr.rawText" rows="5" style="min-height:96px;padding:8px 10px;resize:vertical;font-family:var(--font-mono);font-size:12px">${r(t.titr.rawText)}</textarea>
+      </div>
+      <div class="pc-actions">
+        <button type="button" class="pc-btn pc-btn--primary" data-action="run-titr">Analyze Titration</button>
+      </div>
+      ${t.titrError?`<div class="pc-error">${r(t.titrError)}</div>`:""}
+      ${t.titrWarning?`<div class="pc-warn">${r(t.titrWarning)}</div>`:""}
+      ${t.titrResultText?`
+        <div class="pc-result">
+          <div class="pc-result-main">${r(t.titrResultText)}</div>
+          <div class="pc-result-grid">
+            ${t.titrExtra.map(([s,l])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(s)}</div><div class="pc-stat-val">${r(l)}</div></div>`).join("")}
+          </div>
+          ${t.titrSvg||""}
+          <div class="pc-actions">
+            <button type="button" class="pc-btn pc-btn--sm" data-action="pin-titr">Pin</button>
+            <button type="button" class="pc-btn pc-btn--sm" data-action="log-titr">Log to Notes</button>
+          </div>
+        </div>
+      `:""}
+    </section>
+
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <h3 class="pc-card-title">Beer-Lambert Calibration</h3>
+        <span class="pc-formula-tag">A = ε·b·c</span>
+      </div>
+      <div class="pc-grid-2">
+        <div class="pc-field">
+          <label class="pc-label">Wavelength λ (nm)</label>
+          <input class="pc-input" data-bind="bl.wavelengthNm" value="${r(t.bl.wavelengthNm)}" placeholder="540" />
+        </div>
+        <div class="pc-field">
+          <label class="pc-label">Unknown Abs (optional)</label>
+          <input class="pc-input" data-bind="bl.unknownAbs" value="${r(t.bl.unknownAbs)}" placeholder="0.355" />
+        </div>
+      </div>
+      <div class="pc-field">
+        <label class="pc-label">Standards (conc, Abs per line) · Unit</label>
+        <div style="display:grid;grid-template-columns:1fr 82px;gap:8px;align-items:start">
+          <textarea class="pc-input" data-bind="bl.rawText" rows="4" style="min-height:84px;padding:8px 10px;resize:vertical;font-family:var(--font-mono);font-size:12px">${r(t.bl.rawText)}</textarea>
+          <select class="pc-select" data-bind="bl.concUnit">${S(["uM","mM","M"],t.bl.concUnit)}</select>
+        </div>
+      </div>
+      <div class="pc-actions">
+        <button type="button" class="pc-btn pc-btn--primary" data-action="run-bl">Fit Calibration</button>
+      </div>
+      ${t.blError?`<div class="pc-error">${r(t.blError)}</div>`:""}
+      ${t.blWarning?`<div class="pc-warn">${r(t.blWarning)}</div>`:""}
+      ${t.blResultText?`
+        <div class="pc-result">
+          <div class="pc-result-main">${r(t.blResultText)}</div>
+          <div class="pc-result-grid">
+            ${t.blExtra.map(([s,l])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(s)}</div><div class="pc-stat-val">${r(l)}</div></div>`).join("")}
+          </div>
+          ${t.blSvg||""}
+          <div class="pc-actions">
+            <button type="button" class="pc-btn pc-btn--sm" data-action="pin-bl">Pin</button>
+            <button type="button" class="pc-btn pc-btn--sm" data-action="log-bl">Log to Notes</button>
+          </div>
+        </div>
+      `:""}
+    </section>
+  `}function Te(){return`
     <section class="pc-card">
       <div class="pc-card-head">
         <h3 class="pc-card-title">Gibbs Free Energy</h3>
@@ -304,43 +507,43 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         <div class="pc-field">
           <label class="pc-label">ΔG</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="gibbs.dG" value="${r(e.gibbs.dG)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="gibbs.dGUnit">${E(["kJ/mol","J/mol"],e.gibbs.dGUnit)}</select>
+            <input class="pc-input" data-bind="gibbs.dG" value="${r(t.gibbs.dG)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="gibbs.dGUnit">${S(["kJ/mol","J/mol"],t.gibbs.dGUnit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">ΔH (Enthalpy)</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="gibbs.dH" value="${r(e.gibbs.dH)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="gibbs.dHUnit">${E(["kJ/mol","J/mol"],e.gibbs.dHUnit)}</select>
+            <input class="pc-input" data-bind="gibbs.dH" value="${r(t.gibbs.dH)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="gibbs.dHUnit">${S(["kJ/mol","J/mol"],t.gibbs.dHUnit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Temperature T</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="gibbs.T" value="${r(e.gibbs.T)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="gibbs.TUnit">${E(["C","K"],e.gibbs.TUnit)}</select>
+            <input class="pc-input" data-bind="gibbs.T" value="${r(t.gibbs.T)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="gibbs.TUnit">${S(["C","K"],t.gibbs.TUnit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">ΔS (Entropy)</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="gibbs.dS" value="${r(e.gibbs.dS)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="gibbs.dSUnit">${E(["J/(mol·K)","kJ/(mol·K)"],e.gibbs.dSUnit)}</select>
+            <input class="pc-input" data-bind="gibbs.dS" value="${r(t.gibbs.dS)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="gibbs.dSUnit">${S(["J/(mol·K)","kJ/(mol·K)"],t.gibbs.dSUnit)}</select>
           </div>
         </div>
       </div>
       <div class="pc-actions">
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-gibbs">Solve Gibbs</button>
       </div>
-      ${e.gibbsError?`<div class="pc-error">${r(e.gibbsError)}</div>`:""}
-      ${e.gibbsResultText?`
+      ${t.gibbsError?`<div class="pc-error">${r(t.gibbsError)}</div>`:""}
+      ${t.gibbsResultText?`
         <div class="pc-result">
-          <div class="pc-result-main">${r(e.gibbsResultText)}</div>
+          <div class="pc-result-main">${r(t.gibbsResultText)}</div>
           <div class="pc-result-grid">
-            ${e.gibbsExtra.map(([t,a])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(t)}</div><div class="pc-stat-val">${r(a)}</div></div>`).join("")}
+            ${t.gibbsExtra.map(([e,a])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(e)}</div><div class="pc-stat-val">${r(a)}</div></div>`).join("")}
           </div>
-          ${e.gibbsNote?`<p class="pc-hint" style="color:var(--text-sec)">${r(e.gibbsNote)}</p>`:""}
+          ${t.gibbsNote?`<p class="pc-hint" style="color:var(--text-sec)">${r(t.gibbsNote)}</p>`:""}
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-gibbs">Pin</button>
             <button type="button" class="pc-btn pc-btn--sm" data-action="log-gibbs">Log to Notes</button>
@@ -358,31 +561,31 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         <div class="pc-field">
           <label class="pc-label">ΔG°</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="eqK.dG0" value="${r(e.eqK.dG0)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="eqK.dG0Unit">${E(["kJ/mol","J/mol"],e.eqK.dG0Unit)}</select>
+            <input class="pc-input" data-bind="eqK.dG0" value="${r(t.eqK.dG0)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="eqK.dG0Unit">${S(["kJ/mol","J/mol"],t.eqK.dG0Unit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Temperature T</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="eqK.T" value="${r(e.eqK.T)}" placeholder="blank to solve" />
-            <select class="pc-select" data-bind="eqK.TUnit">${E(["K","C"],e.eqK.TUnit)}</select>
+            <input class="pc-input" data-bind="eqK.T" value="${r(t.eqK.T)}" placeholder="blank to solve" />
+            <select class="pc-select" data-bind="eqK.TUnit">${S(["K","C"],t.eqK.TUnit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Equilibrium Constant K</label>
-          <input class="pc-input" data-bind="eqK.K" value="${r(e.eqK.K)}" placeholder="blank to solve (e.g. 1e5)" />
+          <input class="pc-input" data-bind="eqK.K" value="${r(t.eqK.K)}" placeholder="blank to solve (e.g. 1e5)" />
         </div>
       </div>
       <div class="pc-actions">
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-eqk">Solve Equilibrium</button>
       </div>
-      ${e.eqKError?`<div class="pc-error">${r(e.eqKError)}</div>`:""}
-      ${e.eqKResultText?`
+      ${t.eqKError?`<div class="pc-error">${r(t.eqKError)}</div>`:""}
+      ${t.eqKResultText?`
         <div class="pc-result">
-          <div class="pc-result-main">${r(e.eqKResultText)}</div>
+          <div class="pc-result-main">${r(t.eqKResultText)}</div>
           <div class="pc-result-grid">
-            ${e.eqKExtra.map(([t,a])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(t)}</div><div class="pc-stat-val">${r(a)}</div></div>`).join("")}
+            ${t.eqKExtra.map(([e,a])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(e)}</div><div class="pc-stat-val">${r(a)}</div></div>`).join("")}
           </div>
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-eqk">Pin</button>
@@ -401,46 +604,47 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         <div class="pc-field">
           <label class="pc-label">Reaction Order</label>
           <select class="pc-select" data-bind="kin.order" style="width:100%">
-            <option value="0"${e.kin.order===0?" selected":""}>0th Order ([A] = [A]₀ − kt)</option>
-            <option value="1"${e.kin.order===1?" selected":""}>1st Order (ln[A] = ln[A]₀ − kt)</option>
-            <option value="2"${e.kin.order===2?" selected":""}>2nd Order (1/[A] = 1/[A]₀ + kt)</option>
+            <option value="0"${t.kin.order===0?" selected":""}>0th Order ([A] = [A]₀ − kt)</option>
+            <option value="1"${t.kin.order===1?" selected":""}>1st Order (ln[A] = ln[A]₀ − kt)</option>
+            <option value="2"${t.kin.order===2?" selected":""}>2nd Order (1/[A] = 1/[A]₀ + kt)</option>
           </select>
         </div>
         <div class="pc-field">
           <label class="pc-label">Time Unit</label>
-          <select class="pc-select" data-bind="kin.timeUnit" style="width:100%">${E(["s","min","h"],e.kin.timeUnit)}</select>
+          <select class="pc-select" data-bind="kin.timeUnit" style="width:100%">${S(["s","min","h"],t.kin.timeUnit)}</select>
         </div>
         <div class="pc-field">
           <label class="pc-label">Initial [A]₀ (M)</label>
-          <input class="pc-input" data-bind="kin.a0" value="${r(e.kin.a0)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="kin.a0" value="${r(t.kin.a0)}" placeholder="blank to solve" />
         </div>
         <div class="pc-field">
           <label class="pc-label">Concentration [A]_t (M)</label>
-          <input class="pc-input" data-bind="kin.at" value="${r(e.kin.at)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="kin.at" value="${r(t.kin.at)}" placeholder="blank to solve" />
         </div>
         <div class="pc-field">
           <label class="pc-label">Rate Constant k</label>
-          <input class="pc-input" data-bind="kin.k" value="${r(e.kin.k)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="kin.k" value="${r(t.kin.k)}" placeholder="blank to solve" />
         </div>
         <div class="pc-field">
-          <label class="pc-label">Elapsed Time t (${r(e.kin.timeUnit)})</label>
-          <input class="pc-input" data-bind="kin.t" value="${r(e.kin.t)}" placeholder="blank to solve" />
+          <label class="pc-label">Elapsed Time t (${r(t.kin.timeUnit)})</label>
+          <input class="pc-input" data-bind="kin.t" value="${r(t.kin.t)}" placeholder="blank to solve" />
         </div>
       </div>
       <div class="pc-actions">
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-kin">Solve Kinetics</button>
       </div>
-      ${e.kinError?`<div class="pc-error">${r(e.kinError)}</div>`:""}
-      ${e.kinResultText?`
+      ${t.kinError?`<div class="pc-error">${r(t.kinError)}</div>`:""}
+      ${t.kinResultText?`
         <div class="pc-result">
-          <div class="pc-result-main">${r(e.kinResultText)}</div>
+          <div class="pc-result-main">${r(t.kinResultText)}</div>
           <div class="pc-result-grid">
-            ${e.kinExtra.map(([t,a])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(t)}</div><div class="pc-stat-val">${r(a)}</div></div>`).join("")}
+            ${t.kinExtra.map(([e,a])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(e)}</div><div class="pc-stat-val">${r(a)}</div></div>`).join("")}
           </div>
-          ${e.kinSvg||""}
+          ${t.kinSvg||""}
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-kin">Pin</button>
             <button type="button" class="pc-btn pc-btn--sm" data-action="log-kin">Log to Notes</button>
+            ${t.kinHalfLifeMin&&(f!=null&&f.startLabTimer)?`<button type="button" class="pc-btn pc-btn--sm" data-action="start-kin-timer">Start t½ Timer (${t.kinHalfLifeMin}m)</button>`:""}
           </div>
         </div>
       `:""}
@@ -454,40 +658,40 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
       <div class="pc-grid-2">
         <div class="pc-field">
           <label class="pc-label">Rate Constant k₁</label>
-          <input class="pc-input" data-bind="arr.k1" value="${r(e.arr.k1)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="arr.k1" value="${r(t.arr.k1)}" placeholder="blank to solve" />
         </div>
         <div class="pc-field">
           <label class="pc-label">Temperature T₁</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="arr.T1" value="${r(e.arr.T1)}" />
-            <select class="pc-select" data-bind="arr.T1Unit">${E(["C","K"],e.arr.T1Unit)}</select>
+            <input class="pc-input" data-bind="arr.T1" value="${r(t.arr.T1)}" />
+            <select class="pc-select" data-bind="arr.T1Unit">${S(["C","K"],t.arr.T1Unit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Rate Constant k₂</label>
-          <input class="pc-input" data-bind="arr.k2" value="${r(e.arr.k2)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="arr.k2" value="${r(t.arr.k2)}" placeholder="blank to solve" />
         </div>
         <div class="pc-field">
           <label class="pc-label">Temperature T₂</label>
           <div class="pc-input-group">
-            <input class="pc-input" data-bind="arr.T2" value="${r(e.arr.T2)}" />
-            <select class="pc-select" data-bind="arr.T2Unit">${E(["C","K"],e.arr.T2Unit)}</select>
+            <input class="pc-input" data-bind="arr.T2" value="${r(t.arr.T2)}" />
+            <select class="pc-select" data-bind="arr.T2Unit">${S(["C","K"],t.arr.T2Unit)}</select>
           </div>
         </div>
         <div class="pc-field">
           <label class="pc-label">Activation Energy Ea (kJ/mol)</label>
-          <input class="pc-input" data-bind="arr.EaKJ" value="${r(e.arr.EaKJ)}" placeholder="blank to solve" />
+          <input class="pc-input" data-bind="arr.EaKJ" value="${r(t.arr.EaKJ)}" placeholder="blank to solve" />
         </div>
       </div>
       <div class="pc-actions">
         <button type="button" class="pc-btn pc-btn--primary" data-action="run-arr">Solve Arrhenius</button>
       </div>
-      ${e.arrError?`<div class="pc-error">${r(e.arrError)}</div>`:""}
-      ${e.arrResultText?`
+      ${t.arrError?`<div class="pc-error">${r(t.arrError)}</div>`:""}
+      ${t.arrResultText?`
         <div class="pc-result">
-          <div class="pc-result-main">${r(e.arrResultText)}</div>
+          <div class="pc-result-main">${r(t.arrResultText)}</div>
           <div class="pc-result-grid">
-            ${e.arrExtra.map(([t,a])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(t)}</div><div class="pc-stat-val">${r(a)}</div></div>`).join("")}
+            ${t.arrExtra.map(([e,a])=>`<div class="pc-stat"><div class="pc-stat-lbl">${r(e)}</div><div class="pc-stat-val">${r(a)}</div></div>`).join("")}
           </div>
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-arr">Pin</button>
@@ -496,24 +700,24 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
         </div>
       `:""}
     </section>
-  `}function be(){const t=tt(),a=j();return`
+  `}function Me(){const e=nt(),a=Y();return`
     <section class="pc-card">
       <div class="pc-card-head">
         <h3 class="pc-card-title">Pinned Lab Calculations</h3>
         <span class="pc-formula-tag">Synced · Schema v2</span>
       </div>
       <p class="pc-hint">Tap Open to reload any calculation live into its calculator with all inputs and units restored.</p>
-      ${t.length===0?'<p class="pc-hint">No pinned calculations yet. Solve any formula, dilution, buffer, or kinetics calculation and tap Pin.</p>':t.map(s=>`
+      ${e.length===0?'<p class="pc-hint">No pinned calculations yet. Solve any formula, dilution, buffer, or kinetics calculation and tap Pin.</p>':e.map(n=>`
           <div class="pc-list-item">
             <div style="min-width:0;flex:1">
-              <div style="font-weight:600;font-size:13px;color:var(--text)">${r(s.title)}</div>
-              <div style="font-family:var(--font-mono);font-size:12px;color:var(--emerald);margin-top:2px">${r(s.resultSummary)}</div>
-              <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${r(s.calcType)} · ${new Date(s.updatedAt).toLocaleString()}</div>
+              <div style="font-weight:600;font-size:13px;color:var(--text)">${r(n.title)}</div>
+              <div style="font-family:var(--font-mono);font-size:12px;color:var(--emerald);margin-top:2px">${r(n.resultSummary)}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${r(n.calcType)} · ${new Date(n.updatedAt).toLocaleString()}</div>
             </div>
             <div class="pc-actions">
-              <button type="button" class="pc-btn pc-btn--sm pc-btn--primary" data-action="open-pin" data-id="${r(s.id)}">Open</button>
-              <button type="button" class="pc-btn pc-btn--sm" data-action="log-pin" data-id="${r(s.id)}">Log</button>
-              <button type="button" class="pc-btn pc-btn--sm pc-btn--danger" data-action="del-pin" data-id="${r(s.id)}">Delete</button>
+              <button type="button" class="pc-btn pc-btn--sm pc-btn--primary" data-action="open-pin" data-id="${r(n.id)}">Open</button>
+              <button type="button" class="pc-btn pc-btn--sm" data-action="log-pin" data-id="${r(n.id)}">Log</button>
+              <button type="button" class="pc-btn pc-btn--sm pc-btn--danger" data-action="del-pin" data-id="${r(n.id)}">Delete</button>
             </div>
           </div>
         `).join("")}
@@ -528,47 +732,49 @@ var StoichPchemBundle=(function(S){"use strict";var he=Object.defineProperty;var
       <div class="pc-grid-2">
         <div class="pc-field">
           <label class="pc-label">Name</label>
-          <input class="pc-input" data-bind="newConstName" value="${r(e.newConstName)}" placeholder="e.g. EDTA Stock" />
+          <input class="pc-input" data-bind="newConstName" value="${r(t.newConstName)}" placeholder="e.g. EDTA Stock" />
         </div>
         <div class="pc-field">
           <label class="pc-label">Type</label>
           <select class="pc-select" data-bind="newConstKind" style="width:100%">
-            <option value="reagent_mw"${e.newConstKind==="reagent_mw"?" selected":""}>Reagent Molar Mass (g/mol)</option>
-            <option value="stock_molarity"${e.newConstKind==="stock_molarity"?" selected":""}>Stock Concentration (M)</option>
-            <option value="buffer_pka"${e.newConstKind==="buffer_pka"?" selected":""}>Custom Buffer pKa</option>
+            <option value="reagent_mw"${t.newConstKind==="reagent_mw"?" selected":""}>Reagent Molar Mass (g/mol)</option>
+            <option value="stock_molarity"${t.newConstKind==="stock_molarity"?" selected":""}>Stock Concentration (M)</option>
+            <option value="buffer_pka"${t.newConstKind==="buffer_pka"?" selected":""}>Custom Buffer pKa</option>
           </select>
         </div>
         <div class="pc-field">
           <label class="pc-label">Formula (optional)</label>
-          <input class="pc-input" data-bind="newConstFormula" value="${r(e.newConstFormula)}" placeholder="e.g. C10H16N2O8" />
+          <input class="pc-input" data-bind="newConstFormula" value="${r(t.newConstFormula)}" placeholder="e.g. C10H16N2O8" />
         </div>
         <div class="pc-field">
           <label class="pc-label">Numeric Value</label>
-          <input class="pc-input" data-bind="newConstValue" value="${r(e.newConstValue)}" placeholder="e.g. 292.24" />
+          <input class="pc-input" data-bind="newConstValue" value="${r(t.newConstValue)}" placeholder="e.g. 292.24" />
         </div>
       </div>
       <div class="pc-actions">
         <button type="button" class="pc-btn pc-btn--primary" data-action="add-const">Add Reagent Preset</button>
       </div>
-      ${a.map(s=>`
+      ${a.map(n=>`
         <div class="pc-list-item">
           <div>
-            <div style="font-weight:600;font-size:13px">${r(s.name)} ${s.formula?`<span style="color:var(--text-muted);font-family:var(--font-mono)">(${r(s.formula)})</span>`:""}</div>
-            <div style="font-family:var(--font-mono);font-size:12px;color:var(--emerald)">${s.value} ${r(s.unit)} · ${r(s.kind)}</div>
+            <div style="font-weight:600;font-size:13px">${r(n.name)} ${n.formula?`<span style="color:var(--text-muted);font-family:var(--font-mono)">(${r(n.formula)})</span>`:""}</div>
+            <div style="font-family:var(--font-mono);font-size:12px;color:var(--emerald)">${n.value} ${r(n.unit)} · ${r(n.kind)}</div>
           </div>
-          <button type="button" class="pc-btn pc-btn--sm pc-btn--danger" data-action="del-const" data-id="${r(s.id)}">Remove</button>
+          <button type="button" class="pc-btn pc-btn--sm pc-btn--danger" data-action="del-const" data-id="${r(n.id)}">Remove</button>
         </div>
       `).join("")}
     </section>
-  `}function pe(t,a){if(t==="formulaInput")e.formulaInput=a;else if(t==="eqInput")e.eqInput=a;else if(t==="targetProductIdx")e.targetProductIdx=Number(a)||0;else if(t==="actualYieldAmount")e.actualYieldAmount=a;else if(t==="actualYieldUnit")e.actualYieldUnit=a;else if(t==="newConstName")e.newConstName=a;else if(t==="newConstKind")e.newConstKind=a;else if(t==="newConstFormula")e.newConstFormula=a;else if(t==="newConstValue")e.newConstValue=a;else if(t.startsWith("dil."))e.dil[t.slice(4)]=a;else if(t.startsWith("mol."))e.mol[t.slice(4)]=a;else if(t.startsWith("buf."))e.buf[t.slice(4)]=a;else if(t.startsWith("gibbs."))e.gibbs[t.slice(6)]=a;else if(t.startsWith("eqK."))e.eqK[t.slice(4)]=a;else if(t.startsWith("kin.")){const s=t.slice(4);s==="order"?e.kin.order=Number(a):e.kin[s]=a}else t.startsWith("arr.")&&(e.arr[t.slice(4)]=a)}function $(){if(!N)return;const t=tt().length;let a="";e.tab==="stoich"?a=ue():e.tab==="solutions"?a=de():e.tab==="thermo"?a=me():a=be(),N.innerHTML=`
+  `}function we(e,a){if(e==="formulaInput")t.formulaInput=a;else if(e==="eqInput")t.eqInput=a;else if(e==="targetProductIdx")t.targetProductIdx=Number(a)||0;else if(e==="actualYieldAmount")t.actualYieldAmount=a;else if(e==="actualYieldUnit")t.actualYieldUnit=a;else if(e==="newConstName")t.newConstName=a;else if(e==="newConstKind")t.newConstKind=a;else if(e==="newConstFormula")t.newConstFormula=a;else if(e==="newConstValue")t.newConstValue=a;else if(e.startsWith("dil."))t.dil[e.slice(4)]=a;else if(e.startsWith("mol."))t.mol[e.slice(4)]=a;else if(e.startsWith("buf."))t.buf[e.slice(4)]=a;else if(e.startsWith("gibbs."))t.gibbs[e.slice(6)]=a;else if(e.startsWith("eqK."))t.eqK[e.slice(4)]=a;else if(e.startsWith("kin.")){const n=e.slice(4);n==="order"?t.kin.order=Number(a):t.kin[n]=a}else e.startsWith("arr.")&&(t.arr[e.slice(4)]=a)}function T(){if(!G)return;const e=nt().length;let a="";t.tab==="stoich"?a=xe():t.tab==="solutions"?a=ke():t.tab==="thermo"?a=Te():a=Me(),G.innerHTML=`
     <div id="pchem-root">
-      ${e.transferNote?`<div class="pc-transfer-banner"><span>From Lab Scanner: ${r(e.transferNote)}</span><button type="button" class="pc-btn pc-btn--sm" data-action="dismiss-transfer">Dismiss</button></div>`:""}
+      ${t.transferNote?`<div class="pc-transfer-banner"><span>From Lab Scanner: ${r(t.transferNote)}</span><button type="button" class="pc-btn pc-btn--sm" data-action="dismiss-transfer">Dismiss</button></div>`:""}
       <div class="pc-tabs" role="tablist" aria-label="Physical Chemistry tools">
-        <button type="button" role="tab" aria-selected="${e.tab==="stoich"}" class="pc-tab ${e.tab==="stoich"?"active":""}" data-action="set-tab" data-tab="stoich">Stoich</button>
-        <button type="button" role="tab" aria-selected="${e.tab==="solutions"}" class="pc-tab ${e.tab==="solutions"?"active":""}" data-action="set-tab" data-tab="solutions">Solutions</button>
-        <button type="button" role="tab" aria-selected="${e.tab==="thermo"}" class="pc-tab ${e.tab==="thermo"?"active":""}" data-action="set-tab" data-tab="thermo">Thermo</button>
-        <button type="button" role="tab" aria-selected="${e.tab==="pinned"}" class="pc-tab ${e.tab==="pinned"?"active":""}" data-action="set-tab" data-tab="pinned">Pinned ${t>0?`<span class="pc-badge">${t}</span>`:""}</button>
+        <button type="button" role="tab" aria-selected="${t.tab==="stoich"}" class="pc-tab ${t.tab==="stoich"?"active":""}" data-action="set-tab" data-tab="stoich">Stoich</button>
+        <button type="button" role="tab" aria-selected="${t.tab==="solutions"}" class="pc-tab ${t.tab==="solutions"?"active":""}" data-action="set-tab" data-tab="solutions">Solutions</button>
+        <button type="button" role="tab" aria-selected="${t.tab==="thermo"}" class="pc-tab ${t.tab==="thermo"?"active":""}" data-action="set-tab" data-tab="thermo">Thermo</button>
+        <button type="button" role="tab" aria-selected="${t.tab==="pinned"}" class="pc-tab ${t.tab==="pinned"?"active":""}" data-action="set-tab" data-tab="pinned">Pinned ${e>0?`<span class="pc-badge">${e}</span>`:""}</button>
       </div>
       ${a}
     </div>
-  `,fe(N),ve(N)}function fe(t){let a=0;t.querySelectorAll(".pc-field").forEach(s=>{var c;const l=s.querySelector("label.pc-label"),n=Array.from(s.querySelectorAll("input, select"));if(!n.length)return;const i=((c=l==null?void 0:l.textContent)==null?void 0:c.trim())||"Field",o=n[0];o.id||(o.id=`pc-ctl-${++a}`),o.name||(o.name=o.dataset.bind||o.id),l&&!l.htmlFor&&(l.htmlFor=o.id);for(let u=1;u<n.length;u++){const d=n[u];d.id||(d.id=`pc-ctl-${++a}`),d.name||(d.name=d.dataset.bind||d.id),d.getAttribute("aria-label")||d.setAttribute("aria-label",d.tagName==="SELECT"?`${i} unit`:i)}}),t.querySelectorAll("input, select").forEach(s=>{var n,i,o;if(s.id||(s.id=`pc-ctl-${++a}`),s.name||(s.name=s.dataset.bind||s.id),!!!t.querySelector(`label[for="${s.id}"]`)&&!s.getAttribute("aria-label")){const c=(o=(i=(n=s.closest(".pc-card"))==null?void 0:n.querySelector(".pc-card-title"))==null?void 0:i.textContent)==null?void 0:o.trim(),u=s instanceof HTMLInputElement&&s.placeholder||c||s.dataset.bind||"Input";s.setAttribute("aria-label",u)}})}function ve(t){var a;t.querySelectorAll("[data-bind]").forEach(s=>{const l=s.tagName==="SELECT"?"change":"input";s.addEventListener(l,()=>{pe(s.dataset.bind,s.value)})}),t.querySelectorAll("[data-reactant-amt]").forEach(s=>{s.addEventListener("input",()=>{const l=Number(s.dataset.reactantAmt);e.reactantAmounts[l]&&(e.reactantAmounts[l].amount=s.value)})}),t.querySelectorAll("[data-reactant-unit]").forEach(s=>{s.addEventListener("change",()=>{const l=Number(s.dataset.reactantUnit);e.reactantAmounts[l]&&(e.reactantAmounts[l].unit=s.value)})}),(a=t.querySelector('[data-action="pick-pka"]'))==null||a.addEventListener("change",s=>{const l=s.target.value;l&&(e.buf.pKa=l,$())}),t.querySelectorAll("[data-action]").forEach(s=>{s.tagName!=="SELECT"&&s.addEventListener("click",()=>{var n,i,o;const l=s.dataset.action;if(l==="set-tab")e.tab=s.dataset.tab||"stoich",$();else if(l==="dismiss-transfer")e.transferNote=null,$();else if(l==="preset-formula")e.formulaInput=s.dataset.val||"",dt(),$();else if(l==="run-formula")dt(),$();else if(l==="pin-formula"&&e.formulaResult)H("formula",`MW: ${e.formulaResult.input}`,{formula:e.formulaResult.input},{},`${e.formulaResult.molarMass.toFixed(3)} g/mol`);else if(l==="log-formula"&&e.formulaResult)F(`Molar Mass (${e.formulaResult.input})`,`${e.formulaResult.molarMass.toFixed(3)} g/mol`,e.formulaResult.breakdown.map(c=>[c.symbol,`${c.count} atoms · ${c.massPercent.toFixed(2)}%`]));else if(l==="use-mw-molarity"&&e.formulaResult)e.mol.formula=e.formulaResult.input,e.mol.molarMass=e.formulaResult.molarMass.toFixed(3),e.tab="solutions",$();else if(l==="preset-eq")e.eqInput=s.dataset.val||"",mt(),$();else if(l==="run-balance")mt(),$();else if(l==="run-stoich")xt(),$();else if(l==="pin-stoich"&&e.balanced&&e.stoichResult){const c={equation:e.balanced.formatted,targetProductIdx:e.targetProductIdx,actualYieldAmount:e.actualYieldAmount},u={actualYieldUnit:e.actualYieldUnit};e.reactantAmounts.forEach((d,b)=>{c[`r_${b}`]=d.amount,u[`r_${b}`]=d.unit}),H("stoichiometry",`Yield: ${e.stoichResult.targetProduct.formula}`,c,u,`Limiting: ${e.stoichResult.limitingFormula} · Theo: ${f(e.stoichResult.targetProduct.theoreticalYieldGrams)} g`)}else if(l==="log-stoich"&&e.balanced&&e.stoichResult){const c=e.stoichResult.targetProduct;F(`Stoichiometry (${e.balanced.formatted})`,`Theoretical ${c.formula} = ${f(c.theoreticalYieldGrams)} g (${f(c.theoreticalYieldMol)} mol)`,[["Limiting Reagent",e.stoichResult.limitingFormula],...c.percentYield!==null?[["Percent Yield",`${c.percentYield.toFixed(1)}%`]]:[]])}else if(l==="preset-stock")e.dil.c1=s.dataset.val||"",e.dil.c1Unit=s.dataset.unit||"M",$();else if(l==="run-dil")Mt(),$();else if(l==="pin-dil"&&e.dilResultText)H("dilution",`Dilution (${e.dil.c1||"?"}→${e.dil.c2||"?"})`,{c1:e.dil.c1,v1:e.dil.v1,c2:e.dil.c2,v2:e.dil.v2},{c1Unit:e.dil.c1Unit,v1Unit:e.dil.v1Unit,c2Unit:e.dil.c2Unit,v2Unit:e.dil.v2Unit},e.dilResultText);else if(l==="log-dil"&&e.dilResultText)F("Dilution (C₁V₁ = C₂V₂)",e.dilResultText,e.dilExtra);else if(l==="lookup-mol-mw"){try{const c=_(e.mol.formula);e.mol.molarMass=c.molarMass.toFixed(3),e.molError=null}catch(c){e.molError=c instanceof Error?c.message:"Invalid formula"}$()}else if(l==="preset-mw")e.mol.formula=s.dataset.name||"",e.mol.molarMass=s.dataset.val||"",$();else if(l==="run-mol")Kt(),$();else if(l==="pin-mol"&&e.molResultText)H("molarity",`Molarity: ${e.mol.formula||"Solution"}`,{formula:e.mol.formula,mass:e.mol.mass,molarMass:e.mol.molarMass,volume:e.mol.volume,molarity:e.mol.molarity,solventKg:e.mol.solventKg},{massUnit:e.mol.massUnit,volumeUnit:e.mol.volumeUnit,molarityUnit:e.mol.molarityUnit},e.molResultText);else if(l==="log-mol"&&e.molResultText)F(`Molarity (${e.mol.formula||"Solution"})`,e.molResultText,e.molExtra);else if(l==="run-buf")St(),$();else if(l==="pin-buf"&&e.bufResultText)H("buffer",`Buffer (pKa ${e.buf.pKa||"?"})`,{pH:e.buf.pH,pKa:e.buf.pKa,baseConc:e.buf.baseConc,acidConc:e.buf.acidConc},{baseUnit:e.buf.baseUnit,acidUnit:e.buf.acidUnit},e.bufResultText);else if(l==="log-buf"&&e.bufResultText)F("Buffer pH (Henderson-Hasselbalch)",e.bufResultText,e.bufExtra);else if(l==="run-gibbs")Rt(),$();else if(l==="pin-gibbs"&&e.gibbsResultText)H("gibbs",`Gibbs (${e.gibbsResultText})`,{dG:e.gibbs.dG,dH:e.gibbs.dH,T:e.gibbs.T,dS:e.gibbs.dS},{dGUnit:e.gibbs.dGUnit,dHUnit:e.gibbs.dHUnit,TUnit:e.gibbs.TUnit,dSUnit:e.gibbs.dSUnit},e.gibbsResultText);else if(l==="log-gibbs"&&e.gibbsResultText)F("Gibbs Free Energy",e.gibbsResultText,e.gibbsExtra);else if(l==="run-eqk")Ft(),$();else if(l==="pin-eqk"&&e.eqKResultText)H("equilibrium",`Equilibrium (${e.eqKResultText})`,{dG0:e.eqK.dG0,T:e.eqK.T,K:e.eqK.K},{dG0Unit:e.eqK.dG0Unit,TUnit:e.eqK.TUnit},e.eqKResultText);else if(l==="log-eqk"&&e.eqKResultText)F("Equilibrium Constant",e.eqKResultText,e.eqKExtra);else if(l==="run-kin")At(),$();else if(l==="pin-kin"&&e.kinResultText)H("kinetics",`Order ${e.kin.order} Kinetics`,{order:e.kin.order,a0:e.kin.a0,at:e.kin.at,k:e.kin.k,t:e.kin.t},{timeUnit:e.kin.timeUnit},e.kinResultText);else if(l==="log-kin"&&e.kinResultText)F(`Integrated Rate Law (Order ${e.kin.order})`,e.kinResultText,e.kinExtra);else if(l==="run-arr")Ht(),$();else if(l==="pin-arr"&&e.arrResultText)H("arrhenius",`Arrhenius (${e.arrResultText})`,{k1:e.arr.k1,T1:e.arr.T1,k2:e.arr.k2,T2:e.arr.T2,EaKJ:e.arr.EaKJ},{T1Unit:e.arr.T1Unit,T2Unit:e.arr.T2Unit},e.arrResultText);else if(l==="log-arr"&&e.arrResultText)F("Arrhenius Activation Energy",e.arrResultText,e.arrExtra);else if(l==="open-pin"){const c=tt().find(u=>u.id===s.dataset.id);c&&ce(c)}else if(l==="log-pin"){const c=tt().find(u=>u.id===s.dataset.id);c&&F(c.title,c.resultSummary)}else if(l==="del-pin"){const c=s.dataset.id,u=Date.now();et(d=>({...d,pinnedCalcs:(d.pinnedCalcs||[]).map(b=>b.id===c?{...b,deletedAt:u,updatedAt:u}:b)})),$()}else if(l==="add-const"){const c=e.newConstName.trim();let u=h(e.newConstValue);const d=e.newConstFormula.trim();if(!c){(n=v==null?void 0:v.showToast)==null||n.call(v,"Enter a reagent/constant name");return}if(u===null&&e.newConstKind==="reagent_mw"&&d)try{u=Number(_(d).molarMass.toFixed(3))}catch{u=null}if(u===null||u<=0){(i=v==null?void 0:v.showToast)==null||i.call(v,"Enter a valid positive value (or formula for MW)");return}const b=Ut("rc"),p=e.newConstKind==="reagent_mw"?"g/mol":e.newConstKind==="stock_molarity"?"M":"pKa",g={id:b,name:c,kind:e.newConstKind,formula:d,value:u,unit:p,updatedAt:Date.now(),deletedAt:null};et(U=>({...U,customConstants:{...U.customConstants||{},[b]:g}})),e.newConstName="",e.newConstFormula="",e.newConstValue="",(o=v==null?void 0:v.showToast)==null||o.call(v,`Saved preset "${c}"`),$()}else if(l==="del-const"){const c=s.dataset.id;if(!c)return;const u=Date.now();et(d=>{var p;const b=(p=d.customConstants)==null?void 0:p[c];return b?{...d,customConstants:{...d.customConstants,[c]:{...b,deletedAt:u,updatedAt:u}}}:d}),$()}})})}function zt(t,a){var s,l;bt(),N=t,v=a,J=((s=a.getModuleState)==null?void 0:s.call(a))||{pinnedCalcs:[],customConstants:{}},Q=((l=a.subscribe)==null?void 0:l.call(a,n=>{J=n||{pinnedCalcs:[],customConstants:{}},e.tab==="pinned"&&$()}))??null,a.initialSubRoute&&["stoich","solutions","thermo","pinned"].includes(a.initialSubRoute)&&(e.tab=a.initialSubRoute),$()}function bt(){Q&&(Q(),Q=null),N&&(N.innerHTML="",N=null),v=null}function Lt(t){["stoich","solutions","thermo","pinned"].includes(t)&&(e.tab=t,$())}function Pt(t){if(!t||typeof t!="object")return;const a=t;if(!Number.isFinite(a.value))return;const s=String(a.unit||"").trim(),l=a.sampleLabel?`${a.sampleLabel}: `:"";s==="g"||s==="mg"||s==="kg"||s==="ug"?(e.tab="solutions",e.mol.mass=String(a.value),e.mol.massUnit=s,e.mol.molarity="",e.transferNote=`Loaded balance reading (${l}${a.value} ${s}) into Molarity mass.`):s.toLowerCase()==="ph"?(e.tab="solutions",e.buf.pH=String(a.value),e.buf.baseConc="",e.transferNote=`Loaded pH meter reading (${l}pH ${a.value}) into Buffer calculator.`):s==="°C"||s==="C"||s==="K"?(e.tab="thermo",e.gibbs.T=String(a.value),e.gibbs.TUnit=s==="K"?"K":"C",e.gibbs.dG="",e.transferNote=`Loaded temperature (${l}${a.value} ${s}) into Gibbs calculator.`):e.transferNote=`Received lab reading: ${l}${a.value} ${s}`,$()}if(typeof window<"u"){const t=window;t.StoichModules=t.StoichModules||{},t.StoichModules.pchem={mount:zt,unmount:bt,setSubRoute:Lt,receiveTransfer:Pt}}return S.mount=zt,S.receiveTransfer=Pt,S.setSubRoute=Lt,S.unmount=bt,Object.defineProperty(S,Symbol.toStringTag,{value:"Module"}),S})({});
+  `,Ee(G),Ce(G)}function Ee(e){let a=0;e.querySelectorAll(".pc-field").forEach(n=>{var u;const s=n.querySelector("label.pc-label"),l=Array.from(n.querySelectorAll("input, select"));if(!l.length)return;const i=((u=s==null?void 0:s.textContent)==null?void 0:u.trim())||"Field",o=l[0];o.id||(o.id=`pc-ctl-${++a}`),o.name||(o.name=o.dataset.bind||o.id),s&&!s.htmlFor&&(s.htmlFor=o.id);for(let d=1;d<l.length;d++){const m=l[d];m.id||(m.id=`pc-ctl-${++a}`),m.name||(m.name=m.dataset.bind||m.id),m.getAttribute("aria-label")||m.setAttribute("aria-label",m.tagName==="SELECT"?`${i} unit`:i)}}),e.querySelectorAll("input, select").forEach(n=>{var l,i,o;if(n.id||(n.id=`pc-ctl-${++a}`),n.name||(n.name=n.dataset.bind||n.id),!!!e.querySelector(`label[for="${n.id}"]`)&&!n.getAttribute("aria-label")){const u=(o=(i=(l=n.closest(".pc-card"))==null?void 0:l.querySelector(".pc-card-title"))==null?void 0:i.textContent)==null?void 0:o.trim(),d=n instanceof HTMLInputElement&&n.placeholder||u||n.dataset.bind||"Input";n.setAttribute("aria-label",d)}})}function Ce(e){var a,n;e.querySelectorAll("[data-bind]").forEach(s=>{const l=s.tagName==="SELECT"?"change":"input";s.addEventListener(l,()=>{we(s.dataset.bind,s.value)})}),(a=e.querySelector('[data-action="pick-lab-yield"]'))==null||a.addEventListener("change",s=>{const l=s.target.value;if(l){const[i,o]=l.split("|");t.actualYieldAmount=i,["g","mg","kg"].includes(o)&&(t.actualYieldUnit=o),T()}}),e.querySelectorAll("[data-reactant-amt]").forEach(s=>{s.addEventListener("input",()=>{const l=Number(s.dataset.reactantAmt);t.reactantAmounts[l]&&(t.reactantAmounts[l].amount=s.value)})}),e.querySelectorAll("[data-reactant-unit]").forEach(s=>{s.addEventListener("change",()=>{const l=Number(s.dataset.reactantUnit);t.reactantAmounts[l]&&(t.reactantAmounts[l].unit=s.value)})}),(n=e.querySelector('[data-action="pick-pka"]'))==null||n.addEventListener("change",s=>{const l=s.target.value;l&&(t.buf.pKa=l,T())}),e.querySelectorAll("[data-action]").forEach(s=>{s.tagName!=="SELECT"&&s.addEventListener("click",()=>{var i,o,u,d,m,y,v,h;const l=s.dataset.action;if(l==="set-tab")t.tab=s.dataset.tab||"stoich",T();else if(l==="dismiss-transfer")t.transferNote=null,T();else if(l==="preset-formula")t.formulaInput=s.dataset.val||"",Z(),T();else if(l==="run-formula")Z(),T();else if(l==="pin-formula"&&t.formulaResult)R("formula",`MW: ${t.formulaResult.input}`,{formula:t.formulaResult.input},{},`${t.formulaResult.molarMass.toFixed(3)} g/mol`);else if(l==="log-formula"&&t.formulaResult)L(`Molar Mass (${t.formulaResult.input})`,`${t.formulaResult.molarMass.toFixed(3)} g/mol`,t.formulaResult.breakdown.map(p=>[p.symbol,`${p.count} atoms · ${p.massPercent.toFixed(2)}%`]));else if(l==="use-mw-molarity"&&t.formulaResult)t.mol.formula=t.formulaResult.input,t.mol.molarMass=t.formulaResult.molarMass.toFixed(3),t.tab="solutions",T();else if(l==="preset-eq")t.eqInput=s.dataset.val||"",st(),T();else if(l==="run-balance")st(),T();else if(l==="run-stoich")Ht(),T();else if(l==="pin-stoich"&&t.balanced&&t.stoichResult){const p={equation:t.balanced.formatted,targetProductIdx:t.targetProductIdx,actualYieldAmount:t.actualYieldAmount},$={actualYieldUnit:t.actualYieldUnit};t.reactantAmounts.forEach((b,c)=>{p[`r_${c}`]=b.amount,$[`r_${c}`]=b.unit}),R("stoichiometry",`Yield: ${t.stoichResult.targetProduct.formula}`,p,$,`Limiting: ${t.stoichResult.limitingFormula} · Theo: ${k(t.stoichResult.targetProduct.theoreticalYieldGrams)} g`)}else if(l==="log-stoich"&&t.balanced&&t.stoichResult){const p=t.stoichResult.targetProduct;L(`Stoichiometry (${t.balanced.formatted})`,`Theoretical ${p.formula} = ${k(p.theoreticalYieldGrams)} g (${k(p.theoreticalYieldMol)} mol)`,[["Limiting Reagent",t.stoichResult.limitingFormula],...p.percentYield!==null?[["Percent Yield",`${p.percentYield.toFixed(1)}%`]]:[]])}else if(l==="preset-stock")t.dil.c1=s.dataset.val||"",t.dil.c1Unit=s.dataset.unit||"M",T();else if(l==="run-dil")pt(),T();else if(l==="pin-dil"&&t.dilResultText)R("dilution",`Dilution (${t.dil.c1||"?"}→${t.dil.c2||"?"})`,{c1:t.dil.c1,v1:t.dil.v1,c2:t.dil.c2,v2:t.dil.v2},{c1Unit:t.dil.c1Unit,v1Unit:t.dil.v1Unit,c2Unit:t.dil.c2Unit,v2Unit:t.dil.v2Unit},t.dilResultText);else if(l==="log-dil"&&t.dilResultText)L("Dilution (C₁V₁ = C₂V₂)",t.dilResultText,t.dilExtra);else if(l==="lookup-mol-mw"){try{const p=D(t.mol.formula);t.mol.molarMass=p.molarMass.toFixed(3),t.molError=null}catch(p){t.molError=p instanceof Error?p.message:"Invalid formula"}T()}else if(l==="preset-mw")t.mol.formula=s.dataset.name||"",t.mol.molarMass=s.dataset.val||"",T();else if(l==="run-mol")bt(),T();else if(l==="pin-mol"&&t.molResultText)R("molarity",`Molarity: ${t.mol.formula||"Solution"}`,{formula:t.mol.formula,mass:t.mol.mass,molarMass:t.mol.molarMass,volume:t.mol.volume,molarity:t.mol.molarity,solventKg:t.mol.solventKg},{massUnit:t.mol.massUnit,volumeUnit:t.mol.volumeUnit,molarityUnit:t.mol.molarityUnit},t.molResultText);else if(l==="log-mol"&&t.molResultText)L(`Molarity (${t.mol.formula||"Solution"})`,t.molResultText,t.molExtra);else if(l==="run-buf")ft(),T();else if(l==="pin-buf"&&t.bufResultText)R("buffer",`Buffer (pKa ${t.buf.pKa||"?"})`,{pH:t.buf.pH,pKa:t.buf.pKa,baseConc:t.buf.baseConc,acidConc:t.buf.acidConc},{baseUnit:t.buf.baseUnit,acidUnit:t.buf.acidUnit},t.bufResultText);else if(l==="log-buf"&&t.bufResultText)L("Buffer pH (Henderson-Hasselbalch)",t.bufResultText,t.bufExtra);else if(l==="run-gibbs")Rt(),T();else if(l==="pin-gibbs"&&t.gibbsResultText)R("gibbs",`Gibbs (${t.gibbsResultText})`,{dG:t.gibbs.dG,dH:t.gibbs.dH,T:t.gibbs.T,dS:t.gibbs.dS},{dGUnit:t.gibbs.dGUnit,dHUnit:t.gibbs.dHUnit,TUnit:t.gibbs.TUnit,dSUnit:t.gibbs.dSUnit},t.gibbsResultText);else if(l==="log-gibbs"&&t.gibbsResultText)L("Gibbs Free Energy",t.gibbsResultText,t.gibbsExtra);else if(l==="run-eqk")At(),T();else if(l==="pin-eqk"&&t.eqKResultText)R("equilibrium",`Equilibrium (${t.eqKResultText})`,{dG0:t.eqK.dG0,T:t.eqK.T,K:t.eqK.K},{dG0Unit:t.eqK.dG0Unit,TUnit:t.eqK.TUnit},t.eqKResultText);else if(l==="log-eqk"&&t.eqKResultText)L("Equilibrium Constant",t.eqKResultText,t.eqKExtra);else if(l==="run-kin")zt(),T();else if(l==="pin-kin"&&t.kinResultText)R("kinetics",`Order ${t.kin.order} Kinetics`,{order:t.kin.order,a0:t.kin.a0,at:t.kin.at,k:t.kin.k,t:t.kin.t},{timeUnit:t.kin.timeUnit},t.kinResultText);else if(l==="log-kin"&&t.kinResultText)L(`Integrated Rate Law (Order ${t.kin.order})`,t.kinResultText,t.kinExtra);else if(l==="run-cmp-lookup")ye();else if(l==="apply-cmp-mw"){const p=t.cmpResults[Number(s.dataset.idx)];p&&(t.formulaInput=p.formula,t.mol.formula=p.formula,t.mol.molarMass=String(p.molar_mass),Z(),(i=f==null?void 0:f.showToast)==null||i.call(f,`Loaded ${p.formula} (${p.molar_mass} g/mol)`),T())}else if(l==="apply-cmp-pka"){const p=t.cmpResults[Number(s.dataset.idx)];p&&p.pka!==null&&(t.buf.pKa=String(p.pka),t.ab.pKa=String(p.pka),t.tab="solutions",(o=f==null?void 0:f.showToast)==null||o.call(f,`Loaded ${p.iupac_name} pKa ${p.pka}`),T())}else if(l==="apply-cmp-dhf"){const p=t.cmpResults[Number(s.dataset.idx)];p&&((u=p.thermo)==null?void 0:u.dHf_kJ_mol)!==void 0&&(t.gibbs.dH=String(p.thermo.dHf_kJ_mol),t.gibbs.dHUnit="kJ/mol",t.tab="thermo",(d=f==null?void 0:f.showToast)==null||d.call(f,`Loaded ΔHf° = ${p.thermo.dHf_kJ_mol} kJ/mol`),T())}else if(l==="run-ab")$e(),T();else if(l==="pin-ab"&&t.abResultText)R("acid_base",`Acid/Base (${t.ab.mode.replace("_"," ")})`,{...t.ab},{},t.abResultText);else if(l==="log-ab"&&t.abResultText)L(`Acid/Base pH (${t.ab.mode.replace("_"," ")})`,t.abResultText,t.abExtra);else if(l==="run-titr")Lt(),T();else if(l==="pin-titr"&&t.titrResultText)R("titration","Titration Equivalence",{rawText:t.titr.rawText},{},t.titrResultText);else if(l==="log-titr"&&t.titrResultText)L("Titration Curve Analysis",t.titrResultText,t.titrExtra);else if(l==="run-bl")Ft(),T();else if(l==="pin-bl"&&t.blResultText)R("beer_lambert",`Beer-Lambert (${t.bl.wavelengthNm||"spec"} nm)`,{...t.bl},{concUnit:t.bl.concUnit},t.blResultText);else if(l==="log-bl"&&t.blResultText)L("Beer-Lambert Calibration",t.blResultText,t.blExtra);else if(l==="start-kin-timer"&&t.kinHalfLifeMin)(m=f==null?void 0:f.startLabTimer)==null||m.call(f,{task:`Kinetics t½ (Order ${t.kin.order})`,durationMin:t.kinHalfLifeMin});else if(l==="run-arr")Nt(),T();else if(l==="pin-arr"&&t.arrResultText)R("arrhenius",`Arrhenius (${t.arrResultText})`,{k1:t.arr.k1,T1:t.arr.T1,k2:t.arr.k2,T2:t.arr.T2,EaKJ:t.arr.EaKJ},{T1Unit:t.arr.T1Unit,T2Unit:t.arr.T2Unit},t.arrResultText);else if(l==="log-arr"&&t.arrResultText)L("Arrhenius Activation Energy",t.arrResultText,t.arrExtra);else if(l==="open-pin"){const p=nt().find($=>$.id===s.dataset.id);p&&ge(p)}else if(l==="log-pin"){const p=nt().find($=>$.id===s.dataset.id);p&&L(p.title,p.resultSummary)}else if(l==="del-pin"){const p=s.dataset.id,$=Date.now();lt(b=>({...b,pinnedCalcs:(b.pinnedCalcs||[]).map(c=>c.id===p?{...c,deletedAt:$,updatedAt:$}:c)})),T()}else if(l==="add-const"){const p=t.newConstName.trim();let $=M(t.newConstValue);const b=t.newConstFormula.trim();if(!p){(y=f==null?void 0:f.showToast)==null||y.call(f,"Enter a reagent/constant name");return}if($===null&&t.newConstKind==="reagent_mw"&&b)try{$=Number(D(b).molarMass.toFixed(3))}catch{$=null}if($===null||$<=0){(v=f==null?void 0:f.showToast)==null||v.call(f,"Enter a valid positive value (or formula for MW)");return}const c=Kt("rc"),x=t.newConstKind==="reagent_mw"?"g/mol":t.newConstKind==="stock_molarity"?"M":"pKa",w={id:c,name:p,kind:t.newConstKind,formula:b,value:$,unit:x,updatedAt:Date.now(),deletedAt:null};lt(C=>({...C,customConstants:{...C.customConstants||{},[c]:w}})),t.newConstName="",t.newConstFormula="",t.newConstValue="",(h=f==null?void 0:f.showToast)==null||h.call(f,`Saved preset "${p}"`),T()}else if(l==="del-const"){const p=s.dataset.id;if(!p)return;const $=Date.now();lt(b=>{var x;const c=(x=b.customConstants)==null?void 0:x[p];return c?{...b,customConstants:{...b.customConstants,[p]:{...c,deletedAt:$,updatedAt:$}}}:b}),T()}})})}function Pt(e,a){var n,s;vt(),G=e,f=a,J=((n=a.getModuleState)==null?void 0:n.call(a))||{pinnedCalcs:[],customConstants:{}},at=((s=a.subscribe)==null?void 0:s.call(a,l=>{J=l||{pinnedCalcs:[],customConstants:{}},t.tab==="pinned"&&T()}))??null,a.initialSubRoute&&["stoich","solutions","thermo","pinned"].includes(a.initialSubRoute)&&(t.tab=a.initialSubRoute),T()}function vt(){at&&(at(),at=null),G&&(G.innerHTML="",G=null),f=null}function qt(e){["stoich","solutions","thermo","pinned"].includes(e)&&(t.tab=e,T())}function Ot(e){if(!e||typeof e!="object")return;const a=e;if(a.kind==="buffer"){t.tab="solutions",a.pH!==null&&a.pH!==void 0&&Number.isFinite(a.pH)&&(t.buf.pH=String(a.pH)),a.pKa!==null&&a.pKa!==void 0&&Number.isFinite(a.pKa)&&(t.buf.pKa=String(a.pKa)),a.concUnit&&(t.buf.acidUnit=a.concUnit,t.buf.baseUnit=a.concUnit),a.acidConc!==null&&a.acidConc!==void 0&&(t.buf.acidConc=String(a.acidConc)),a.baseConc!==null&&a.baseConc!==void 0&&(t.buf.baseConc=String(a.baseConc)),a.pH!==null&&a.pH!==void 0&&a.pKa!==null&&a.pKa!==void 0&&a.acidConc&&!a.baseConc?t.buf.baseConc="":a.pH!==null&&a.pH!==void 0&&a.pKa!==null&&a.pKa!==void 0&&a.acidConc&&a.baseConc&&(t.buf.pH=""),ft();const i=a.tempC!==null&&a.tempC!==void 0?` · ${a.tempC} °C`:"";t.transferNote=`Loaded buffer data (${a.label||"Lab note"}${i}) into Henderson-Hasselbalch solver.`,T();return}if(a.kind==="titration"&&Array.isArray(a.points)&&a.points.length>=2){t.tab="solutions",t.titr.rawText=a.points.map(i=>`${i.volumeMl} mL  ${i.pH}`).join(`
+`),Lt(),t.transferNote=`Loaded ${a.points.length} titration points (${a.label||"Lab note"}) into Titration Analyzer.`,T();return}if(a.kind==="beer_lambert"&&Array.isArray(a.standards)&&a.standards.length>=2){t.tab="solutions",t.bl.rawText=a.standards.map(i=>`${i.conc}  ${i.abs}`).join(`
+`),a.concUnit&&["uM","mM","M"].includes(a.concUnit)&&(t.bl.concUnit=a.concUnit),a.wavelengthNm!==null&&a.wavelengthNm!==void 0&&(t.bl.wavelengthNm=String(a.wavelengthNm)),a.unknownAbs!==null&&a.unknownAbs!==void 0&&(t.bl.unknownAbs=String(a.unknownAbs)),Ft(),t.transferNote=`Loaded ${a.standards.length} calibration standards into Beer-Lambert curve.`,T();return}if(a.kind==="molarity"){if(t.tab="solutions",a.mass!==null&&a.mass!==void 0&&(t.mol.mass=String(a.mass)),a.massUnit&&(t.mol.massUnit=a.massUnit),a.volume!==null&&a.volume!==void 0&&(t.mol.volume=String(a.volume)),a.volumeUnit&&(t.mol.volumeUnit=a.volumeUnit),a.formula){t.mol.formula=a.formula;try{t.mol.molarMass=D(a.formula).molarMass.toFixed(3)}catch{}}t.mol.molarity="",bt(),t.transferNote=`Loaded solution prep (${a.formula||a.label||"Lab note"}) into Molarity calculator.`,T();return}if(a.kind==="dilution"){t.tab="solutions",a.c1!==null&&a.c1!==void 0&&(t.dil.c1=String(a.c1)),a.c1Unit&&(t.dil.c1Unit=a.c1Unit),a.v1!==null&&a.v1!==void 0&&(t.dil.v1=String(a.v1)),a.v1Unit&&(t.dil.v1Unit=a.v1Unit),a.v2!==null&&a.v2!==void 0&&(t.dil.v2=String(a.v2)),a.v2Unit&&(t.dil.v2Unit=a.v2Unit),t.dil.c2=a.c2!==null&&a.c2!==void 0?String(a.c2):"",a.c2Unit&&(t.dil.c2Unit=a.c2Unit),pt(),t.transferNote=`Loaded dilution (${a.label||"Lab note"}) into C₁V₁ = C₂V₂ calculator.`,T();return}if(a.kind==="formula"){t.tab="stoich",t.formulaInput=a.formula,Z(),t.transferNote=`Parsed formula ${a.formula} from Lab Note.`,T();return}if(a.kind==="equation"){t.tab="stoich",t.eqInput=a.equation,st(),t.transferNote="Balanced equation from Lab Note.",T();return}if(!("value"in a)||!Number.isFinite(a.value))return;const n=String(a.unit||"").trim(),s=n.toLowerCase(),l=a.sampleLabel?`${a.sampleLabel}: `:"";if(n==="g"||n==="mg"||n==="kg"||n==="ug"||n==="µg")t.tab="solutions",t.mol.mass=String(a.value),t.mol.massUnit=n==="µg"?"ug":n,t.mol.molarity="",t.transferNote=`Loaded balance reading (${l}${a.value} ${n}) into Molarity mass.`;else if(s==="ph"){t.tab="solutions",t.buf.pH=String(a.value),t.buf.baseConc="",a.tempC!==null&&a.tempC!==void 0&&(t.ab.tempC=String(a.tempC));const i=a.tempC!==null&&a.tempC!==void 0&&Math.abs(a.tempC-25)>2?` (Temp ${a.tempC} °C — check Tris dpKa/dT ≈ −0.028/°C)`:"";t.transferNote=`Loaded pH meter reading (${l}pH ${a.value}${i}) into Buffer calculator.`}else n==="mL"||n==="uL"||n==="µL"||n==="L"?(t.tab="solutions",t.dil.v1=String(a.value),t.dil.v1Unit=n==="µL"?"uL":n,t.transferNote=`Loaded volume (${l}${a.value} ${n}) into Dilution V₁.`):n==="Abs"||n==="%T"?(t.tab="solutions",t.bl.unknownAbs=String(a.value),a.wavelengthNm!==null&&a.wavelengthNm!==void 0&&(t.bl.wavelengthNm=String(a.wavelengthNm)),t.transferNote=`Loaded spectrophotometer reading (${l}${a.value} ${n}) into Beer-Lambert unknown.`):n==="°C"||n==="C"||n==="K"?(t.tab="thermo",t.gibbs.T=String(a.value),t.gibbs.TUnit=n==="K"?"K":"C",t.gibbs.dG="",t.transferNote=`Loaded temperature (${l}${a.value} ${n}) into Gibbs calculator.`):t.transferNote=`Received lab reading: ${l}${a.value} ${n}`;T()}if(typeof window<"u"){const e=window;e.StoichModules=e.StoichModules||{},e.StoichModules.pchem={mount:Pt,unmount:vt,setSubRoute:qt,receiveTransfer:Ot}}return F.mount=Pt,F.receiveTransfer=Ot,F.setSubRoute=qt,F.unmount=vt,Object.defineProperty(F,Symbol.toStringTag,{value:"Module"}),F})({});

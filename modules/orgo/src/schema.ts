@@ -115,6 +115,7 @@ export interface StoichHostBridge {
   saveModuleState: (next: OrgoSyncedState) => void;
   subscribe: (listener: (next: OrgoSyncedState) => void) => () => void;
   showToast?: (message: string) => void;
+  addProtocolTask?: (text: string) => boolean;
   initialSubRoute?: string;
   onSubRouteChange?: (subRoute: string) => void;
 }

@@ -313,3 +313,41 @@ export const SyncBatchSchema = z
   .strict();
 
 export type SyncBatch = z.infer<typeof SyncBatchSchema>;
+
+/* -------------------- Full-App Shell Sync (shell_entries) -------------------- */
+export const ShellEntityTypeSchema = z.enum([
+  "setting",
+  "habit",
+  "todo",
+  "routine",
+  "reminder",
+  "journal",
+  "experiment",
+]);
+export type ShellEntityType = z.infer<typeof ShellEntityTypeSchema>;
+
+export const ShellEntrySchema = z
+  .object({
+    id: z
+      .string()
+      .trim()
+      .min(1)
+      .max(128)
+      .regex(/^[A-Za-z0-9._:-]+$/),
+    entity_type: ShellEntityTypeSchema,
+    title: z.string().trim().min(1).max(200),
+    payload: z.record(z.string(), z.unknown()),
+    updated_at: z.number().int().positive(),
+    deleted_at: z.number().int().positive().nullable().optional(),
+  })
+  .strict();
+
+export type ShellEntry = z.infer<typeof ShellEntrySchema>;
+
+export const ShellSyncBatchSchema = z
+  .object({
+    entries: z.array(ShellEntrySchema).min(1).max(50),
+  })
+  .strict();
+
+export type ShellSyncBatch = z.infer<typeof ShellSyncBatchSchema>;

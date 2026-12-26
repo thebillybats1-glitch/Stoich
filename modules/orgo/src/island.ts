@@ -276,9 +276,12 @@ function renderDecksHub(): string {
       ${
         dueList.length > 0
           ? `
-        <div class="og-row" style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3)">
+        <div class="og-row" style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);gap:8px;flex-wrap:wrap">
           <span style="font-size:12px;color:#a7f3d0"><strong>${dueList.length} mechanism${dueList.length === 1 ? '' : 's'}</strong> due for SM-2 review today</span>
-          <button type="button" class="og-btn og-btn--primary og-btn--sm" data-action="start-rxn" data-id="${esc(dueList[0].id)}" data-mode="exam">Review Due →</button>
+          <div style="display:flex;gap:6px">
+            ${activeBridge?.addProtocolTask ? `<button type="button" class="og-btn og-btn--sm" data-action="sync-due-protocol" data-count="${dueList.length}">Add to Protocol</button>` : ''}
+            <button type="button" class="og-btn og-btn--primary og-btn--sm" data-action="start-rxn" data-id="${esc(dueList[0].id)}" data-mode="exam">Review Due →</button>
+          </div>
         </div>
       `
           : ''
@@ -690,6 +693,11 @@ function bindEvents(root: HTMLElement): void {
           finalizeSm2IfReady(rxn);
         }
         render();
+      } else if (action === 'sync-due-protocol') {
+        const count = Number(el.dataset.count) || getAllDueMechanisms().length;
+        if (count > 0 && activeBridge?.addProtocolTask) {
+          activeBridge.addProtocolTask(`Review ${count} due Orgo SM-2 mechanism${count === 1 ? '' : 's'}`);
+        }
       } else if (action === 'sm2-override' && rxn) {
         const q = Number(el.dataset.q);
         if (Number.isFinite(q)) {
@@ -732,6 +740,21 @@ export function unmount(): void {
 export function setSubRoute(subRoute: string): void {
   if (subRoute && MECHANISM_BY_ID[subRoute]) {
     startReaction(subRoute, 'practice');
+  } else if (ORGO_DECKS.some((d) => d.id === subRoute)) {
+    st = { ...createInitialTrainer(), view: 'deck_list', selectedDeckId: subRoute as DeckId };
+    render();
+  }
+}
+
+export function receiveTransfer(payload: unknown): void {
+  if (!payload || typeof payload !== 'object') return;
+  const p = payload as { deckId?: string; reactionId?: string };
+  if (p.reactionId && MECHANISM_BY_ID[p.reactionId]) {
+    startReaction(p.reactionId, 'practice');
+  } else if (p.deckId && ORGO_DECKS.some((d) => d.id === p.deckId)) {
+    clearTimers();
+    st = { ...createInitialTrainer(), view: 'deck_list', selectedDeckId: p.deckId as DeckId };
+    render();
   }
 }
 
@@ -740,5 +763,5 @@ if (typeof window !== 'undefined') {
     StoichModules?: Record<string, unknown>;
   };
   win.StoichModules = win.StoichModules || {};
-  win.StoichModules.orgo = { mount, unmount, setSubRoute };
+  win.StoichModules.orgo = { mount, unmount, setSubRoute, receiveTransfer };
 }
