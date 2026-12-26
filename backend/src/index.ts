@@ -100,13 +100,22 @@ async function verifyApiKey(provided: string, expected: string): Promise<boolean
   return crypto.subtle.timingSafeEqual(providedHash, expectedHash);
 }
 
+function resolveAllowedOrigin(requestOrigin: string, configured: string): string | null {
+  if (!requestOrigin) return null;
+  const allowed = configured
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return allowed.includes(requestOrigin) ? requestOrigin : null;
+}
+
 const app = new Hono<AppContext>();
 
-// CORS (configurable via ALLOWED_ORIGIN var in wrangler.toml)
+// CORS allowlist (comma-separated origins in ALLOWED_ORIGIN var in wrangler.toml)
 app.use(
   "/api/*",
   cors({
-    origin: (_origin, c) => c.env.ALLOWED_ORIGIN || "*",
+    origin: (origin, c) => resolveAllowedOrigin(origin, c.env.ALLOWED_ORIGIN),
     allowMethods: ["GET", "POST", "OPTIONS"],
     allowHeaders: ["Content-Type", "X-API-Key", "X-User-Id"],
     maxAge: 86400,

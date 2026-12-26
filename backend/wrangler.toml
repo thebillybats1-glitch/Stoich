@@ -19,7 +19,7 @@ head_sampling_rate = 0.1
 #   Local:  copy .dev.vars.example -> .dev.vars and set API_KEY
 #   Remote: npx wrangler secret put API_KEY
 [vars]
-ALLOWED_ORIGIN = "*"
+ALLOWED_ORIGIN = "https://thebillybats1-glitch.github.io,https://stoich-backend.thebillybats1.workers.dev,https://localhost"
 
 # Cloudflare D1 binding (SQLite at the edge)
 # Replace database_id with the output of `npx wrangler d1 create stoich-db` before remote deploy.
