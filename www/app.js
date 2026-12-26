@@ -1268,7 +1268,7 @@
   function activeReminders() {
     return (state.reminders || []).filter(r => !r.deletedAt);
   }
-  let currentTab = "solver";
+  let currentTab = "workbench";
   let protocolSubTab = "habits"; // "habits" | "tasks" | "timers"
   let logSubTab = "notes"; // "notes" | "readings" | "score"
   let workbenchModule = ""; // "" | "pchem" | "orgo" | "lab-scan"
@@ -1476,13 +1476,6 @@
   window.StoichModules = window.StoichModules || {};
 
   const MODULE_REGISTRY = {
-    nutro: {
-      id: "nutro",
-      stateKey: "nutro",
-      title: "NUTRO LK",
-      cssHref: "./modules/nutro/nutro-island.css",
-      jsSrc: "./modules/nutro/nutro-island.js"
-    },
     pchem: {
       id: "pchem",
       stateKey: "pchem",
@@ -1508,13 +1501,10 @@
 
   const moduleLoadPromises = new Map();
   const moduleSubscribers = {
-    nutro: new Set(),
     pchem: new Set(),
     orgo: new Set(),
     lab: new Set()
   };
-  let nutroMounted = false;
-  let pendingNutroSubRoute = "";
   let activeWorkbenchMountedId = "";
   let pendingTransfer = null;
 
@@ -1527,7 +1517,6 @@
 
   function getModuleStateSlice(stateKey) {
     const mods = ensureModulesContainer();
-    if (stateKey === "nutro") return cloneData(mods.nutro || createDefaultNutroState());
     if (stateKey === "pchem") return cloneData(mods.pchem || createDefaultPchemState());
     if (stateKey === "orgo") return cloneData(mods.orgo || createDefaultOrgoState());
     if (stateKey === "lab") return cloneData(mods.lab || createDefaultLabState());
@@ -1536,8 +1525,7 @@
 
   function saveModuleStateSlice(stateKey, nextSlice) {
     const mods = ensureModulesContainer();
-    if (stateKey === "nutro") mods.nutro = normalizeNutroState(nextSlice);
-    else if (stateKey === "pchem") mods.pchem = normalizePchemState(nextSlice);
+    if (stateKey === "pchem") mods.pchem = normalizePchemState(nextSlice);
     else if (stateKey === "orgo") mods.orgo = normalizeOrgoState(nextSlice);
     else if (stateKey === "lab") mods.lab = normalizeLabState(nextSlice);
     saveState();
@@ -1610,10 +1598,6 @@
 
   function openModuleWithPayload(targetModuleId, subRoute = "", payload = null) {
     pendingTransfer = payload ? { moduleId: targetModuleId, payload } : null;
-    if (targetModuleId === "nutro") {
-      navigateToTab("solver", { recordHistory: true, subRoute: subRoute || "meals" });
-      return;
-    }
     if (MODULE_REGISTRY[targetModuleId]) {
       navigateToTab("workbench", { recordHistory: true, subRoute: targetModuleId });
     }
@@ -1626,9 +1610,6 @@
       moduleId,
       getModuleState: () => getModuleStateSlice(stateKey),
       saveModuleState: next => saveModuleStateSlice(stateKey, next),
-      // Legacy NUTRO aliases for backward compatibility
-      getNutroState: () => getModuleStateSlice("nutro"),
-      saveNutroState: next => saveModuleStateSlice("nutro", next),
       subscribe: listener => {
         const set = moduleSubscribers[stateKey];
         if (!set || typeof listener !== "function") return () => {};
@@ -1640,11 +1621,7 @@
       appendToTodayLabNote,
       openModuleWithPayload,
       initialSubRoute,
-      onSubRouteChange: sub => {
-        if (moduleId === "nutro" && currentTab === "solver") {
-          syncHashForCurrentTab(sub);
-        }
-      }
+      onSubRouteChange: () => {}
     };
   }
 
@@ -1652,11 +1629,8 @@
     const raw = String(hashStr || "").replace(/^#/, "").trim();
     if (!raw || /access_token=|error=/i.test(raw)) return null;
     const lower = raw.toLowerCase();
-    if (lower === "solver" || lower.startsWith("solver/")) {
-      return { tab: "solver", subRoute: lower.slice(7) || "meals" };
-    }
-    if (lower === "nutro" || lower.startsWith("nutro/")) {
-      return { tab: "solver", subRoute: lower.slice(6) || "meals" };
+    if (lower === "solver" || lower.startsWith("solver/") || lower === "nutro" || lower.startsWith("nutro/")) {
+      return { tab: "workbench", subRoute: "" };
     }
     if (lower === "workbench" || lower.startsWith("workbench/")) {
       const mod = lower.slice(10);
@@ -1692,9 +1666,7 @@
     if (typeof window === "undefined") return;
     if (/access_token=|error=/i.test(String(location.hash || ""))) return;
     let nextHash = `#${currentTab}`;
-    if (currentTab === "solver") {
-      nextHash = subRoute && subRoute !== "meals" ? `#solver/${subRoute}` : "#solver";
-    } else if (currentTab === "workbench") {
+    if (currentTab === "workbench") {
       nextHash = workbenchModule ? `#workbench/${workbenchModule}` : "#workbench";
     } else if (currentTab === "protocol") {
       nextHash = protocolSubTab && protocolSubTab !== "habits" ? `#protocol/${protocolSubTab}` : "#protocol";
@@ -1711,10 +1683,6 @@
   function resolveGlobalModule(moduleId) {
     if (window.StoichModules?.[moduleId]?.mount) {
       return window.StoichModules[moduleId];
-    }
-    if (moduleId === "nutro" && window.ColdStartNutro?.mount) {
-      window.StoichModules.nutro = window.ColdStartNutro;
-      return window.ColdStartNutro;
     }
     return null;
   }
@@ -1759,33 +1727,6 @@
 
     moduleLoadPromises.set(moduleId, promise);
     return promise;
-  }
-
-  function activateNutroTab() {
-    const host = document.getElementById("nutro-mount-host");
-    if (!host) return;
-    if (nutroMounted) {
-      const mod = resolveGlobalModule("nutro");
-      if (pendingNutroSubRoute && mod?.setSubRoute) {
-        mod.setSubRoute(pendingNutroSubRoute);
-        pendingNutroSubRoute = "";
-      }
-      return;
-    }
-
-    host.innerHTML = '<div class="nutro-loading-shell">Loading NUTRO LK optimizer &amp; HiGHS WASM…</div>';
-    ensureModuleLoaded("nutro")
-      .then(mod => {
-        if (nutroMounted) return;
-        host.innerHTML = "";
-        const initialSubRoute = pendingNutroSubRoute || "meals";
-        pendingNutroSubRoute = "";
-        mod.mount(host, createModuleBridge("nutro", initialSubRoute));
-        nutroMounted = true;
-      })
-      .catch(err => {
-        host.innerHTML = `<div class="nutro-loading-shell">${esc(err?.message || "Could not load NUTRO LK module.")}</div>`;
-      });
   }
 
   function renderWorkbenchStub(host, moduleId) {
@@ -1866,7 +1807,7 @@
         <button type="button" class="wb-back-btn" data-action="wb-back">← Workbench</button>
         <span class="wb-module-meta">${esc(moduleHints[moduleId] || "Offline module")}</span>
       </div>
-      <div id="wb-island-inner" class="nutro-loading-shell">Loading ${esc(meta?.title || moduleId)}…</div>
+      <div id="wb-island-inner" class="module-loading-shell">Loading ${esc(meta?.title || moduleId)}…</div>
     `;
     host.querySelector("[data-action='wb-back']")?.addEventListener("click", () => {
       unmountActiveWorkbenchModule();
@@ -1915,18 +1856,16 @@
       score: "Lab Log · Score"
     };
     const titles = {
-      solver: "Stoich",
       workbench: workbenchModule ? (wbTitles[workbenchModule] || "Workbench") : "Workbench",
       protocol: protoTitles[protocolSubTab] || "Protocol",
       log: logTitles[logSubTab] || "Lab Log"
     };
     const crumbs = {
-      solver: "Solver · NUTRO LK",
       workbench: workbenchModule ? `Workbench / ${wbTitles[workbenchModule] || workbenchModule}` : "Workbench",
       protocol: protoTitles[protocolSubTab] || "Protocol",
       log: logTitles[logSubTab] || "Lab Log"
     };
-    const activeCrumb = crumbs[currentTab] || "Solver";
+    const activeCrumb = crumbs[currentTab] || "Workbench";
     document.getElementById("topbar-title").textContent = "Stoich";
     document.title = `Stoich — ${activeCrumb}`;
     const crumbEl = document.getElementById("desktop-crumb");
@@ -1960,9 +1899,6 @@
 
   function handleSyncedStateMerge() {
     notifyModuleSubscribers();
-    if (currentTab === "solver") {
-      return;
-    }
     if (currentTab === "workbench" && workbenchModule) {
       return;
     }
@@ -2232,18 +2168,7 @@
     pendingSyncRender = false;
     updateHeader();
     const root = document.getElementById("main-content");
-    const nutroHost = document.getElementById("nutro-mount-host");
     const wbHost = document.getElementById("workbench-module-host");
-
-    if (currentTab === "solver") {
-      if (root) root.classList.add("hidden");
-      if (wbHost) wbHost.classList.add("hidden");
-      if (nutroHost) nutroHost.classList.remove("hidden");
-      activateNutroTab();
-      return;
-    }
-
-    if (nutroHost) nutroHost.classList.add("hidden");
 
     if (currentTab === "workbench" && workbenchModule) {
       if (root) root.classList.add("hidden");
@@ -2875,7 +2800,7 @@
           <div class="prompt-group">
             <label class="prompt-label" for="j-grateful">Protocol and adherence notes</label>
             <input id="j-grateful" class="input" type="text" data-jfield="grateful"
-              placeholder="Reagents, bioavailability habits, or adjustments" value="${esc(entry.grateful || "")}" />
+              placeholder="Reagents, lab habits, or adjustments" value="${esc(entry.grateful || "")}" />
           </div>
 
           <div class="prompt-group">
@@ -3588,7 +3513,7 @@
           ? "Enter your email to receive a password reset link"
           : isRecovery
             ? "Choose a new password for your Stoich account"
-            : "Sync your solver plans, calculations, mechanism decks, and lab logs";
+            : "Sync your calculations, mechanism decks, readings, and lab logs";
 
       const submitLabel = isSignup
         ? "Create account"
@@ -3896,7 +3821,7 @@
         icon: iconSvg("dial"),
         tag: "Step 1 of 4 · Overview",
         heading: "Offline chemistry workbench",
-        copy: "Stoich pairs the NUTRO LK bioavailability solver with physical chemistry tools, organic mechanism drills, protocol tracking, and lab notes in one local-first app.",
+        copy: "Stoich brings together physical chemistry calculators, organic mechanism drills, instrument OCR, protocol tracking, and lab notes in one local-first app.",
         body: () => `
           <div class="field" style="text-align:left;margin-bottom:12px">
             <label for="qs-name-input">Display name (optional)</label>
@@ -3917,7 +3842,7 @@
         icon: iconSvg("habitsSolid"),
         tag: "Step 2 of 4 · Protocol",
         heading: "Track protocol habits, tasks, and notes",
-        copy: "Check off daily bioavailability habits, run timed bench intervals, and log observations under the Log tab.",
+        copy: "Check off daily lab habits, run timed bench intervals, and log observations under the Log tab.",
         body: () => `
           <div class="qs-feature-list">
             <div class="qs-feature-item">
@@ -4896,9 +4821,7 @@
       if (tabHistory.length > 20) tabHistory.shift();
     }
     currentTab = nextTab;
-    if (nextTab === "solver" && subRoute) {
-      pendingNutroSubRoute = subRoute;
-    } else if (nextTab === "workbench") {
+    if (nextTab === "workbench") {
       workbenchModule = ["pchem", "orgo", "lab-scan"].includes(subRoute) ? subRoute : "";
     } else if (nextTab === "protocol" && ["habits", "tasks", "timers"].includes(subRoute)) {
       protocolSubTab = subRoute;
@@ -4926,12 +4849,6 @@
       closeModal();
       return true;
     }
-    const polaDrawer = document.getElementById("pola-override-drawer");
-    const nutroMod = resolveGlobalModule("nutro");
-    if (polaDrawer && nutroMod && typeof nutroMod.setSubRoute === "function") {
-      nutroMod.setSubRoute("meals");
-      return true;
-    }
     if (currentTab === "workbench" && workbenchModule) {
       unmountActiveWorkbenchModule();
       workbenchModule = "";
@@ -4950,8 +4867,8 @@
       }
       return true;
     }
-    if (currentTab !== "solver") {
-      navigateToTab("solver", { recordHistory: false });
+    if (currentTab !== "workbench") {
+      navigateToTab("workbench", { recordHistory: false });
       return true;
     }
     return false;
@@ -5384,9 +5301,7 @@
   const parsedInitHash = parseAppHash(initialHash);
   if (parsedInitHash) {
     currentTab = parsedInitHash.tab;
-    if (parsedInitHash.tab === "solver") {
-      pendingNutroSubRoute = parsedInitHash.subRoute;
-    } else if (parsedInitHash.tab === "workbench") {
+    if (parsedInitHash.tab === "workbench") {
       workbenchModule = parsedInitHash.subRoute;
     } else if (parsedInitHash.tab === "protocol" && parsedInitHash.subRoute) {
       protocolSubTab = parsedInitHash.subRoute;

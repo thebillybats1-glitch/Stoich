@@ -1,0 +1,26 @@
+{
+  "name": "stoich-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lightweight $0-tier Cloudflare Workers + Hono + D1 sync and reference backend for Stoich",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 execute stoich-db --local --file=./schema.sql",
+    "db:seed:local": "wrangler d1 execute stoich-db --local --file=./seed.sql",
+    "db:reset:local": "wrangler d1 execute stoich-db --local --command=\"DROP TABLE IF EXISTS scan_assets; DROP TABLE IF EXISTS module_entries; DROP TABLE IF EXISTS food_items; DROP TABLE IF EXISTS compounds;\" && npm run db:migrate:local && npm run db:seed:local",
+    "db:migrate:remote": "wrangler d1 execute stoich-db --remote --file=./schema.sql",
+    "db:seed:remote": "wrangler d1 execute stoich-db --remote --file=./seed.sql"
+  },
+  "dependencies": {
+    "hono": "^4.13.28",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
+  }
+}

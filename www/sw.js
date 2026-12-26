@@ -8,11 +8,7 @@ const STOICH_BUILD_REV =
     : "base";
 const MODULE_PRECACHE_ASSETS = Array.isArray(self.__STOICH_PRECACHE_ASSETS)
   ? self.__STOICH_PRECACHE_ASSETS
-  : [
-      "./modules/nutro/nutro-island.js",
-      "./modules/nutro/nutro-island.css",
-      "./modules/nutro/highs/highs.wasm"
-    ];
+  : [];
 
 const CACHE_NAME = `stoich-v1-${STOICH_BUILD_REV}`;
 const PRECACHE_ASSETS = [

@@ -67,8 +67,6 @@
   --accent-journal: #34C38F;
   --accent-journal-soft: rgba(52, 195, 143, 0.13);
   --accent-score: #34C38F;
-  --accent-nutro: #34C38F;
-  --accent-nutro-soft: rgba(52, 195, 143, 0.13);
 
   --emerald: #34C38F;
   --emerald-soft: rgba(52, 195, 143, 0.13);
@@ -335,7 +333,7 @@ input, textarea, select {
   height: calc(64px + env(safe-area-inset-bottom));
   padding: 8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   background: var(--bg-deep);
   border-top: 1px solid var(--border);
@@ -503,11 +501,7 @@ input, textarea, select {
   color: var(--accent);
 }
 
-.nutro-host {
-  background: var(--bg);
-}
-
-.nutro-loading-shell {
+.module-loading-shell {
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px;
@@ -3909,7 +3903,7 @@ input, textarea, select {
 
 .lp-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   text-align: left;
 }

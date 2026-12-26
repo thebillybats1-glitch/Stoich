@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local `wrangler dev` testing (never commit .dev.vars).
+API_KEY=stoich-local-dev-key-change-me

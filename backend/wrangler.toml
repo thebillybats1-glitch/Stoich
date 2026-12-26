@@ -1,0 +1,42 @@
+name = "stoich-backend"
+main = "src/index.ts"
+compatibility_date = "2026-12-26"
+compatibility_flags = ["nodejs_compat"]
+
+# Structured Workers Logs & Traces (enabled by default for production visibility)
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+
+# Non-secret local defaults. Set API_KEY as a secret:
+#   Local:  copy .dev.vars.example -> .dev.vars and set API_KEY
+#   Remote: npx wrangler secret put API_KEY
+[vars]
+ALLOWED_ORIGIN = "*"
+
+# Cloudflare D1 binding (SQLite at the edge)
+# Replace database_id with the output of `npx wrangler d1 create stoich-db` before remote deploy.
+[[d1_databases]]
+binding = "DB"
+database_name = "stoich-db"
+database_id = "5a073788-5bbd-45fc-b2df-620e05a345b5"
+
+# Optional R2 binding for lab-scan binary uploads (uncomment after `npx wrangler r2 bucket create stoich-scans`)
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "stoich-scans"
+
+# Static assets: serves standalone NUTRO LK MILP solver at /nutro/ ($0 unlimited static requests)
+# API routes under /api/* still invoke the Worker first.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+html_handling = "auto-trailing-slash"

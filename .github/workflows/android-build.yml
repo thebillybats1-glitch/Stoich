@@ -20,7 +20,6 @@ jobs:
           cache: "npm"
           cache-dependency-path: |
             package-lock.json
-            modules/nutro/package-lock.json
             modules/pchem/package-lock.json
             modules/orgo/package-lock.json
             modules/lab-scan/package-lock.json
@@ -34,7 +33,6 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci
-          npm --prefix modules/nutro ci
           npm --prefix modules/pchem ci
           npm --prefix modules/orgo ci
           npm --prefix modules/lab-scan ci
