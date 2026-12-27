@@ -2,6 +2,13 @@
 
 All notable changes to **Stoich** are documented in this file.
 
+## [v1.1.1] — 2026-12-27 — Stuck Blur Overlay Fix & Phase E R2 Photo Vault
+
+### Highlights
+* **Fixed full-screen blurred overlay bug:** Added missing `.nav-switcher-backdrop.hidden` / `.nav-switcher-popover.hidden` rules and a global `.hidden { display: none !important; }` safety rule in `www/styles.css` so the landing page and main app shell are no longer stuck behind the quick-switcher backdrop.
+* **Phase E — R2 Photo Vault (`backend/`, `www/d1Sync.js`, `modules/lab-scan/`, `www/app.js`):** Added `stoich-scans` R2 binding, `scan_photos` D1 migration (`0003_scan_vault.sql`), authenticated `/api/scans` upload/list/fetch/delete routes, offline IndexedDB photo vault with client-side compression (`≤ 960 px` + `≤ 160 px` thumbnails), reading & lab note thumbnail strips, and lightbox viewer modal.
+* **Android Version Bump:** Incremented `versionCode` to `111` (`versionName "1.1.1"`) for seamless in-place upgrade over `v1.1.0`.
+
 ## [v1.1.0] — 2026-12-26 — Connected Lab Workbench & Full Cloudflare D1 Sync
 
 ### Highlights
