@@ -77,11 +77,15 @@ assert.match(planEntries, /idx_entries_sync_v2/i, 'Entries delta sync must use i
 assert.doesNotMatch(planEntries, /USE TEMP B-TREE/i, 'Entries delta sync must not use TEMP B-TREE');
 
 const apiKey = readApiKey();
-const worker = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--log-level', 'error'], {
-  cwd: backendDir,
-  stdio: 'pipe',
-  detached: true,
-});
+const worker = spawn(
+  'npx',
+  ['wrangler', 'dev', '--local', '--port', String(PORT), '--log-level', 'error', '--var', 'ALLOWED_USER_IDS:'],
+  {
+    cwd: backendDir,
+    stdio: 'pipe',
+    detached: true,
+  }
+);
 
 let workerStderr = '';
 worker.stderr.on('data', (d) => {

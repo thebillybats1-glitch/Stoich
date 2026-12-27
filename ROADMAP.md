@@ -1,7 +1,7 @@
 # Stoich — Offline-First Chemistry Workbench Roadmap
 
-> **Current Version:** `v1.1.1` (working tree ready for `v1.2.0` release — Phases 1–3 complete)  
-> **Active Track:** **v1.2 Architecture Hardening, Performance & Cohesion** (Phases 1–3 implemented & verified locally)  
+> **Current Version:** `v1.2.0` (Phases 1–3 complete, Worker deployed with single-owner `ALLOWED_USER_IDS`, Android `versionCode 120`)  
+> **Completed Track:** **v1.2 Architecture Hardening, Performance & Cohesion** (Phases 1–3 shipped & verified)  
 > **Cloud Backend:** **Cloudflare Workers + D1 + R2** (sole cloud backend; legacy hardcoded Supabase removed)  
 > **Engineering Guardrails:** 100% offline-first (zero runtime CDN dependencies), relative `./` paths, hash routing only, strict CSP hygiene (`connect-src` locked to Worker origin), fail-closed API/R2 cost guardrails.
 

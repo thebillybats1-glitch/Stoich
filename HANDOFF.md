@@ -1,8 +1,8 @@
 # Stoich — Session Handoff
 
-**Repository:** `https://github.com/thebillybats1-glitch/Stoich` (`main` at `0b61351`, tagged `v1.1.1`, released `2026-12-27`)  
+**Repository:** `https://github.com/thebillybats1-glitch/Stoich` (`main`, tagged `v1.2.0`, released `2026-12-27`)  
 **Live PWA:** https://thebillybats1-glitch.github.io/Stoich/  
-**Release:** [Stoich v1.1.1](https://github.com/thebillybats1-glitch/Stoich/releases/tag/v1.1.1) (signed `Stoich.apk`, `23.44 MB`, `versionCode 111`)  
+**Release:** [Stoich v1.2.0](https://github.com/thebillybats1-glitch/Stoich/releases/tag/v1.2.0) (signed `Stoich.apk`, `versionCode 120`)  
 **App ID:** `app.stoich.android` (Capacitor 6 + Java 17 + 100% Offline-First PWA)  
 **Roadmap:** **Phases 0–5 + Phase E** (`v1.1.1`) and **v1.2 Phases 1–3** (Architecture Hardening, Performance & Cohesion) are **implemented and verified locally** in the current working tree (see `ROADMAP.md`). Standalone **NUTRO LK** was split out to `https://stoich-backend.thebillybats1.workers.dev/nutro/` (`thebillybats1-glitch/NUTRO`).
 
@@ -41,7 +41,7 @@
 - **R2 Bucket:** `stoich-scans` **live & bound** (`location: APAC`, `storage_class: Standard`, `jurisdiction: default`, binding `BUCKET` enabled in `backend/wrangler.toml` + `worker-configuration.d.ts`)
 - **D1 Database:** `stoich-db` (`5a073788-5bbd-45fc-b2df-620e05a345b5`, region `APAC`, `6` app tables)
   - Tables: `compounds`, `food_items`, `module_entries`, `scan_assets`, `shell_entries` (`0002_shell_entries.sql`), `scan_photos` (`0003_scan_vault.sql`), plus covering keyset indexes `idx_entries_sync_v2` / `idx_entries_module_v2` (`backend/migrations/0004_sync_indexes.sql`, applied locally & remotely).
-- **Auth, CORS & R2 Cost Guardrails:** Constant-time `X-API-Key` auth, optional `ALLOWED_USER_IDS` allowlist, fail-closed exact-match `resolveAllowedOrigin()` (`403` + `Vary: Origin` on disallowed `OPTIONS`, `Expose-Headers: ETag`), magic-byte JPEG/PNG/WebP validation (`415`), per-user R2 quotas (`MAX_USER_SCANS = 200`, `MAX_USER_SCAN_BYTES = 104857600`), orphan R2 rollback on D1 failure, idempotent `POST` (`skipped_stale`) & `DELETE` (`already_deleted`), conditional `GET` (`If-None-Match` → `304`), `Content-Security-Policy: default-src 'none'; sandbox` on image streams, 15 s `/api/health` cache, and bounded request/payload sizes (`256 KB` batch / `32 KB` entry).
+- **Auth, CORS & R2 Cost Guardrails:** Constant-time `X-API-Key` auth, single-owner `ALLOWED_USER_IDS = "demo-user"` lock-down (caps total R2 storage to one user quota), fail-closed exact-match `resolveAllowedOrigin()` (`403` + `Vary: Origin` on disallowed `OPTIONS`, `Expose-Headers: ETag`), magic-byte JPEG/PNG/WebP validation (`415`), per-user R2 quotas (`MAX_USER_SCANS = 200`, `MAX_USER_SCAN_BYTES = 104857600`), orphan R2 rollback on D1 failure, idempotent `POST` (`skipped_stale`) & `DELETE` (`already_deleted`), conditional `GET` (`If-None-Match` → `304`), `Content-Security-Policy: default-src 'none'; sandbox` on image streams, 15 s `/api/health` cache, and bounded request/payload sizes (`256 KB` batch / `32 KB` entry).
 - **Performance & Delta Sync Routes (`backend/src/index.ts`, `backend/src/schemas.ts`):** Combined 1-RTT `GET /api/sync/delta` (`DB.batch([...])`) with composite `(since_ts, since_id)` keyset pagination, B-tree range seeks (`col >= ? AND col < ?`) + `Cache-Control: private, max-age=300` on `/api/compounds` and `/api/foods`, `experimentId` schema support, and full `/api/scans` R2 vault routes.
 - **Full-App Sync (`www/idbStore.js`, `www/storageContract.js`, `www/d1Sync.js`):** 1-RTT `/api/sync/delta` (with legacy 3-route fallback), composite keyset cursors, 30 s `visibilitychange` cooldown when clean, `AbortSignal.timeout(15000/30000)`, conditional `If-None-Match` photo fetch, IDB v2 (`photo_meta` / `photo_blobs` / `compounds_cache`), `retryFailedPhotos()`, `getVaultStats()`, and automatic conflict pull + `onConflictMerged` notification.
 
@@ -72,6 +72,5 @@
 ---
 
 ## Remaining Optional Items
-1. *(Optional single-owner lock-down)* Set `ALLOWED_USER_IDS` in `backend/wrangler.toml` to your personal `X-User-Id` and re-run `cd backend && npm run deploy` if you want to restrict D1/R2 strictly to your own user ID(s).
-2. **Tag `v1.2.0`** (after bumping Android `versionCode`/`versionName` & `CHANGELOG.md`) when ready to cut a new signed `Stoich.apk` GitHub Release.
-3. **Configure D1 `API_KEY` on devices:** Open **Settings → Full-App Sync (Cloudflare D1 + R2)** on Web PWA and `Stoich.apk`, paste the Worker `API_KEY` secret, tap **Test**, then **Save D1**.
+1. **Configure D1 `API_KEY` on devices:** Open **Settings → Full-App Sync (Cloudflare D1 + R2)** on Web PWA and `Stoich.apk` (`v1.2.0`), paste the Worker `API_KEY` secret (keep User ID empty or `demo-user` to match `ALLOWED_USER_IDS`), tap **Test**, then **Save D1**.
+2. **Enable GitHub Private Vulnerability Reporting:** In GitHub repo **Settings → Code security**, confirm **Private vulnerability reporting** is toggled on so the landing page's private bug report link (`security/advisories/new`) works directly for visitors.

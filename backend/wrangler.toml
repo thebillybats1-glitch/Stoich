@@ -24,8 +24,8 @@ head_sampling_rate = 0.1
 #   Remote: npx wrangler secret put API_KEY
 [vars]
 ALLOWED_ORIGIN = "https://thebillybats1-glitch.github.io,https://stoich-backend.thebillybats1.workers.dev,https://localhost"
-# Optional comma-separated X-User-Id allowlist (leave empty to allow any valid X-User-Id authenticated by API_KEY)
-ALLOWED_USER_IDS = ""
+# Single-owner X-User-Id allowlist (matches active D1 user_id & app default; caps total R2 usage to one quota)
+ALLOWED_USER_IDS = "demo-user"
 # $0-tier R2 photo vault ceilings per user (200 active photos / 100 MB)
 MAX_USER_SCANS = "200"
 MAX_USER_SCAN_BYTES = "104857600"

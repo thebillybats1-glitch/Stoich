@@ -2,6 +2,15 @@
 
 All notable changes to **Stoich** are documented in this file.
 
+## [v1.2.0] — 2026-12-27 — Security Hardening, IDB v2 & 1-RTT Delta Sync, Polished Web Landing
+
+### Highlights
+* **Security & R2 Billing Protection (`backend/`, `www/`):** Stripped legacy hardcoded Supabase credentials and `*.supabase.co` CSP entry completely; enforced fail-closed exact-match CORS (`403` + `Vary: Origin` on disallowed `OPTIONS` preflights), single-owner `ALLOWED_USER_IDS = "demo-user"` lock-down, JPEG/PNG/WebP magic-byte verification (`415`), per-user R2 quotas (`200` active photos / `100 MB`), orphan R2 rollback on D1 failure, idempotent `POST`/`DELETE`, conditional `GET` (`If-None-Match` → `304`), `Content-Security-Policy: default-src 'none'; sandbox` on image streams, and masked `#d1-api-key` in Settings.
+* **Parser & Formula Hardening (`modules/pchem/`, `modules/lab-scan/`, `www/noteActions.js`):** Added length, nesting-depth, atom-count, and `BigInt` overflow bounds to the formula parser and RREF balancer; fixed non-stoichiometric decimal subscripts (`Fe1.5O2`, `YBa2Cu3O6.9`) while preserving hydrates (`CuSO4·5H2O`); replaced backtracking regexes in Lab Note & OCR parsers with linear-time scans.
+* **IndexedDB v2 & 1-RTT Delta Sync (`www/idbStore.js`, `www/storageContract.js`, `www/d1Sync.js`, `backend/`):** Split IndexedDB into `photo_meta`, lazy-loaded `photo_blobs`, and a 500-entry LRU `compounds_cache` pre-seeded with 12 core lab compounds (lossless v1→v2 migration); enabled Worker Smart Placement, added covering D1 keyset indexes (`0004_sync_indexes.sql`), replaced `LIKE` with B-tree range seeks + `max-age=300` caching, added combined 1-RTT `GET /api/sync/delta` with composite `{ ts, id }` cursors, and preserved `experimentId` across cloud sync.
+* **Workbench Cohesion & UI Polish (`www/app.js`, `modules/pchem/`, `modules/lab-scan/`, `www/index.html`, `www/styles.css`):** Fixed PChem bindings (`cmpQuery`, `ab.*`, `titr.*`, `bl.*`), Enter-to-run, Pin replay (`acid_base`, `titration`, `beer_lambert`), targeted in-place Compound Lookup DOM updates, **+ Preset** save button, Active Run context pills, Lab Scanner live camera stream preservation, R2 Vault diagnostics + **Retry photos** in Settings, `onConflictMerged` toast notices, structured HTML Printable Dossier with embedded photo thumbnails, debounced Lab Notes persistence, clean graphite Habit/Routine modals (empty Icon row removed), and a polished Web Landing Page with chemistry animations, interactive 3-module preview, FAQ accordion, and GitHub private bug reporting.
+* **Tests & Android Version Bump:** Expanded automated test suite to **`37/37` passing** (`16` PChem, `7` Orgo, `8` Lab Scanner, `6` Shell/Contract) plus end-to-end local Worker + D1 `EXPLAIN QUERY PLAN` + R2 smoke tests; bumped Android `versionCode` to `120` (`versionName "1.2.0"`).
+
 ## [v1.1.2] — 2026-12-27 — Mobile Layout, Overflow & Sync Modal Fixes
 
 ### Highlights
