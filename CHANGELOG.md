@@ -2,6 +2,14 @@
 
 All notable changes to **Stoich** are documented in this file.
 
+## [v1.1.2] — 2026-12-27 — Mobile Layout, Overflow & Sync Modal Fixes
+
+### Highlights
+* **Workbench (Stoich Tab) overflow fix (`modules/pchem/`, `www/styles.css`):** Resolved implicit CSS Grid blowout across `#pchem-root`, `.pc-card`, `.pc-grid-2`, `.pc-field`, and `.pc-result`, wrapped the molar mass table in a horizontally scrollable `.pc-table-wrap`, kept `IUPAC 118` and `Lookup`/`Parse` buttons single-line with `shrink-0`, and compacted the 4-tab `.pc-tabs` strip for `360px–412px` viewports.
+* **Log View wrapping & card overflow (`www/styles.css`):** Updated `.stoich-seg-bar` from a fixed 3-column grid to a single-row scrollable flex strip so `Notes`, `Readings`, `Runs`, and `Score` stay on one line, switched `.mood-row` to a 3-column mobile grid (`<= 480px`) so all 5 session state buttons fit cleanly without clipping or truncation, and refined `.date-strip` edge-to-edge scrolling.
+* **Settings & Full-App Sync modal (`www/styles.css`, `www/app.js`):** Constrained `.modal-sheet` to `max-height: 85dvh` with `overflow-y: auto` and safe-area bottom padding, prevented the `Not configured` status badge from wrapping, and stacked `Local JSON backup` above a 2-column `Load .json` / `Save .json` row and compact 3-column `Export JSON` / `Merge` / `Overwrite` row.
+* **Android Version Bump:** Incremented `versionCode` to `112` (`versionName "1.1.2"`) for seamless in-place upgrade over `v1.1.1`.
+
 ## [v1.1.1] — 2026-12-27 — Stuck Blur Overlay Fix & Phase E R2 Photo Vault
 
 ### Highlights

@@ -4524,19 +4524,17 @@
       <div id="sf-cloud-sync-slot"></div>
       <div id="sf-d1-sync-slot"></div>
       <div class="field" style="margin-top:12px">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-          <label for="sf-backup" style="margin:0">Local JSON backup</label>
-          <div style="display:flex;gap:8px">
-            <button type="button" class="btn-ghost btn-sm" id="sf-load-file">Load .json</button>
-            <button type="button" class="btn-ghost btn-sm" id="sf-download">Save .json</button>
-          </div>
+        <label for="sf-backup" style="margin:0 0 8px">Local JSON backup</label>
+        <div class="backup-btn-grid">
+          <button type="button" class="btn-ghost btn-sm" id="sf-load-file">Load .json</button>
+          <button type="button" class="btn-ghost btn-sm" id="sf-download">Save .json</button>
         </div>
         <input id="sf-file" type="file" aria-label="Load local JSON backup file" accept=".json,application/json" style="display:none" />
         <textarea id="sf-backup" name="backup-json" class="textarea" style="font-family:var(--font-mono);font-size:12px;min-height:92px" placeholder="Export JSON or import a Stoich or legacy backup file, then choose Merge or Overwrite"></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button type="button" class="btn-ghost btn-sm" id="sf-export" style="flex:1">Export JSON</button>
-          <button type="button" class="btn-gold btn-sm" id="sf-import-merge" style="flex:1">Merge</button>
-          <button type="button" class="btn-danger btn-sm" id="sf-import-overwrite" style="flex:1">Overwrite</button>
+        <div class="backup-action-row">
+          <button type="button" class="btn-ghost btn-sm" id="sf-export">Export JSON</button>
+          <button type="button" class="btn-gold btn-sm" id="sf-import-merge">Merge</button>
+          <button type="button" class="btn-danger btn-sm" id="sf-import-overwrite">Overwrite</button>
         </div>
       </div>
       <div class="modal-footer">

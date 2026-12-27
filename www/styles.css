@@ -168,8 +168,10 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: 100%;
   height: 100%;
   background: var(--bg);
+  overflow-x: hidden;
 }
 
 /* Top Bar */
@@ -313,6 +315,9 @@ input, textarea, select {
 /* Main Scrollable Area */
 .main-content {
   flex: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -520,7 +525,9 @@ input, textarea, select {
 
 /* Cards & Common Elements */
 .tab-wrap {
+  width: 100%;
   max-width: 1120px;
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -529,6 +536,10 @@ input, textarea, select {
 }
 
 .card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1691,9 +1702,25 @@ input, textarea, select {
 .date-strip {
   display: flex;
   gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   overflow-x: auto;
-  padding-bottom: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 4px 4px;
   margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+  .date-strip {
+    width: calc(100% + 32px);
+    max-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 2px 16px 4px;
+  }
 }
 
 .date-strip::-webkit-scrollbar {
@@ -1756,23 +1783,46 @@ input, textarea, select {
 
 .mood-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin: 8px 0 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .mood-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 12px 8px;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 6px;
   border-radius: var(--radius-sm);
   background: var(--bg-card-2);
   border: 1px solid var(--border);
   font-size: 12px;
   font-weight: 400;
   color: var(--text-sec);
+}
+
+.mood-btn span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .mood-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mood-btn {
+    padding: 10px 6px;
+    font-size: 11.5px;
+  }
 }
 
 .mood-btn:hover {
@@ -2005,12 +2055,15 @@ input, textarea, select {
 .modal-sheet {
   width: 100%;
   max-width: 480px;
-  max-height: 88vh;
+  max-height: 85vh;
+  max-height: 85dvh;
   overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  padding: 14px 20px 22px;
+  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
 }
 
@@ -2040,13 +2093,16 @@ input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   margin-bottom: 14px;
+  min-width: 0;
 }
 
 .modal-title {
   margin: 0;
   font-size: 16px;
   font-weight: 500;
+  min-width: 0;
 }
 
 .field {
@@ -2219,6 +2275,9 @@ input, textarea, select {
 
 /* Cloud Sync Card (Settings Modal) */
 .sync-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -2228,27 +2287,33 @@ input, textarea, select {
 
 .sync-card-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 12px;
+  min-width: 0;
 }
 
 .sync-card-title {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
+  line-height: 1.3;
   color: var(--text);
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .sync-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
-  padding: 3px 10px;
+  padding: 3px 8px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--bg-card-2);
@@ -4209,12 +4274,44 @@ input, textarea, select {
   }
 }
 
+.backup-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.backup-btn-grid button,
+.backup-action-row button {
+  white-space: nowrap;
+  min-width: 0;
+  padding: 0 10px;
+}
+
+@media (max-width: 480px) {
+  .backup-action-row button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+
+.backup-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
 /* -------------------- Stoich Workbench, Sub-Tabs & Module Hosts -------------------- */
 .stoich-seg-bar {
-  max-width: 1120px;
+  max-width: min(100%, 1120px);
   margin: 0 auto 16px;
-  display: inline-grid;
-  grid-template-columns: repeat(3, minmax(96px, auto));
+  display: flex;
+  flex-wrap: nowrap;
+  width: fit-content;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   gap: 4px;
   padding: 4px;
   background: var(--bg-card);
@@ -4222,18 +4319,37 @@ input, textarea, select {
   border-radius: var(--radius-pill);
 }
 
+.stoich-seg-bar::-webkit-scrollbar {
+  display: none;
+}
+
 .stoich-seg-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  flex: 0 0 auto;
+  gap: 6px;
   height: 34px;
   padding: 0 14px;
   border-radius: var(--radius-pill);
   font-size: 13px;
   font-weight: 400;
+  white-space: nowrap;
   color: var(--text-sec);
   background: transparent;
+}
+
+@media (max-width: 480px) {
+  .stoich-seg-bar {
+    width: 100%;
+  }
+
+  .stoich-seg-btn {
+    flex: 1 0 auto;
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 12px;
+  }
 }
 
 .stoich-seg-btn:hover {
@@ -4259,7 +4375,9 @@ input, textarea, select {
 }
 
 .wb-shell {
+  width: 100%;
   max-width: 1120px;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -4384,12 +4502,15 @@ input, textarea, select {
 }
 
 .wb-back-bar {
+  width: 100%;
   max-width: 960px;
+  min-width: 0;
   margin: 0 auto 16px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .wb-back-btn {

@@ -1068,17 +1068,19 @@ function renderStoichTab(): string {
           ? `
         <div class="pc-result">
           <div class="pc-result-main">${fRes.molarMass.toFixed(3)} g/mol</div>
-          <table class="pc-table">
-            <thead><tr><th>Element</th><th>Count</th><th>Mass (g/mol)</th><th>Mass %</th></tr></thead>
-            <tbody>
-              ${fRes.breakdown
-                .map(
-                  (el) =>
-                    `<tr><td>${esc(el.symbol)} (${esc(el.name)})</td><td>${el.count}</td><td>${el.massContribution.toFixed(3)}</td><td>${el.massPercent.toFixed(2)}%</td></tr>`
-                )
-                .join('')}
-            </tbody>
-          </table>
+          <div class="pc-table-wrap">
+            <table class="pc-table">
+              <thead><tr><th>Element</th><th>Count</th><th>Mass (g/mol)</th><th>Mass %</th></tr></thead>
+              <tbody>
+                ${fRes.breakdown
+                  .map(
+                    (el) =>
+                      `<tr><td>${esc(el.symbol)} (${esc(el.name)})</td><td>${el.count}</td><td>${el.massContribution.toFixed(3)}</td><td>${el.massPercent.toFixed(2)}%</td></tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
           <div class="pc-actions">
             <button type="button" class="pc-btn pc-btn--sm" data-action="pin-formula">Pin</button>
             <button type="button" class="pc-btn pc-btn--sm" data-action="log-formula">Log to Notes</button>

@@ -3,10 +3,14 @@
   color: var(--text, #edeff3);
   font-family: var(--font-sans, "IBM Plex Sans", system-ui, sans-serif);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  width: 100%;
   max-width: 960px;
+  min-width: 0;
   margin: 0 auto;
   padding-bottom: 24px;
+  overflow-x: hidden;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -20,6 +24,7 @@
   grid-template-columns: repeat(4, minmax(84px, auto));
   width: fit-content;
   max-width: 100%;
+  min-width: 0;
   gap: 4px;
   padding: 4px;
   background: var(--bg-card, #181a1f);
@@ -33,10 +38,17 @@
     width: 100%;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  #pchem-root .pc-tab {
+    padding: 4px 6px;
+    font-size: 12px;
+    gap: 3px;
+  }
 }
 
 #pchem-root .pc-tab {
   min-height: 34px;
+  min-width: 0;
   padding: 4px 14px;
   border-radius: 999px;
   border: 1px solid transparent;
@@ -44,6 +56,7 @@
   color: var(--text-sec, #9da4b0);
   font-size: 13px;
   font-weight: 400;
+  white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -69,12 +82,22 @@
 }
 
 #pchem-root .pc-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--bg-card, #181a1f);
   border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
   border-radius: 22px;
   padding: 20px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+
+@media (max-width: 480px) {
+  #pchem-root .pc-card {
+    padding: 16px;
+  }
 }
 
 #pchem-root .pc-card-head {
@@ -83,6 +106,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 #pchem-root .pc-card-title {
@@ -90,24 +114,32 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--text, #edeff3);
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
 }
 
 #pchem-root .pc-formula-tag {
   font-family: var(--font-mono, monospace);
   font-size: 12px;
   color: var(--text-muted, #878f9d);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 #pchem-root .pc-hint {
   margin: 0;
   font-size: 13px;
   color: var(--text-sec, #9da4b0);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 #pchem-root .pc-grid-2 {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
 }
 
 @media (min-width: 520px) {
@@ -118,7 +150,9 @@
 
 #pchem-root .pc-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
+  min-width: 0;
 }
 
 #pchem-root .pc-label {
@@ -131,6 +165,8 @@
   display: flex;
   align-items: stretch;
   gap: 8px;
+  width: 100%;
+  min-width: 0;
 }
 
 #pchem-root .pc-input,
@@ -178,6 +214,8 @@
   color: var(--text, #edeff3);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -220,7 +258,9 @@
   background: var(--bg, #121417);
   padding: 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
 }
 
 #pchem-root .pc-result-main {
@@ -234,8 +274,9 @@
 
 #pchem-root .pc-result-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 8px;
+  min-width: 0;
 }
 
 #pchem-root .pc-stat {
@@ -243,6 +284,7 @@
   border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
   border-radius: 14px;
   padding: 10px 12px;
+  min-width: 0;
 }
 
 #pchem-root .pc-stat-lbl {
@@ -290,6 +332,13 @@
   gap: 12px;
 }
 
+#pchem-root .pc-table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 #pchem-root .pc-table {
   width: 100%;
   border-collapse: collapse;
@@ -303,6 +352,17 @@
   text-align: left;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border, rgba(237, 239, 243, 0.08));
+}
+
+@media (max-width: 480px) {
+  #pchem-root .pc-table {
+    font-size: 11px;
+  }
+
+  #pchem-root .pc-table th,
+  #pchem-root .pc-table td {
+    padding: 7px 6px;
+  }
 }
 
 #pchem-root .pc-table th:not(:first-child),
