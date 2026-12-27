@@ -1693,6 +1693,95 @@
     return Array.isArray(res?.items) ? res.items : [];
   }
 
+  let scanPhotosMap = {};
+  let activeLightboxRevoke = null;
+
+  function refreshScanPhotosCache(shouldRender = false) {
+    if (!window.StoichD1 || typeof window.StoichD1.listAllScanPhotosMap !== "function") {
+      scanPhotosMap = {};
+      return Promise.resolve();
+    }
+    return window.StoichD1.listAllScanPhotosMap().then(map => {
+      scanPhotosMap = map || {};
+      if (shouldRender && (currentTab === "log" && (logSubTab === "readings" || logSubTab === "notes"))) {
+        render();
+      }
+    }).catch(() => {});
+  }
+
+  function renderScanThumbRow(targetType, targetId) {
+    const photos = scanPhotosMap[`${targetType}:${targetId}`] || [];
+    if (!photos.length) return "";
+    return `<div class="scan-photo-strip">${photos.map(p => `
+      <button type="button" class="scan-thumb-btn" data-action="open-scan-photo" data-photo-id="${esc(p.id)}" title="${p.uploaded ? "Synced to R2 vault" : "Stored locally (pending upload)"}">
+        ${p.thumbDataUrl
+          ? `<img class="scan-thumb-img" src="${p.thumbDataUrl}" alt="Attached lab photo" />`
+          : `<span class="scan-thumb-placeholder">IMG</span>`}
+        <span class="scan-thumb-dot ${p.uploaded ? "is-synced" : ""}"></span>
+      </button>
+    `).join("")}</div>`;
+  }
+
+  function openScanPhotoModal(photoId) {
+    if (!window.StoichD1 || typeof window.StoichD1.getScanPhotoObjectUrl !== "function") {
+      showToast("Photo vault unavailable");
+      return;
+    }
+    if (activeLightboxRevoke) {
+      try { activeLightboxRevoke(); } catch (_) {}
+      activeLightboxRevoke = null;
+    }
+    openModal(`
+      <div class="modal-head">
+        <h3>Lab Photo</h3>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">×</button>
+      </div>
+      <div id="scan-lightbox-body" class="scan-lightbox-wrap">
+        <p style="margin:0;font-size:13px;color:var(--text-sec)">Loading photo…</p>
+      </div>
+    `);
+    const body = document.getElementById("scan-lightbox-body");
+    window.StoichD1.getScanPhotoObjectUrl(photoId).then(({ url, revoke, record, isThumbOnly }) => {
+      activeLightboxRevoke = revoke;
+      if (!body || !document.body.contains(body)) {
+        try { revoke(); } catch (_) {}
+        return;
+      }
+      const kb = record.sizeBytes ? `${Math.max(1, Math.round(record.sizeBytes / 1024))} KB` : "";
+      const dims = record.width && record.height ? `${record.width}×${record.height}` : "";
+      const syncLabel = record.uploaded ? "Synced to R2" : "Stored locally · pending upload";
+      body.innerHTML = `
+        <img class="scan-lightbox-img" src="${url}" alt="${esc(record.caption || "Lab photo")}" />
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+          <div style="font-size:12px;color:var(--text-sec)">
+            ${esc(record.caption || record.targetType)}${dims ? ` · ${dims}` : ""}${kb ? ` · ${kb}` : ""}${isThumbOnly ? " · Thumbnail only (offline)" : ""}
+          </div>
+          <span class="wb-badge ${record.uploaded ? "wb-badge--live" : ""}">${syncLabel}</span>
+        </div>
+        ${record.ocrText ? `<pre class="scan-ocr-box">${esc(record.ocrText)}</pre>` : ""}
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">
+          <a class="btn-ghost btn-sm" href="${url}" download="${esc(record.id)}.jpg" style="text-decoration:none">Download</a>
+          <button type="button" class="btn-danger btn-sm" id="scan-lightbox-del">Delete</button>
+          <button type="button" class="btn-gold btn-sm" data-action="close-modal">Close</button>
+        </div>
+      `;
+      body.querySelector("[data-action='close-modal']")?.addEventListener("click", closeModal);
+      body.querySelector("#scan-lightbox-del")?.addEventListener("click", async () => {
+        await window.StoichD1.deleteScanPhoto(photoId);
+        await refreshScanPhotosCache(false);
+        closeModal();
+        render();
+        showToast("Photo removed");
+      });
+    }).catch(err => {
+      if (body) {
+        body.innerHTML = `<p style="margin:0;font-size:13px;color:var(--danger)">${esc(err?.message || "Could not load photo")}</p>
+          <div style="display:flex;justify-content:flex-end"><button type="button" class="btn-ghost btn-sm" data-action="close-modal">Close</button></div>`;
+        body.querySelector("[data-action='close-modal']")?.addEventListener("click", closeModal);
+      }
+    });
+  }
+
   function createModuleBridge(moduleId, initialSubRoute = "") {
     const meta = MODULE_REGISTRY[moduleId];
     const stateKey = meta ? meta.stateKey : moduleId;
@@ -1715,6 +1804,10 @@
       getLabReadings: getLabReadingsForBridge,
       getActiveExperiment,
       lookupCompounds: lookupCompoundsForBridge,
+      saveScanPhoto: opts => window.StoichD1?.saveScanPhoto ? window.StoichD1.saveScanPhoto(opts) : Promise.resolve(null),
+      listScanPhotos: opts => window.StoichD1?.listScanPhotos ? window.StoichD1.listScanPhotos(opts) : Promise.resolve([]),
+      openScanPhoto: openScanPhotoModal,
+      subscribePhotos: listener => window.StoichD1?.onPhotosChange ? window.StoichD1.onPhotosChange(listener) : (() => {}),
       initialSubRoute,
       onSubRouteChange: () => {}
     };
@@ -2227,10 +2320,11 @@
           </div>
           <div class="readings-list">
             ${list.map(r => `
-              <div class="reading-row">
-                <div>
+              <div class="reading-row" style="flex-wrap:wrap">
+                <div style="min-width:0;flex:1">
                   <div class="reading-val">${esc(r.value)} ${esc(r.unit)}</div>
                   <div class="reading-meta">${esc(r.sampleLabel || r.instrumentType)}${r.wavelengthNm != null ? ` · ${r.wavelengthNm} nm` : ""}${r.tempC != null ? ` · ${r.tempC} °C` : ""} · ${new Date(r.timestamp).toLocaleString()}</div>
+                  ${renderScanThumbRow("reading", r.id)}
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
                   <button type="button" class="btn-ghost btn-sm" data-action="log-send-pchem" data-id="${esc(r.id)}">PChem →</button>
@@ -3001,6 +3095,17 @@
             <div id="journal-action-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
           </div>
 
+          <div class="prompt-group" style="margin-top:8px;margin-bottom:4px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <span class="prompt-label" style="margin:0">Attached photos (R2 vault)</span>
+              <label class="btn-ghost btn-sm" style="cursor:pointer;font-size:11.5px">
+                <span>+ Attach photo</span>
+                <input type="file" accept="image/*" capture="environment" id="journal-photo-input" style="display:none" />
+              </label>
+            </div>
+            ${renderScanThumbRow("note", selectedJournalDate)}
+          </div>
+
           <div class="journal-status">
             <span id="journal-word-count">${words} ${words === 1 ? "word" : "words"}</span>
             <span id="journal-saved-label" class="journal-saved-label">${iconSvg("check")}<span>Saved locally</span></span>
@@ -3146,6 +3251,10 @@
       clearInterval(player.interval);
     }
     player = null;
+    if (activeLightboxRevoke) {
+      try { activeLightboxRevoke(); } catch (_) {}
+      activeLightboxRevoke = null;
+    }
     const root = document.getElementById("modal-root");
     root.classList.add("hidden");
     root.innerHTML = "";
@@ -4042,18 +4151,19 @@
     const refNote = info.lastRefCount > 0 ? ` · ${info.lastRefCount} ref` : "";
 
     const dirty = typeof d1.getDirtySummary === "function" ? d1.getDirtySummary() : null;
+    const photoDirty = dirty && dirty.photos > 0 ? `, photos ${dirty.photos}` : "";
     const dirtyMeta = dirty && dirty.total > 0
-      ? ` · Pending: ${dirty.total} (shell ${dirty.shell}, pchem ${dirty.pchem}, orgo ${dirty.orgo}, lab ${dirty.lab})`
+      ? ` · Pending: ${dirty.total} (shell ${dirty.shell}, pchem ${dirty.pchem}, orgo ${dirty.orgo}, lab ${dirty.lab}${photoDirty})`
       : "";
 
     container.innerHTML = `
       <section class="sync-card" aria-label="Cloudflare D1 Sync">
         <div class="sync-card-head">
-          <h4 class="sync-card-title">Full-App Sync (Cloudflare D1)</h4>
+          <h4 class="sync-card-title">Full-App Sync (Cloudflare D1 + R2)</h4>
           <span id="d1-live-badge" class="sync-badge ${badge.cls}">${esc(badge.label)}</span>
         </div>
         <p style="margin:0 0 10px;font-size:12px;color:var(--text-sec);line-height:1.45">
-          Delta-syncs Habits, Tasks, Notes, Runs, Physical Chemistry, Organic Mechanisms, Lab Scanner, and NUTRO LK via your Stoich Worker.
+          Delta-syncs Habits, Tasks, Notes, Runs, Physical Chemistry, Organic Mechanisms, Lab Scanner, NUTRO LK, and compressed OCR photos (R2 vault) via your Stoich Worker.
         </p>
         ${info.configured ? `
           <div class="sync-user-box">
@@ -4777,6 +4887,37 @@
         }
       });
     });
+
+    main.querySelectorAll("[data-action='open-scan-photo']").forEach(el => {
+      el.addEventListener("click", () => {
+        if (el.dataset.photoId) openScanPhotoModal(el.dataset.photoId);
+      });
+    });
+
+    const jPhotoInput = main.querySelector("#journal-photo-input");
+    if (jPhotoInput) {
+      jPhotoInput.addEventListener("change", async () => {
+        const file = jPhotoInput.files?.[0];
+        if (!file || !window.StoichD1?.saveScanPhoto) return;
+        try {
+          const saved = await window.StoichD1.saveScanPhoto({
+            targetType: "note",
+            targetId: selectedJournalDate,
+            source: file,
+            caption: `Lab Note · ${selectedJournalDate}`
+          });
+          await refreshScanPhotosCache(false);
+          render();
+          showToast(
+            saved.remoteStatus === "uploaded"
+              ? "Photo compressed & synced to R2"
+              : "Photo saved locally (will sync to R2 when configured)"
+          );
+        } catch (err) {
+          showToast(err?.message || "Could not attach photo");
+        }
+      });
+    }
 
     main.querySelectorAll("[data-action='log-del-reading']").forEach(el => {
       el.addEventListener("click", () => {
@@ -5753,6 +5894,9 @@
 
   if (window.StoichD1 && typeof window.StoichD1.configureApp === "function") {
     window.StoichD1.onStatusChange(updateD1SyncUI);
+    if (typeof window.StoichD1.onPhotosChange === "function") {
+      window.StoichD1.onPhotosChange(() => refreshScanPhotosCache(true));
+    }
     window.StoichD1.configureApp({
       getState: () => state,
       saveState,
@@ -5763,6 +5907,7 @@
       }
     });
     updateD1SyncUI(window.StoichD1.getStatus());
+    refreshScanPhotosCache(true);
   }
 
   if (window.ColdStartPomodoro && typeof window.ColdStartPomodoro.configure === "function") {

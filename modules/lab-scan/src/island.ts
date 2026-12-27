@@ -14,6 +14,7 @@ import type {
   InstrumentType,
   LabReading,
   LabSyncedState,
+  ScanPhotoSummary,
   StoichHostBridge,
 } from './types';
 
@@ -81,6 +82,11 @@ interface LabScanUI {
 
   // Filter for export/display
   sessionFilter: string;
+
+  // R2 Photo Vault pending snapshot (temporary in-memory only, never in localStorage)
+  pendingPhotoDataUrl: string | null;
+  pendingPhotoName: string;
+  attachPhoto: boolean;
 }
 
 const DEFAULT_UNITS = ['g', 'mg', 'µg', 'pH', 'mV', 'Abs', '%T', 'nm', '°C', 'K', 'mL', 'µL', 'L'];
@@ -88,8 +94,36 @@ const DEFAULT_UNITS = ['g', 'mg', 'µg', 'pH', 'mV', 'Abs', '%T', 'nm', '°C', '
 let activeContainer: HTMLElement | null = null;
 let activeBridge: StoichHostBridge | null = null;
 let unsubscribeBridge: (() => void) | null = null;
+let unsubscribePhotos: (() => void) | null = null;
 let syncedState: LabSyncedState = { readings: [] };
+let readingPhotosById: Record<string, ScanPhotoSummary[]> = {};
 let mediaStream: MediaStream | null = null;
+
+function localDateKey(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+async function refreshReadingPhotos(): Promise<void> {
+  if (!activeBridge?.listScanPhotos) {
+    readingPhotosById = {};
+    return;
+  }
+  try {
+    const items = await activeBridge.listScanPhotos({ targetType: 'reading' });
+    const next: Record<string, ScanPhotoSummary[]> = {};
+    for (const p of items) {
+      if (!next[p.targetId]) next[p.targetId] = [];
+      next[p.targetId].push(p);
+    }
+    readingPhotosById = next;
+  } catch {
+    readingPhotosById = {};
+  }
+}
 
 let ui: LabScanUI = {
   scanMode: 'meter',
@@ -110,6 +144,9 @@ let ui: LabScanUI = {
   note: '',
   source: 'manual',
   sessionFilter: '__all__',
+  pendingPhotoDataUrl: null,
+  pendingPhotoName: '',
+  attachPhoto: true,
 };
 
 function stopCamera(): void {
@@ -281,11 +318,15 @@ async function scanFromLiveViewfinder(): Promise<void> {
   if (!ctx) return;
   ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
   const base64Image = canvas.toDataURL('image/jpeg', 0.9);
+  ui.pendingPhotoDataUrl = base64Image;
+  ui.pendingPhotoName = 'ROI capture';
+  ui.attachPhoto = true;
 
   if (!native?.recognizeBase64) {
     activeBridge?.showToast?.(
-      'Offline ML Kit OCR runs natively on Stoich Android APK. Enter or paste readout below on Web.'
+      'Snapshot ready to attach. Offline ML Kit OCR runs natively on Stoich Android APK.'
     );
+    render();
     return;
   }
 
@@ -432,8 +473,23 @@ function render(): void {
         <div class="ls-actions">
           <button type="button" class="ls-btn ls-btn--primary" data-action="analyze-note">Detect chemistry actions</button>
           <button type="button" class="ls-btn" data-action="save-scanned-note">Save to today's Lab Note</button>
+          <label class="ls-btn" style="cursor:pointer">
+            <span>Attach photo</span>
+            <input type="file" accept="image/*" capture="environment" data-action="pick-photo-file" style="display:none" />
+          </label>
           <button type="button" class="ls-btn" data-action="clear-note">Clear</button>
         </div>
+
+        ${ui.pendingPhotoDataUrl ? `
+          <div class="ls-photo-preview">
+            <img src="${ui.pendingPhotoDataUrl}" alt="Pending note photo preview" />
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;color:var(--text);font-weight:500">${esc(ui.pendingPhotoName || 'Attached photo')}</div>
+              <div class="ls-sub" style="font-size:11px">Will compress &amp; attach to today's Lab Note on save</div>
+            </div>
+            <button type="button" class="ls-btn ls-btn--sm ls-btn--danger" data-action="clear-pending-photo">×</button>
+          </div>
+        ` : ''}
 
         ${ui.noteActions.length > 0 ? `
           <div style="display:grid;gap:8px;margin-top:6px">
@@ -580,8 +636,26 @@ function render(): void {
           <input id="ls-note" name="note" class="ls-input ls-input--prose" data-bind="note" value="${esc(ui.note)}" placeholder="After 3rd recrystallization" />
         </div>
 
+        ${ui.pendingPhotoDataUrl ? `
+          <div class="ls-photo-preview">
+            <img src="${ui.pendingPhotoDataUrl}" alt="Pending reading snapshot" />
+            <div style="flex:1;min-width:0">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text);cursor:pointer">
+                <input type="checkbox" data-action="toggle-attach-photo" ${ui.attachPhoto ? 'checked' : ''} />
+                <span>Attach compressed photo to reading</span>
+              </label>
+              <div class="ls-sub" style="font-size:11px">Stored in IndexedDB offline · syncs to R2 vault</div>
+            </div>
+            <button type="button" class="ls-btn ls-btn--sm ls-btn--danger" data-action="clear-pending-photo">×</button>
+          </div>
+        ` : ''}
+
         <div class="ls-actions">
           <button type="button" class="ls-btn ls-btn--primary" data-action="save-reading">Log reading</button>
+          <label class="ls-btn" style="cursor:pointer">
+            <span>Attach photo</span>
+            <input type="file" accept="image/*" capture="environment" data-action="pick-photo-file" style="display:none" />
+          </label>
           <button type="button" class="ls-btn" data-action="clear-form">Clear</button>
         </div>
       </section>
@@ -653,6 +727,18 @@ function render(): void {
                         · ${esc(r.source)}
                       </div>
                       ${r.note ? `<div class="ls-sub" style="font-size:11px;color:var(--text-muted)">${esc(r.note)}</div>` : ''}
+                      ${(readingPhotosById[r.id] || []).length > 0 ? `
+                        <div class="ls-thumb-row">
+                          ${(readingPhotosById[r.id] || []).map((p) => `
+                            <button type="button" class="ls-thumb-btn" data-action="open-photo" data-photo-id="${esc(p.id)}" title="${p.uploaded ? 'Synced to R2 vault' : 'Stored locally (pending upload)'}">
+                              ${p.thumbDataUrl
+                                ? `<img src="${p.thumbDataUrl}" alt="Reading photo" />`
+                                : `<span class="ls-thumb-placeholder">IMG</span>`}
+                              <span class="ls-thumb-dot ${p.uploaded ? 'is-synced' : ''}"></span>
+                            </button>
+                          `).join('')}
+                        </div>
+                      ` : ''}
                     </div>
                     <div class="ls-actions">
                       <button type="button" class="ls-btn ls-btn--sm" data-action="send-pchem" data-id="${esc(r.id)}">Send to PChem →</button>
@@ -698,13 +784,44 @@ function bindEvents(
     });
   });
 
+  root.querySelectorAll<HTMLInputElement>('input[data-action="pick-photo-file"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          ui.pendingPhotoDataUrl = reader.result;
+          ui.pendingPhotoName = file.name || 'Attached photo';
+          ui.attachPhoto = true;
+          render();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  root.querySelectorAll<HTMLInputElement>('input[data-action="toggle-attach-photo"]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      ui.attachPhoto = chk.checked;
+    });
+  });
+
   root.querySelectorAll<HTMLElement>('[data-action]').forEach((el) => {
+    if (el.tagName === 'INPUT') return;
     el.addEventListener('click', () => {
       const action = el.dataset.action;
       if (action === 'set-mode') {
         ui.scanMode = el.dataset.mode === 'note' ? 'note' : 'meter';
         if (ui.scanMode === 'note') stopCamera();
         render();
+      } else if (action === 'clear-pending-photo') {
+        ui.pendingPhotoDataUrl = null;
+        ui.pendingPhotoName = '';
+        render();
+      } else if (action === 'open-photo') {
+        const pid = el.dataset.photoId;
+        if (pid) activeBridge?.openScanPhoto?.(pid);
       } else if (action === 'analyze-note') {
         ui.noteActions = parseLabNoteText(ui.noteInput).actions;
         if (ui.noteActions.length === 0) {
@@ -713,14 +830,36 @@ function bindEvents(
         render();
       } else if (action === 'save-scanned-note') {
         const text = ui.noteInput.trim();
-        if (!text) {
-          activeBridge?.showToast?.('Enter or scan note text first');
+        if (!text && !ui.pendingPhotoDataUrl) {
+          activeBridge?.showToast?.('Enter note text or attach a photo first');
           return;
         }
-        activeBridge?.appendToTodayLabNote?.(`### Scanned Lab Note\n\n${text}`);
+        if (text) {
+          activeBridge?.appendToTodayLabNote?.(`### Scanned Lab Note\n\n${text}`);
+        }
+        if (ui.pendingPhotoDataUrl && activeBridge?.saveScanPhoto) {
+          const dataUrl = ui.pendingPhotoDataUrl;
+          ui.pendingPhotoDataUrl = null;
+          ui.pendingPhotoName = '';
+          void activeBridge.saveScanPhoto({
+            targetType: 'note',
+            targetId: localDateKey(),
+            source: dataUrl,
+            ocrText: text,
+            caption: 'Scanned lab note',
+          }).then(() => {
+            activeBridge?.showToast?.("Photo attached to today's Lab Note");
+            void refreshReadingPhotos().then(() => render());
+          }).catch((err) => {
+            activeBridge?.showToast?.(err instanceof Error ? err.message : 'Photo save failed');
+          });
+        }
+        render();
       } else if (action === 'clear-note') {
         ui.noteInput = '';
         ui.noteActions = [];
+        ui.pendingPhotoDataUrl = null;
+        ui.pendingPhotoName = '';
         render();
       } else if (action === 'run-note-action') {
         const act = ui.noteActions[Number(el.dataset.idx)];
@@ -817,10 +956,25 @@ function bindEvents(
         commitSynced((prev) => ({
           readings: [reading, ...(prev.readings || [])].slice(0, 500),
         }));
+        const photoToSave = ui.attachPhoto && ui.pendingPhotoDataUrl ? ui.pendingPhotoDataUrl : null;
+        const ocrSnapshot = ui.rawOcrInput;
+        ui.pendingPhotoDataUrl = null;
+        ui.pendingPhotoName = '';
         ui.value = '';
         ui.note = '';
         ui.source = 'manual';
         activeBridge?.showToast?.(`Logged ${reading.value} ${reading.unit}`);
+        if (photoToSave && activeBridge?.saveScanPhoto) {
+          void activeBridge.saveScanPhoto({
+            targetType: 'reading',
+            targetId: reading.id,
+            source: photoToSave,
+            ocrText: ocrSnapshot,
+            caption: reading.sampleLabel || reading.sessionTag,
+          }).then(() => refreshReadingPhotos().then(() => render())).catch((err) => {
+            activeBridge?.showToast?.(err instanceof Error ? err.message : 'Photo save failed');
+          });
+        }
         render();
       } else if (action === 'del-reading') {
         const id = el.dataset.id;
@@ -871,7 +1025,12 @@ export function mount(container: HTMLElement, bridge: StoichHostBridge): void {
       syncedState = next || { readings: [] };
       render();
     }) ?? null;
+  unsubscribePhotos =
+    bridge.subscribePhotos?.(() => {
+      void refreshReadingPhotos().then(() => render());
+    }) ?? null;
 
+  void refreshReadingPhotos().then(() => render());
   render();
 }
 
@@ -880,6 +1039,10 @@ export function unmount(): void {
   if (unsubscribeBridge) {
     unsubscribeBridge();
     unsubscribeBridge = null;
+  }
+  if (unsubscribePhotos) {
+    unsubscribePhotos();
+    unsubscribePhotos = null;
   }
   if (activeContainer) {
     activeContainer.innerHTML = '';

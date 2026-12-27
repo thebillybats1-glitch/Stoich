@@ -2,6 +2,9 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import {
   ModuleIdSchema,
+  ScanMimeTypeSchema,
+  ScanTargetTypeSchema,
+  ScanUploadMetaSchema,
   ShellEntityTypeSchema,
   ShellSyncBatchSchema,
   SyncBatchSchema,
@@ -64,11 +67,65 @@ interface ShellEntryRow {
   deleted_at: number | null;
 }
 
+interface ScanPhotoRow {
+  id: string;
+  user_id: string;
+  target_type: string;
+  target_id: string;
+  r2_key: string;
+  mime_type: string;
+  size_bytes: number;
+  width: number | null;
+  height: number | null;
+  ocr_text: string | null;
+  caption: string | null;
+  updated_at: number;
+  deleted_at: number | null;
+}
+
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
+const MAX_SCAN_BYTES = 2 * 1024 * 1024;
 const DEFAULT_USER_ID = "demo-user";
 const CAS_PATTERN = /^\d{2,7}-\d{2}-\d$/;
 const USER_ID_PATTERN = /^[A-Za-z0-9._:-]{1,64}$/;
+const SCAN_ID_PATTERN = /^[A-Za-z0-9._:-]{1,80}$/;
+
+const SCAN_MIME_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/png": "png",
+};
+
+const SCAN_COLUMNS =
+  "id, user_id, target_type, target_id, r2_key, mime_type, size_bytes, width, height, ocr_text, caption, updated_at, deleted_at";
+
+function sanitizeScanRow(row: ScanPhotoRow) {
+  return {
+    id: row.id,
+    user_id: row.user_id,
+    target_type: row.target_type,
+    target_id: row.target_id,
+    mime_type: row.mime_type,
+    size_bytes: row.size_bytes,
+    width: row.width,
+    height: row.height,
+    ocr_text: row.ocr_text,
+    caption: row.caption,
+    updated_at: row.updated_at,
+    deleted_at: row.deleted_at,
+  };
+}
+
+function parseOptionalInt(raw: unknown): number | null | "invalid" {
+  if (raw === null || raw === undefined || raw === "") return null;
+  if (typeof raw !== "string") return "invalid";
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed);
+  if (!Number.isInteger(n)) return "invalid";
+  return n;
+}
 
 const COMPOUND_COLUMNS =
   "id, formula, iupac_name, cas_number, molar_mass, smiles, pka, bp_c, mp_c, density, thermo_json, updated_at";
@@ -131,7 +188,7 @@ app.use(
   "/api/*",
   cors({
     origin: (origin, c) => resolveAllowedOrigin(origin, c.env.ALLOWED_ORIGIN),
-    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "X-API-Key", "X-User-Id"],
     maxAge: 86400,
   })
@@ -547,6 +604,316 @@ app.post("/api/shell/sync", async (c) => {
     skipped,
     results,
   });
+});
+
+/* -------------------- R2 Photo Vault (/api/scans) -------------------- */
+// GET /api/scans?target_type=&target_id=&since=0&limit=50&offset=0
+app.get("/api/scans", async (c) => {
+  const page = parsePagination(c.req.query("limit"), c.req.query("offset"), MAX_LIMIT);
+  if ("error" in page) return c.json({ error: page.error }, 400);
+
+  const rawSince = c.req.query("since");
+  const since = rawSince === undefined || rawSince === "" ? 0 : Number(rawSince);
+  if (!Number.isInteger(since) || since < 0) {
+    return c.json({ error: "since must be a non-negative Unix timestamp in milliseconds" }, 400);
+  }
+
+  const userId = c.get("userId");
+  const rawTargetType = c.req.query("target_type")?.trim();
+  const rawTargetId = c.req.query("target_id")?.trim();
+
+  if (rawTargetType) {
+    const parsedType = ScanTargetTypeSchema.safeParse(rawTargetType);
+    if (!parsedType.success) {
+      return c.json({ error: "target_type must be one of: reading, note, experiment, other" }, 400);
+    }
+    if (rawTargetId) {
+      const res = await c.env.DB.prepare(
+        `SELECT ${SCAN_COLUMNS} FROM scan_photos
+         WHERE user_id = ? AND target_type = ? AND target_id = ? AND updated_at > ?
+         ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+      )
+        .bind(userId, parsedType.data, rawTargetId, since, page.limit, page.offset)
+        .all<ScanPhotoRow>();
+      const items = res.results.map(sanitizeScanRow);
+      const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
+      return c.json({ user_id: userId, items, next_since: nextSince, limit: page.limit, offset: page.offset, has_more: items.length === page.limit });
+    }
+    const res = await c.env.DB.prepare(
+      `SELECT ${SCAN_COLUMNS} FROM scan_photos
+       WHERE user_id = ? AND target_type = ? AND updated_at > ?
+       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+    )
+      .bind(userId, parsedType.data, since, page.limit, page.offset)
+      .all<ScanPhotoRow>();
+    const items = res.results.map(sanitizeScanRow);
+    const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
+    return c.json({ user_id: userId, items, next_since: nextSince, limit: page.limit, offset: page.offset, has_more: items.length === page.limit });
+  }
+
+  const res = await c.env.DB.prepare(
+    `SELECT ${SCAN_COLUMNS} FROM scan_photos
+     WHERE user_id = ? AND updated_at > ?
+     ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+  )
+    .bind(userId, since, page.limit, page.offset)
+    .all<ScanPhotoRow>();
+
+  const items = res.results.map(sanitizeScanRow);
+  const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
+  return c.json({
+    user_id: userId,
+    items,
+    next_since: nextSince,
+    limit: page.limit,
+    offset: page.offset,
+    has_more: items.length === page.limit,
+  });
+});
+
+// POST /api/scans (multipart/form-data: file + target_type, target_id, optional id, width, height, ocr_text, caption, updated_at)
+app.post("/api/scans", async (c) => {
+  if (!c.env.BUCKET) {
+    return c.json({ error: "R2 storage binding (BUCKET) is not configured" }, 503);
+  }
+
+  let form: FormData;
+  try {
+    form = await c.req.formData();
+  } catch {
+    return c.json({ error: "Expected multipart/form-data upload" }, 400);
+  }
+
+  const file = form.get("file");
+  if (!file || typeof file === "string") {
+    return c.json({ error: "Missing image file field 'file'" }, 400);
+  }
+
+  const parsedMime = ScanMimeTypeSchema.safeParse(file.type || "image/jpeg");
+  if (!parsedMime.success) {
+    return c.json({ error: "Only image/jpeg, image/webp, and image/png are supported" }, 415);
+  }
+  if (file.size < 1) {
+    return c.json({ error: "Uploaded image is empty" }, 400);
+  }
+  if (file.size > MAX_SCAN_BYTES) {
+    return c.json({ error: `Image exceeds ${MAX_SCAN_BYTES / (1024 * 1024)} MB limit` }, 413);
+  }
+
+  const width = parseOptionalInt(form.get("width"));
+  const height = parseOptionalInt(form.get("height"));
+  const updatedAtRaw = parseOptionalInt(form.get("updated_at"));
+  if (width === "invalid" || height === "invalid" || updatedAtRaw === "invalid") {
+    return c.json({ error: "width, height, and updated_at must be integers" }, 400);
+  }
+
+  const rawId = form.get("id");
+  const rawOcr = form.get("ocr_text");
+  const rawCaption = form.get("caption");
+  const metaCheck = ScanUploadMetaSchema.safeParse({
+    id: typeof rawId === "string" && rawId.trim() ? rawId.trim() : undefined,
+    target_type: typeof form.get("target_type") === "string" ? String(form.get("target_type")).trim() : "",
+    target_id: typeof form.get("target_id") === "string" ? String(form.get("target_id")).trim() : "",
+    width,
+    height,
+    ocr_text: typeof rawOcr === "string" ? rawOcr : null,
+    caption: typeof rawCaption === "string" ? rawCaption : null,
+    updated_at: updatedAtRaw ?? undefined,
+  });
+
+  if (!metaCheck.success) {
+    return c.json(
+      {
+        error: "Scan metadata validation failed",
+        issues: metaCheck.error.issues.map((issue) => ({
+          path: issue.path.join("."),
+          message: issue.message,
+        })),
+      },
+      400
+    );
+  }
+
+  const userId = c.get("userId");
+  const meta = metaCheck.data;
+  const scanId = meta.id || `scn_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
+  const now = meta.updated_at ?? Date.now();
+  const ext = SCAN_MIME_EXT[parsedMime.data] || "jpg";
+  const r2Key = `${userId}/${meta.target_type}/${scanId}.${ext}`;
+
+  // Reject cross-user ID overwrite before touching R2
+  const existing = await c.env.DB.prepare(
+    "SELECT user_id, updated_at, r2_key FROM scan_photos WHERE id = ?"
+  )
+    .bind(scanId)
+    .first<{ user_id: string; updated_at: number; r2_key: string }>();
+
+  if (existing && existing.user_id !== userId) {
+    return c.json({ error: "Scan id belongs to another user" }, 403);
+  }
+  if (existing && existing.updated_at > now) {
+    const current = await c.env.DB.prepare(`SELECT ${SCAN_COLUMNS} FROM scan_photos WHERE id = ?`)
+      .bind(scanId)
+      .first<ScanPhotoRow>();
+    return c.json({ status: "skipped_stale", item: current ? sanitizeScanRow(current) : null }, 200);
+  }
+
+  const bytes = await file.arrayBuffer();
+  await c.env.BUCKET.put(r2Key, bytes, {
+    httpMetadata: {
+      contentType: parsedMime.data,
+      cacheControl: "private, max-age=86400",
+    },
+    customMetadata: {
+      user_id: userId,
+      target_type: meta.target_type,
+      target_id: meta.target_id,
+    },
+  });
+
+  if (existing && existing.r2_key && existing.r2_key !== r2Key) {
+    c.executionCtx.waitUntil(c.env.BUCKET.delete(existing.r2_key).catch(() => {}));
+  }
+
+  await c.env.DB.prepare(
+    `INSERT INTO scan_photos (id, user_id, target_type, target_id, r2_key, mime_type, size_bytes, width, height, ocr_text, caption, updated_at, deleted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+     ON CONFLICT(id) DO UPDATE SET
+       target_type = excluded.target_type,
+       target_id = excluded.target_id,
+       r2_key = excluded.r2_key,
+       mime_type = excluded.mime_type,
+       size_bytes = excluded.size_bytes,
+       width = excluded.width,
+       height = excluded.height,
+       ocr_text = excluded.ocr_text,
+       caption = excluded.caption,
+       updated_at = excluded.updated_at,
+       deleted_at = NULL
+     WHERE scan_photos.user_id = excluded.user_id`
+  )
+    .bind(
+      scanId,
+      userId,
+      meta.target_type,
+      meta.target_id,
+      r2Key,
+      parsedMime.data,
+      bytes.byteLength,
+      meta.width ?? null,
+      meta.height ?? null,
+      meta.ocr_text ?? null,
+      meta.caption ?? null,
+      now
+    )
+    .run();
+
+  console.log(
+    JSON.stringify({
+      message: "scan_uploaded",
+      user_id: userId,
+      id: scanId,
+      target_type: meta.target_type,
+      size_bytes: bytes.byteLength,
+    })
+  );
+
+  return c.json(
+    {
+      status: "uploaded",
+      item: {
+        id: scanId,
+        user_id: userId,
+        target_type: meta.target_type,
+        target_id: meta.target_id,
+        mime_type: parsedMime.data,
+        size_bytes: bytes.byteLength,
+        width: meta.width ?? null,
+        height: meta.height ?? null,
+        ocr_text: meta.ocr_text ?? null,
+        caption: meta.caption ?? null,
+        updated_at: now,
+        deleted_at: null,
+      },
+    },
+    201
+  );
+});
+
+// GET /api/scans/:id — Stream compressed photo binary from R2
+app.get("/api/scans/:id", async (c) => {
+  if (!c.env.BUCKET) {
+    return c.json({ error: "R2 storage binding (BUCKET) is not configured" }, 503);
+  }
+  const scanId = c.req.param("id").trim();
+  if (!SCAN_ID_PATTERN.test(scanId)) {
+    return c.json({ error: "Invalid scan id" }, 400);
+  }
+
+  const userId = c.get("userId");
+  const row = await c.env.DB.prepare(
+    `SELECT ${SCAN_COLUMNS} FROM scan_photos WHERE id = ? AND user_id = ?`
+  )
+    .bind(scanId, userId)
+    .first<ScanPhotoRow>();
+
+  if (!row || row.deleted_at) {
+    return c.json({ error: "Scan photo not found" }, 404);
+  }
+
+  const object = await c.env.BUCKET.get(row.r2_key);
+  if (!object) {
+    return c.json({ error: "Scan object missing from storage" }, 404);
+  }
+
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set("Content-Type", row.mime_type || "image/jpeg");
+  headers.set("Cache-Control", "private, max-age=86400");
+  headers.set("X-Content-Type-Options", "nosniff");
+  if (object.httpEtag) headers.set("ETag", object.httpEtag);
+  return new Response(object.body, { status: 200, headers });
+});
+
+// DELETE /api/scans/:id — Soft-delete metadata row and remove object from R2
+app.delete("/api/scans/:id", async (c) => {
+  if (!c.env.BUCKET) {
+    return c.json({ error: "R2 storage binding (BUCKET) is not configured" }, 503);
+  }
+  const scanId = c.req.param("id").trim();
+  if (!SCAN_ID_PATTERN.test(scanId)) {
+    return c.json({ error: "Invalid scan id" }, 400);
+  }
+
+  const userId = c.get("userId");
+  const row = await c.env.DB.prepare(
+    "SELECT id, r2_key, updated_at, deleted_at FROM scan_photos WHERE id = ? AND user_id = ?"
+  )
+    .bind(scanId, userId)
+    .first<{ id: string; r2_key: string; updated_at: number; deleted_at: number | null }>();
+
+  if (!row) {
+    return c.json({ error: "Scan photo not found" }, 404);
+  }
+
+  const now = Math.max(Date.now(), row.updated_at + 1);
+  await c.env.DB.prepare(
+    "UPDATE scan_photos SET deleted_at = ?, updated_at = ? WHERE id = ? AND user_id = ?"
+  )
+    .bind(now, now, scanId, userId)
+    .run();
+
+  await c.env.BUCKET.delete(row.r2_key);
+
+  console.log(
+    JSON.stringify({
+      message: "scan_deleted",
+      user_id: userId,
+      id: scanId,
+    })
+  );
+
+  return c.json({ ok: true, id: scanId, deleted_at: now, updated_at: now });
 });
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));

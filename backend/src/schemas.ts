@@ -351,3 +351,36 @@ export const ShellSyncBatchSchema = z
   .strict();
 
 export type ShellSyncBatch = z.infer<typeof ShellSyncBatchSchema>;
+
+/* -------------------- R2 Photo Vault (scan_photos) -------------------- */
+export const ScanTargetTypeSchema = z.enum(["reading", "note", "experiment", "other"]);
+export type ScanTargetType = z.infer<typeof ScanTargetTypeSchema>;
+
+export const ScanMimeTypeSchema = z.enum(["image/jpeg", "image/webp", "image/png"]);
+export type ScanMimeType = z.infer<typeof ScanMimeTypeSchema>;
+
+export const ScanUploadMetaSchema = z
+  .object({
+    id: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^[A-Za-z0-9._:-]+$/, "Scan id may only contain letters, numbers, '.', '_', ':', '-'")
+      .optional(),
+    target_type: ScanTargetTypeSchema,
+    target_id: z
+      .string()
+      .trim()
+      .min(1)
+      .max(128)
+      .regex(/^[A-Za-z0-9._:-]+$/, "target_id may only contain letters, numbers, '.', '_', ':', '-'"),
+    width: z.number().int().min(1).max(8192).nullable().optional(),
+    height: z.number().int().min(1).max(8192).nullable().optional(),
+    ocr_text: z.string().max(4000).nullable().optional(),
+    caption: z.string().max(240).nullable().optional(),
+    updated_at: z.number().int().positive().optional(),
+  })
+  .strict();
+
+export type ScanUploadMeta = z.infer<typeof ScanUploadMetaSchema>;

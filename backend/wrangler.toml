@@ -28,10 +28,11 @@ binding = "DB"
 database_name = "stoich-db"
 database_id = "5a073788-5bbd-45fc-b2df-620e05a345b5"
 
-# Optional R2 binding for lab-scan binary uploads (uncomment after `npx wrangler r2 bucket create stoich-scans`)
-# [[r2_buckets]]
-# binding = "BUCKET"
-# bucket_name = "stoich-scans"
+# R2 binding for lab-scan & lab-note compressed photo vault
+# Remote setup: npx wrangler r2 bucket create stoich-scans
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "stoich-scans"
 
 # Static assets: serves standalone NUTRO LK MILP solver at /nutro/ ($0 unlimited static requests)
 # API routes under /api/* still invoke the Worker first.

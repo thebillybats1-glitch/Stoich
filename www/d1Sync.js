@@ -8,6 +8,11 @@
   const META_STORAGE_KEY = "stoich_d1_meta";
   const REFS_STORAGE_KEY = "stoich_d1_refs";
   const COMPOUNDS_CACHE_KEY = "stoich_compounds_cache_v1";
+  const PHOTO_DB_NAME = "stoich_scan_photos_v1";
+  const PHOTO_STORE = "photos";
+  const PHOTO_MAX_DIM = 960;
+  const PHOTO_THUMB_DIM = 160;
+  const PHOTO_QUALITY = 0.72;
   const DEBOUNCE_MS = 2500;
   const PULL_LIMIT = 50;
   const PUSH_BATCH_SIZE = 50;
@@ -27,7 +32,9 @@
   let debounceTimer = null;
   let syncInFlight = null;
   let syncPendingAfterFlight = false;
+  let photoDbPromise = null;
   const listeners = new Set();
+  const photoListeners = new Set();
 
   /* -------------------- Storage Helpers -------------------- */
   function readJson(key, fallback = null) {
@@ -1019,7 +1026,7 @@
   }
 
   function getDirtySummary() {
-    const empty = { pchem: 0, orgo: 0, lab: 0, nutro: 0, shell: 0, total: 0 };
+    const empty = { pchem: 0, orgo: 0, lab: 0, nutro: 0, shell: 0, photos: 0, total: 0 };
     if (typeof appHooks.getState !== "function") return empty;
     const cfg = getConfig();
     const userId = resolveEffectiveUserId(cfg);
@@ -1041,8 +1048,465 @@
     for (const e of shellEntries) {
       if (e.updated_at > posInt(pushed[e.id])) empty.shell++;
     }
-    empty.total = empty.pchem + empty.orgo + empty.lab + empty.nutro + empty.shell;
+    empty.photos = lastKnownPendingPhotos;
+    empty.total = empty.pchem + empty.orgo + empty.lab + empty.nutro + empty.shell + empty.photos;
     return empty;
+  }
+
+  /* -------------------- Offline R2 Photo Vault (IndexedDB) -------------------- */
+  let lastKnownPendingPhotos = 0;
+
+  function emitPhotosChange() {
+    photoListeners.forEach((fn) => {
+      try { fn(); } catch (_) {}
+    });
+  }
+
+  function onPhotosChange(fn) {
+    if (typeof fn !== "function") return () => {};
+    photoListeners.add(fn);
+    return () => photoListeners.delete(fn);
+  }
+
+  function openPhotoDb() {
+    if (photoDbPromise) return photoDbPromise;
+    if (typeof indexedDB === "undefined") {
+      return Promise.reject(new Error("IndexedDB unavailable"));
+    }
+    photoDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(PHOTO_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(PHOTO_STORE)) {
+          const store = db.createObjectStore(PHOTO_STORE, { keyPath: "id" });
+          store.createIndex("target", ["targetType", "targetId"], { unique: false });
+          store.createIndex("updatedAt", "updatedAt", { unique: false });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => {
+        photoDbPromise = null;
+        reject(req.error || new Error("Could not open photo database"));
+      };
+    });
+    return photoDbPromise;
+  }
+
+  function idbGetAllPhotos() {
+    return openPhotoDb().then(
+      (db) =>
+        new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE, "readonly");
+          const req = tx.objectStore(PHOTO_STORE).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => reject(req.error);
+        })
+    );
+  }
+
+  function idbGetPhoto(id) {
+    return openPhotoDb().then(
+      (db) =>
+        new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE, "readonly");
+          const req = tx.objectStore(PHOTO_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        })
+    );
+  }
+
+  function idbPutPhoto(record) {
+    return openPhotoDb().then(
+      (db) =>
+        new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE, "readwrite");
+          const req = tx.objectStore(PHOTO_STORE).put(record);
+          req.onsuccess = () => resolve(record);
+          req.onerror = () => reject(req.error);
+        })
+    );
+  }
+
+  async function refreshPendingPhotoCount() {
+    try {
+      const all = await idbGetAllPhotos();
+      lastKnownPendingPhotos = all.filter((r) => !r.uploaded).length;
+    } catch (_) {
+      lastKnownPendingPhotos = 0;
+    }
+    return lastKnownPendingPhotos;
+  }
+
+  function stripPhotoRecord(rec) {
+    return {
+      id: rec.id,
+      targetType: rec.targetType,
+      targetId: rec.targetId,
+      mimeType: rec.mimeType,
+      sizeBytes: rec.sizeBytes || 0,
+      width: rec.width || null,
+      height: rec.height || null,
+      ocrText: rec.ocrText || "",
+      caption: rec.caption || "",
+      thumbDataUrl: rec.thumbDataUrl || "",
+      hasLocalBlob: Boolean(rec.blob),
+      uploaded: Boolean(rec.uploaded),
+      updatedAt: rec.updatedAt || 0,
+      deletedAt: rec.deletedAt || null
+    };
+  }
+
+  function loadImageElement(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Could not decode image"));
+      img.src = src;
+    });
+  }
+
+  function canvasToBlob(canvas, mimeType, quality) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("Image compression failed"));
+        },
+        mimeType,
+        quality
+      );
+    });
+  }
+
+  async function compressSourceToPhoto(source, { maxDim = PHOTO_MAX_DIM, quality = PHOTO_QUALITY } = {}) {
+    let drawSource = null;
+    let srcW = 0;
+    let srcH = 0;
+    let revokeUrl = null;
+
+    try {
+      if (typeof HTMLCanvasElement !== "undefined" && source instanceof HTMLCanvasElement) {
+        drawSource = source;
+        srcW = source.width;
+        srcH = source.height;
+      } else if (typeof Blob !== "undefined" && source instanceof Blob) {
+        revokeUrl = URL.createObjectURL(source);
+        const img = await loadImageElement(revokeUrl);
+        drawSource = img;
+        srcW = img.naturalWidth || img.width;
+        srcH = img.naturalHeight || img.height;
+      } else if (typeof source === "string" && source.startsWith("data:")) {
+        const img = await loadImageElement(source);
+        drawSource = img;
+        srcW = img.naturalWidth || img.width;
+        srcH = img.naturalHeight || img.height;
+      } else {
+        throw new Error("Unsupported image source");
+      }
+
+      if (!srcW || !srcH) throw new Error("Invalid image dimensions");
+
+      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+      const width = Math.max(1, Math.round(srcW * scale));
+      const height = Math.max(1, Math.round(srcH * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas unavailable");
+      ctx.drawImage(drawSource, 0, 0, width, height);
+
+      const mimeType = "image/jpeg";
+      const blob = await canvasToBlob(canvas, mimeType, quality);
+
+      const thumbScale = Math.min(1, PHOTO_THUMB_DIM / Math.max(width, height));
+      const tw = Math.max(1, Math.round(width * thumbScale));
+      const th = Math.max(1, Math.round(height * thumbScale));
+      const tCanvas = document.createElement("canvas");
+      tCanvas.width = tw;
+      tCanvas.height = th;
+      const tCtx = tCanvas.getContext("2d");
+      let thumbDataUrl = "";
+      if (tCtx) {
+        tCtx.drawImage(canvas, 0, 0, tw, th);
+        thumbDataUrl = tCanvas.toDataURL("image/jpeg", 0.6);
+      }
+
+      return { blob, mimeType, sizeBytes: blob.size, width, height, thumbDataUrl };
+    } finally {
+      if (revokeUrl) URL.revokeObjectURL(revokeUrl);
+    }
+  }
+
+  function makeScanId() {
+    const rand = typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID().replace(/-/g, "").slice(0, 12)
+      : Math.random().toString(36).slice(2, 10);
+    return `scn_${Date.now().toString(36)}_${rand}`;
+  }
+
+  async function uploadPhotoRecord(record, cfgOverride = null) {
+    const cfg = cfgOverride || getConfig();
+    if (!cfg.enabled || !cfg.baseUrl || !cfg.apiKey) return { skipped: true };
+    if (!record || !record.blob) return { skipped: true };
+    const userId = resolveEffectiveUserId(cfg);
+    const form = new FormData();
+    const ext = record.mimeType === "image/png" ? "png" : record.mimeType === "image/webp" ? "webp" : "jpg";
+    form.append("file", record.blob, `${record.id}.${ext}`);
+    form.append("id", record.id);
+    form.append("target_type", record.targetType);
+    form.append("target_id", record.targetId);
+    if (record.width) form.append("width", String(record.width));
+    if (record.height) form.append("height", String(record.height));
+    if (record.ocrText) form.append("ocr_text", String(record.ocrText).slice(0, 4000));
+    if (record.caption) form.append("caption", String(record.caption).slice(0, 240));
+    form.append("updated_at", String(record.updatedAt));
+
+    const { res, body } = await apiFetch(
+      "/api/scans",
+      { method: "POST", userId, body: form },
+      cfg
+    );
+    if (res.status === 404 || res.status === 503) {
+      return { unavailable: true, error: body?.error || "R2 photo vault not enabled on Worker" };
+    }
+    if (!res.ok) {
+      throw new Error(body?.error || `Photo upload failed (${res.status})`);
+    }
+    const updated = { ...record, uploaded: true };
+    await idbPutPhoto(updated);
+    return { uploaded: true, item: body?.item || null };
+  }
+
+  async function deleteRemotePhoto(id, cfgOverride = null) {
+    const cfg = cfgOverride || getConfig();
+    if (!cfg.enabled || !cfg.baseUrl || !cfg.apiKey) return { skipped: true };
+    const userId = resolveEffectiveUserId(cfg);
+    const { res, body } = await apiFetch(
+      `/api/scans/${encodeURIComponent(id)}`,
+      { method: "DELETE", userId },
+      cfg
+    );
+    if (res.status === 404 || res.status === 503) {
+      return { ok: true, unavailable: res.status === 503 };
+    }
+    if (!res.ok) {
+      throw new Error(body?.error || `Photo delete failed (${res.status})`);
+    }
+    return { ok: true };
+  }
+
+  async function saveScanPhoto({ id, targetType, targetId, source, ocrText = "", caption = "" } = {}) {
+    if (!targetType || !targetId || !source) {
+      throw new Error("targetType, targetId, and image source are required");
+    }
+    const compressed = await compressSourceToPhoto(source);
+    const now = Date.now();
+    const record = {
+      id: id || makeScanId(),
+      targetType: String(targetType),
+      targetId: String(targetId),
+      mimeType: compressed.mimeType,
+      sizeBytes: compressed.sizeBytes,
+      width: compressed.width,
+      height: compressed.height,
+      ocrText: String(ocrText || "").slice(0, 4000),
+      caption: String(caption || "").slice(0, 240),
+      blob: compressed.blob,
+      thumbDataUrl: compressed.thumbDataUrl,
+      uploaded: false,
+      updatedAt: now,
+      deletedAt: null
+    };
+    await idbPutPhoto(record);
+    await refreshPendingPhotoCount();
+    emitPhotosChange();
+
+    // Best-effort background upload if configured & online
+    let remoteStatus = "local_only";
+    if (isConfigured() && (typeof navigator === "undefined" || navigator.onLine)) {
+      try {
+        const res = await uploadPhotoRecord(record);
+        if (res.uploaded) remoteStatus = "uploaded";
+        else if (res.unavailable) remoteStatus = "vault_unavailable";
+        await refreshPendingPhotoCount();
+        emitPhotosChange();
+      } catch (_) {
+        remoteStatus = "queued";
+      }
+    }
+    return { ...stripPhotoRecord(record), remoteStatus };
+  }
+
+  async function listScanPhotos({ targetType, targetId } = {}) {
+    try {
+      const all = await idbGetAllPhotos();
+      return all
+        .filter((r) => !r.deletedAt)
+        .filter((r) => (!targetType || r.targetType === targetType) && (!targetId || r.targetId === targetId))
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+        .map(stripPhotoRecord);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function listAllScanPhotosMap() {
+    const map = {};
+    try {
+      const all = await idbGetAllPhotos();
+      for (const rec of all) {
+        if (rec.deletedAt) continue;
+        const key = `${rec.targetType}:${rec.targetId}`;
+        if (!map[key]) map[key] = [];
+        map[key].push(stripPhotoRecord(rec));
+      }
+      for (const list of Object.values(map)) {
+        list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  async function getScanPhotoObjectUrl(id) {
+    const rec = await idbGetPhoto(id);
+    if (!rec || rec.deletedAt) throw new Error("Photo not found");
+    if (rec.blob) {
+      const url = URL.createObjectURL(rec.blob);
+      return { url, revoke: () => URL.revokeObjectURL(url), record: stripPhotoRecord(rec) };
+    }
+    if (!isConfigured() || (typeof navigator !== "undefined" && !navigator.onLine)) {
+      if (rec.thumbDataUrl) {
+        return { url: rec.thumbDataUrl, revoke: () => {}, record: stripPhotoRecord(rec), isThumbOnly: true };
+      }
+      throw new Error("Offline — full photo not cached locally");
+    }
+    const cfg = getConfig();
+    const userId = resolveEffectiveUserId(cfg);
+    const res = await fetch(`${cfg.baseUrl}/api/scans/${encodeURIComponent(id)}`, {
+      method: "GET",
+      headers: {
+        "X-API-Key": cfg.apiKey,
+        "X-User-Id": userId
+      }
+    });
+    if (!res.ok) throw new Error(`Could not fetch photo (${res.status})`);
+    const blob = await res.blob();
+    let thumbDataUrl = rec.thumbDataUrl || "";
+    if (!thumbDataUrl) {
+      try {
+        const compressed = await compressSourceToPhoto(blob, { maxDim: PHOTO_MAX_DIM, quality: PHOTO_QUALITY });
+        thumbDataUrl = compressed.thumbDataUrl;
+      } catch (_) {}
+    }
+    await idbPutPhoto({ ...rec, blob, thumbDataUrl, uploaded: true });
+    emitPhotosChange();
+    const url = URL.createObjectURL(blob);
+    return { url, revoke: () => URL.revokeObjectURL(url), record: stripPhotoRecord({ ...rec, blob, thumbDataUrl }) };
+  }
+
+  async function deleteScanPhoto(id) {
+    const rec = await idbGetPhoto(id);
+    if (!rec) return { ok: false };
+    const now = Math.max(Date.now(), (rec.updatedAt || 0) + 1);
+    const tomb = { ...rec, blob: null, thumbDataUrl: "", deletedAt: now, updatedAt: now, uploaded: false };
+    await idbPutPhoto(tomb);
+    await refreshPendingPhotoCount();
+    emitPhotosChange();
+
+    if (isConfigured() && (typeof navigator === "undefined" || navigator.onLine)) {
+      try {
+        await deleteRemotePhoto(id);
+        await idbPutPhoto({ ...tomb, uploaded: true });
+        await refreshPendingPhotoCount();
+      } catch (_) {
+        // Retry on next syncScanPhotos
+      }
+    }
+    return { ok: true };
+  }
+
+  async function syncScanPhotos(cfgOverride = null) {
+    const cfg = cfgOverride || getConfig();
+    if (!cfg.enabled || !cfg.baseUrl || !cfg.apiKey) return { skipped: true };
+    if (typeof navigator !== "undefined" && !navigator.onLine) return { offline: true };
+
+    const userId = resolveEffectiveUserId(cfg);
+    const scopeKey = `${getScopeKey(cfg)}#scans`;
+    const meta = loadMeta();
+    const since = nonNegInt(meta.cursors[scopeKey] || 0);
+    let pulled = 0;
+    let pushed = 0;
+    let deleted = 0;
+
+    // 1. Pull metadata delta
+    let offset = 0;
+    let maxTs = since;
+    for (let page = 0; page < 20; page++) {
+      const qs = new URLSearchParams({
+        since: String(since),
+        limit: String(PULL_LIMIT),
+        offset: String(offset)
+      });
+      const { res, body } = await apiFetch(`/api/scans?${qs.toString()}`, { method: "GET", userId }, cfg);
+      if (res.status === 404 || res.status === 503) {
+        return { unavailable: true, pulled: 0, pushed: 0, deleted: 0 };
+      }
+      if (!res.ok) throw new Error(body?.error || `Scan list failed (${res.status})`);
+      const items = Array.isArray(body?.items) ? body.items : [];
+      for (const row of items) {
+        const ts = posInt(row?.updated_at);
+        if (ts > maxTs) maxTs = ts;
+        const local = await idbGetPhoto(row.id);
+        if (!local || ts > posInt(local.updatedAt)) {
+          await idbPutPhoto({
+            id: row.id,
+            targetType: row.target_type,
+            targetId: row.target_id,
+            mimeType: row.mime_type || "image/jpeg",
+            sizeBytes: row.size_bytes || 0,
+            width: row.width || null,
+            height: row.height || null,
+            ocrText: row.ocr_text || "",
+            caption: row.caption || "",
+            blob: row.deleted_at ? null : (local?.blob || null),
+            thumbDataUrl: row.deleted_at ? "" : (local?.thumbDataUrl || ""),
+            uploaded: true,
+            updatedAt: ts,
+            deletedAt: posInt(row.deleted_at) || null
+          });
+          pulled++;
+        }
+      }
+      if (!body?.has_more || items.length === 0) break;
+      offset += items.length;
+    }
+
+    // 2. Push pending uploads and deletes
+    const allLocal = await idbGetAllPhotos();
+    for (const rec of allLocal) {
+      if (rec.uploaded) continue;
+      if (rec.deletedAt) {
+        const delRes = await deleteRemotePhoto(rec.id, cfg);
+        if (delRes.ok) {
+          await idbPutPhoto({ ...rec, uploaded: true });
+          deleted++;
+        }
+      } else if (rec.blob) {
+        const upRes = await uploadPhotoRecord(rec, cfg);
+        if (upRes.unavailable) {
+          return { unavailable: true, pulled, pushed, deleted };
+        }
+        if (upRes.uploaded) pushed++;
+      }
+    }
+
+    meta.cursors[scopeKey] = maxTs > 0 ? Math.max(since, maxTs - 1) : since;
+    saveMeta(meta);
+    await refreshPendingPhotoCount();
+    if (pulled > 0 || pushed > 0 || deleted > 0) emitPhotosChange();
+    return { pulled, pushed, deleted, unavailable: false };
   }
 
   async function runSyncCycle() {
@@ -1191,13 +1655,19 @@
           : shellSince;
       }
 
+      // 6. Sync R2 photo vault metadata & pending blobs (gracefully skips if Worker lacks R2 binding yet)
+      let scanSync = { pulled: 0, pushed: 0, deleted: 0 };
+      try {
+        scanSync = await syncScanPhotos(cfg);
+      } catch (_) {}
+
       // Advance cursor with 1ms overlap so concurrent same-ms writes are never missed (LWW is idempotent)
       const nextCursor = pull.maxUpdatedAt > 0 ? Math.max(since, pull.maxUpdatedAt - 1) : since;
       meta.cursors[scopeKey] = nextCursor;
       meta.pushed[scopeKey] = scopePushed;
       meta.lastSyncedAt = Date.now();
-      meta.lastPulledCount = pull.items.length + shellPull.items.length;
-      meta.lastPushedCount = pushResult.applied + shellPushResult.applied;
+      meta.lastPulledCount = pull.items.length + shellPull.items.length + (scanSync.pulled || 0);
+      meta.lastPushedCount = pushResult.applied + shellPushResult.applied + (scanSync.pushed || 0);
       meta.lastRefCount = Object.keys(refsCache).length;
       saveMeta(meta);
 
@@ -1208,8 +1678,8 @@
 
       return {
         ok: true,
-        pulled: pull.items.length + shellPull.items.length,
-        pushed: pushResult.applied + shellPushResult.applied,
+        pulled: pull.items.length + shellPull.items.length + (scanSync.pulled || 0),
+        pushed: pushResult.applied + shellPushResult.applied + (scanSync.pushed || 0),
         skipped: pushResult.skipped + shellPushResult.skipped,
         mergedChanged,
         refs: Object.keys(refsCache).length
@@ -1303,6 +1773,13 @@
     lookupFoods,
     getReferenceEntries,
     getDirtySummary,
+    saveScanPhoto,
+    listScanPhotos,
+    listAllScanPhotosMap,
+    getScanPhotoObjectUrl,
+    deleteScanPhoto,
+    onPhotosChange,
+    syncScanPhotos,
     syncNow,
     queueSync,
     configureApp,
