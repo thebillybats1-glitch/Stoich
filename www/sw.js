@@ -15,7 +15,8 @@ const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
-  "./sync.js",
+  "./idbStore.js",
+  "./storageContract.js",
   "./d1Sync.js",
   "./noteActions.js",
   "./smartTaskParser.js",
@@ -56,7 +57,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.pathname.includes("/auth/v1/") || url.pathname.includes("/rest/v1/") || url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/api/")) return;
   if (url.pathname.endsWith(".apk")) return;
   if (url.origin !== self.location.origin) return;
 

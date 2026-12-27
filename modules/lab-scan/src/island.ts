@@ -47,6 +47,11 @@ function esc(s: unknown): string {
     .replace(/"/g, '&quot;');
 }
 
+function safeImageDataUrl(url: unknown): string {
+  const s = String(url ?? '');
+  return /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
+}
+
 function uid(): string {
   return `lab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 }
@@ -443,8 +448,10 @@ function render(): void {
   const filteredGroups = groupReadingsBySession(filteredReadings);
   const scopeLabel = ui.sessionFilter === '__all__' ? 'All Sessions' : ui.sessionFilter;
 
+  const activeExp = activeBridge?.getActiveExperiment?.() ?? null;
   activeContainer.innerHTML = `
     <div id="lab-scan-root">
+      ${activeExp ? `<div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border)"><span class="ls-meta ls-meta--ok">Active run</span><span style="color:var(--text);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(activeExp.title)}</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted)">Readings auto-link</span></div>` : ''}
       <div class="ls-chip-row" role="tablist" aria-label="Scanner mode" style="margin-bottom:2px">
         <button type="button" class="ls-chip${ui.scanMode === 'meter' ? ' is-active' : ''}" role="tab" aria-selected="${ui.scanMode === 'meter'}" data-action="set-mode" data-mode="meter" style="${ui.scanMode === 'meter' ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : ''}">Meter / Display</button>
         <button type="button" class="ls-chip${ui.scanMode === 'note' ? ' is-active' : ''}" role="tab" aria-selected="${ui.scanMode === 'note'}" data-action="set-mode" data-mode="note" style="${ui.scanMode === 'note' ? 'border-color:var(--accent);color:var(--accent);background:var(--accent-soft)' : ''}">Lab Note → Actions</button>
@@ -480,9 +487,9 @@ function render(): void {
           <button type="button" class="ls-btn" data-action="clear-note">Clear</button>
         </div>
 
-        ${ui.pendingPhotoDataUrl ? `
+        ${safeImageDataUrl(ui.pendingPhotoDataUrl) ? `
           <div class="ls-photo-preview">
-            <img src="${ui.pendingPhotoDataUrl}" alt="Pending note photo preview" />
+            <img src="${safeImageDataUrl(ui.pendingPhotoDataUrl)}" alt="Pending note photo preview" />
             <div style="flex:1;min-width:0">
               <div style="font-size:12px;color:var(--text);font-weight:500">${esc(ui.pendingPhotoName || 'Attached photo')}</div>
               <div class="ls-sub" style="font-size:11px">Will compress &amp; attach to today's Lab Note on save</div>
@@ -636,9 +643,9 @@ function render(): void {
           <input id="ls-note" name="note" class="ls-input ls-input--prose" data-bind="note" value="${esc(ui.note)}" placeholder="After 3rd recrystallization" />
         </div>
 
-        ${ui.pendingPhotoDataUrl ? `
+        ${safeImageDataUrl(ui.pendingPhotoDataUrl) ? `
           <div class="ls-photo-preview">
-            <img src="${ui.pendingPhotoDataUrl}" alt="Pending reading snapshot" />
+            <img src="${safeImageDataUrl(ui.pendingPhotoDataUrl)}" alt="Pending reading snapshot" />
             <div style="flex:1;min-width:0">
               <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text);cursor:pointer">
                 <input type="checkbox" data-action="toggle-attach-photo" ${ui.attachPhoto ? 'checked' : ''} />
@@ -731,8 +738,8 @@ function render(): void {
                         <div class="ls-thumb-row">
                           ${(readingPhotosById[r.id] || []).map((p) => `
                             <button type="button" class="ls-thumb-btn" data-action="open-photo" data-photo-id="${esc(p.id)}" title="${p.uploaded ? 'Synced to R2 vault' : 'Stored locally (pending upload)'}">
-                              ${p.thumbDataUrl
-                                ? `<img src="${p.thumbDataUrl}" alt="Reading photo" />`
+                              ${safeImageDataUrl(p.thumbDataUrl)
+                                ? `<img src="${safeImageDataUrl(p.thumbDataUrl)}" alt="Reading photo" />`
                                 : `<span class="ls-thumb-placeholder">IMG</span>`}
                               <span class="ls-thumb-dot ${p.uploaded ? 'is-synced' : ''}"></span>
                             </button>
@@ -768,6 +775,14 @@ function render(): void {
   `;
 
   bindEvents(activeContainer, filteredReadings, scopeLabel);
+  // Preserve live camera preview across any re-render (e.g. photo upload completion or session filter change)
+  if (ui.cameraActive && mediaStream) {
+    const video = activeContainer.querySelector<HTMLVideoElement>('#ls-video');
+    if (video && video.srcObject !== mediaStream) {
+      video.srcObject = mediaStream;
+      void video.play().catch(() => {});
+    }
+  }
 }
 
 function bindEvents(
@@ -869,10 +884,17 @@ function bindEvents(
         const phRows = (syncedState.readings || [])
           .filter((r) => !r.deletedAt && ((r.sessionTag || '').trim() || 'General') === tag && r.unit.toLowerCase() === 'ph')
           .sort((a, b) => a.timestamp - b.timestamp);
+        let inferredAxes = 0;
         const pts = phRows.map((r, i) => {
           const volMatch = (r.sampleLabel + ' ' + r.note).match(/(\d+(?:\.\d+)?)\s*mL\b/i);
+          if (!volMatch) inferredAxes++;
           return { volumeMl: volMatch ? Number(volMatch[1]) : i * 5, pH: r.value };
         });
+        if (inferredAxes > 0) {
+          activeBridge?.showToast?.(
+            `Note: ${inferredAxes} point${inferredAxes === 1 ? '' : 's'} lacked mL labels — placeholder volumes used (verify X-axis)`
+          );
+        }
         const tempRow = phRows.find((r) => r.tempC !== null);
         activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
           kind: 'titration',
@@ -885,10 +907,17 @@ function bindEvents(
         const absRows = (syncedState.readings || [])
           .filter((r) => !r.deletedAt && ((r.sessionTag || '').trim() || 'General') === tag && r.unit === 'Abs')
           .sort((a, b) => a.timestamp - b.timestamp);
+        let inferredAxes = 0;
         const stds = absRows.map((r, i) => {
           const cMatch = (r.sampleLabel + ' ' + r.note).match(/(\d+(?:\.\d+)?)\s*(?:uM|µM|mM|M)\b/i);
+          if (!cMatch) inferredAxes++;
           return { conc: cMatch ? Number(cMatch[1]) : i * 0.1, abs: r.value };
         });
+        if (inferredAxes > 0) {
+          activeBridge?.showToast?.(
+            `Note: ${inferredAxes} standard${inferredAxes === 1 ? '' : 's'} lacked conc units — placeholder X-axis used (verify)`
+          );
+        }
         const wl = absRows.find((r) => r.wavelengthNm !== null)?.wavelengthNm ?? null;
         activeBridge?.openModuleWithPayload?.('pchem', 'solutions', {
           kind: 'beer_lambert',

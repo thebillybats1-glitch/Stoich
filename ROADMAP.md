@@ -1,215 +1,102 @@
 # Stoich — Offline-First Chemistry Workbench Roadmap
 
-> **Status:** All Phases (0–4) Complete · Ready for v1.0.0 Release
-> **Vision:** Evolve ColdStarter's offline-first PWA, Capacitor Android wrapper, and Schema v2 sync engine into **Stoich**—a modular, local-first chemistry workbench anchored by **NUTRO LK** (bioavailability-aware nutritional MILP solver) and expanding into Physical Chemistry calculators, Organic Mechanism drills, and an on-device Lab Reading Scanner.
+> **Current Version:** `v1.1.1` (working tree ready for `v1.2.0` release — Phases 1–3 complete)  
+> **Active Track:** **v1.2 Architecture Hardening, Performance & Cohesion** (Phases 1–3 implemented & verified locally)  
+> **Cloud Backend:** **Cloudflare Workers + D1 + R2** (sole cloud backend; legacy hardcoded Supabase removed)  
+> **Engineering Guardrails:** 100% offline-first (zero runtime CDN dependencies), relative `./` paths, hash routing only, strict CSP hygiene (`connect-src` locked to Worker origin), fail-closed API/R2 cost guardrails.
 
 ---
 
-## 1. Strategic Positioning & Platform Targets
+## v1.2 Execution Roadmap (Approved 2026-12-27)
 
-* **Core Differentiator:** Lead with **biochemical modeling and local-first systems engineering** (in-browser single-threaded HiGHS WebAssembly MILP solver, offline IndexedDB static datasets, deterministic Schema v2 state sync). Keep ColdStarter's full productivity suite (Habits, Tasks/To-Dos, Routines/Pomodoro, Journal, Score/Momentum) reframed into **Protocol** and **Log** workflows alongside lab tools.
-* **Repository & Compatibility:** Fresh standalone **`stoich`** repository forked from ColdStarter v1.5.0, keeping ColdStarter untouched for existing installs. Consolidates the decoupled Sri Lankan retail price-scraping agent (`agent/`) from `NUTRO` as the single source of truth.
-* **Web Hosting & Landing Page:** Automated GitHub Pages deployment (`.github/workflows/deploy-pages.yml`, also callable via `workflow_call` from `update_prices.yml`). Retains a smart-gated **Stoich Web Landing Page** (Live Solver CTA + signed APK download for new web visitors; direct boot into **Solver** on Capacitor APK, installed PWAs, and signed-in sessions). Ko-fi links removed for clean portfolio presentation.
-* **Mobile Packaging:** **Android + Web PWA only** (`ios/` and `ios-build.yml` dropped). Capacitor 6 + Java 17 (`appId: "app.stoich.android"`, `appName: "Stoich"`, `androidScheme: "https"`), signed with a dedicated `stoich-release.jks` keystore on GitHub Releases.
-* **Unified Visual Theme:** Cohesive dark slate palette across the shell and all 4 modules (`#0B0D10` canvas, `#14171C` elevated cards, `#232832` hairline borders, emerald/amber/rose scientific semantics, tabular monospace numbers).
-
----
-
-## 2. Target Monorepo & Architecture
-
-### Directory Structure
-```text
-stoich/
-├── www/                             # Built static output (consumed by GitHub Pages & Capacitor)
-│   ├── index.html                   # Shell, strict CSP, Stoich landing view, 4-tab mobile nav
-│   ├── styles.css                   # Unified dark slate theme (#0B0D10 / #14171C / #232832)
-│   ├── app.js                       # Hash router, Schema v2 mergeStates, Workbench Hub, module loader
-│   ├── sync.js                      # Supabase deterministic sync (table: stoich_sync)
-│   ├── sw.js                        # Offline Service Worker (Cache-First for .wasm & hashed chunks)
-│   ├── precache-list.js             # Auto-generated unified manifest across all www/modules/**
-│   └── modules/                     # Built lazy-loaded IIFE module bundles
-│       ├── nutro/                   # nutro-island.js, nutro-island.css, highs/highs.wasm
-│       ├── pchem/                   # pchem-island.js, pchem-island.css
-│       ├── orgo/                    # orgo-island.js, orgo-island.css
-│       └── lab-scan/                # lab-scan-island.js, lab-scan-island.css
-├── modules/                         # Source code for lazy-loaded chemistry islands
-│   ├── nutro/                       # Phase 1: React 19 + TS + scoped Tailwind v4 + HiGHS WASM
-│   ├── pchem/                       # Phase 2: Pure TypeScript + shared shell CSS variables
-│   ├── orgo/                        # Phase 3: Pure TypeScript + SVG + declarative JSON decks
-│   └── lab-scan/                    # Phase 4: Pure TypeScript + custom bundled ML Kit Android plugin
-├── agent/                           # Decoupled Colombo Playwright retail price scraper (Mon/Thu)
-├── scripts/
-│   └── generate-sw-manifest.mjs     # Unified SHA-256 SW precache manifest generator for www/modules/**
-├── android/                         # Capacitor 6 Android project (app.stoich.android)
-├── capacitor.config.json            # webDir: "www", server.androidScheme: "https"
-└── .github/workflows/
-    ├── deploy-pages.yml             # Push / dispatch / workflow_call -> build all modules -> Pages
-    ├── android-build.yml            # Build modules -> npx cap sync android -> Debug APK artifact
-    ├── release.yml                  # Tag v* -> build -> signed Stoich.apk -> GitHub Release
-    └── update_prices.yml            # Twice-weekly Colombo price scrape -> calls deploy-pages.yml
-```
-
-### Standardized Module Island Contract (`window.StoichModules[id]`)
-Every module in `modules/*` compiles to an IIFE bundle exposing:
-```ts
-interface StoichModuleIsland {
-  mount(container: HTMLElement, bridge: StoichHostBridge): void;
-  unmount(): void;
-  setSubRoute?(subRoute: string): void;
-  receiveTransfer?(payload: unknown): void;
-}
-```
-The shell provides `StoichHostBridge`:
-* `getModuleState(moduleId)` / `saveModuleState(moduleId, next)` / `subscribe(listener)`
-* `showToast(message)` / `onSubRouteChange(subRoute)`
-* Cross-module actions:
-  * `upsertProtocolHabits(rules[])` — Solver → Protocol deterministic rule upsert
-  * `appendToTodayLabNote(markdown)` — PChem & Lab Scan → Log Notes append
-  * `openModuleWithPayload(moduleId, subRoute, payload)` — Lab Scan → PChem handoff
-
-### Schema v2 Sync & Storage Architecture
-* **Supabase Isolation:** Reuses the existing Supabase project with a dedicated **`stoich_sync`** table (`user_id`, `state`, `updated_at`, RLS scoped to `auth.uid()`) and `stoich_v1` / `stoich_auth` / `stoich_sync_meta` localStorage keys.
-* **ColdStarter Backup Import:** JSON backup import accepts both Stoich Schema v2 and legacy ColdStarter Schema v2 exports (automatically migrating `state.nutro` → `state.modules.nutro`).
-* **Local-Only Heavy Data:** The 83-food Sri Lankan bioavailability dataset + prices live strictly in IndexedDB (`stoich_nutro_static_v1`, invalidated off `prices_latest.updated_at`), bundled IUPAC/pKa tables and Orgo decks compile into module chunks, and Lab Scanner photos are never persisted or synced.
-* **Synced User State (`state.modules`):**
-```json
-{
-  "version": 2,
-  "settings": {},
-  "habits": [],
-  "todos": [],
-  "routines": [],
-  "reminders": [],
-  "journal": {},
-  "modules": {
-    "nutro": {
-      "settings": {},
-      "customTargets": {},
-      "customConstraints": {},
-      "priceOverrides": {},
-      "savedPlans": []
-    },
-    "pchem": {
-      "pinnedCalcs": [],
-      "customConstants": {}
-    },
-    "orgo": {
-      "deckProgress": {},
-      "sm2Schedule": {}
-    },
-    "lab": {
-      "readings": []
-    }
-  }
-}
-```
-
-### 4-Tab Mobile Navigation (360px Viewport)
-1. **Solver** *(Default)* (`#solver`, `#solver/meals|ledger|saved|pola`) — NUTRO LK Bioavailability Optimizer.
-2. **Workbench** (`#workbench`, `#workbench/pchem|orgo|lab-scan`) — 3-card Hub with live status badges (pinned calcs count, Orgo SM-2 cards due today, today's lab readings) and a compact `← Workbench` header bar inside active tools.
-3. **Protocol** (`#protocol`) — Segmented sub-tabs **`[Habits | Tasks | Timers]`** preserving ColdStarter Habits, To-Dos (SmartTaskParser + Local Notifications), and Routines/Pomodoro timers.
-4. **Log** (`#log`) — Segmented sub-tabs **`[Notes | Readings | Score]`** combining Journal/Lab Notes, Lab Scanner Readings (with replicate stats & export), and Score/Momentum analytics. Sync status pill and Settings gear stay in the topbar.
+### Architectural Decisions Locked In
+1. **Cloudflare D1 + R2 Only:** Remove hardcoded Supabase URL/anon key (`www/sync.js`), strip `https://*.supabase.co` from `www/index.html` CSP, and wire the topbar sync pill & Settings exclusively to Cloudflare D1 + R2 (with local JSON backup/restore preserved).
+2. **Clean Graphite UI:** Remove the empty Icon/Emoji selector row from Habit and Routine modals in `www/app.js` to keep the graphite design minimal.
+3. **Strict R2 Cost & Abuse Protection:** Enforce constant-time `X-API-Key` auth, fail-closed CORS (`ALLOWED_ORIGIN` exact allowlist, `403` on disallowed `OPTIONS` preflights), optional `ALLOWED_USER_IDS` allowlist, magic-byte image verification (JPEG/PNG/WebP), idempotent `POST`/`DELETE`, conditional `GET` (`If-None-Match` → `304`), orphan R2 object cleanup on D1 failure, and per-user quotas (`200` active photos / `100 MB` max).
 
 ---
 
-## 3. Phased Implementation Plan
+### Phase 1 — Quick Wins & Critical Fixes
+*Goal: Fix broken UI bindings, silent `experimentId` sync loss, fail-closed CORS/R2/input security gaps, parser safety bugs, and shell/SW hygiene with zero breaking data migrations.*
 
-### Phase 0: Foundation, Repo Scaffold, Rebrand & Unified Shell
-**Goal:** Establish the standalone `stoich` monorepo, consolidate `agent/`, lock in the `window.StoichModules` contract and unified build/SW pipeline, and flip the UI hierarchy so chemistry leads.
+- [x] **Task 1.1 — Fix Broken PChem Bindings, Pin Replay & 360px Layout**
+  - **Files:** `modules/pchem/src/island.ts`
+  - **Approach:** Add `cmpQuery`, `ab.*`, `titr.*`, and `bl.*` to `setNestedField()`; add Enter-to-run on Compound Lookup / Formula / Equation inputs; add `acid_base`, `titration`, and `beer_lambert` replay cases to `loadPinnedCalculation()`; fix narrow-screen overflow on Compound Lookup stat cards and Beer-Lambert grid.
+  - **Risks:** None (backward-compatible with existing pinned calcs).
+  - **Verification:** `npm run test:pchem`, `npm run build:pchem`, 360px mobile check on Compound Lookup, Acid/Base, Titration, Beer-Lambert, and Pin replay.
 
-- [x] **Scaffold `stoich` & Drop Legacy iOS:** Fork clean working tree from ColdStarter v1.5.0, remove `ios/` and `ios-build.yml`, merge `Project_NUTRO/agent/` and `update_prices.yml` targeting `modules/nutro/data/prices_latest.json`.
-- [x] **Modularize Folders & Unified Build:** Move `nutro-module/` → `modules/nutro/` outputting to `www/modules/nutro/`, add root `npm run build` / `npm test` orchestration, and add root `scripts/generate-sw-manifest.mjs` generating `www/precache-list.js`.
-- [x] **Capacitor Android Rebrand:** Update `capacitor.config.json`, `android/app/build.gradle`, `strings.xml`, and `MainActivity.java` to `app.stoich.android` / `Stoich` (`versionCode 100`, `versionName "1.0.0"`), staying on Capacitor 6 + Java 17.
-- [x] **CI/CD Workflows:** Update `deploy-pages.yml` (add `workflow_call`), `android-build.yml`, `release.yml` (`Stoich.apk`), and `update_prices.yml` (chaining `deploy-pages.yml` on price diff).
-- [x] **Shell, Sync, SW & 4-Tab Nav:**
-  * Update `www/sync.js` (`stoich_sync`, `stoich_auth`, `stoich_sync_meta`) and `www/sw.js` (`stoich-v1-${BUILD_REV}`).
-  * Rebrand `www/index.html`, `www/manifest.json`, and Landing Page for **Stoich** (remove Ko-fi links, preserve smart gate).
-  * Unify `www/styles.css` and `modules/nutro/src/index.css` onto `#0B0D10` / `#14171C` / `#232832`.
-  * Refactor `www/app.js` for 4 tabs (`Solver`, `Workbench`, `Protocol [Habits|Tasks|Timers]`, `Log [Notes|Readings|Score]`), Schema v2 `state.modules.*` + `mergeStates`, ColdStarter JSON import migration, `window.StoichModules` loader, and `StoichHostBridge`.
-- [x] **NUTRO Module Contract Alignment:** Mount via `window.StoichModules.nutro`, resolve `./modules/nutro/highs/highs.wasm`, and invalidate `stoich_nutro_static_v1` IndexedDB off `prices_latest.updated_at`.
+- [x] **Task 1.2 — Harden Formula Parser, Equation Balancer & Note/OCR Regexes**
+  - **Files:** `modules/pchem/src/engine/formula.ts`, `modules/pchem/src/engine/balancer.ts`, `modules/pchem/src/engine/__tests__/pchem.test.ts`, `www/noteActions.js`, `modules/lab-scan/src/engine/parser.ts`
+  - **Approach:** Enforce `MAX_FORMULA_LEN = 256`, `MAX_BRACKET_DEPTH = 16`, `MAX_SEGMENTS = 12`, `MAX_ATOM_COUNT = 1e6`, and finite-value guards in `formula.ts`; fix `splitHydrateSegments()` for non-zero decimal subscripts (`Fe1.5O2`) while preserving `CuSO4.5H2O` / `CuSO4·5H2O`; cap `MAX_EQUATION_LEN = 512`, `MAX_SPECIES = 20`, `MAX_ELEMENTS = 25`, and `Number.MAX_SAFE_INTEGER` in `balancer.ts`; cap scanned text (`8000` chars / `200` lines) and eliminate nested `\s*(?:...|\s+)\s*` backtracking in `noteActions.js` and `lab-scan/src/engine/parser.ts`.
+  - **Risks:** Pathological inputs return clean validation errors instead of hanging or crashing.
+  - **Verification:** Add adversarial unit tests (deep nesting, numeric overflow, decimal subscripts, whitespace bombs) and run `npm test`.
 
-**Exit Criteria:** Clean `main` branch in `stoich`; passing Vitest + Python normalizer unit tests; green `npm run build` and `npx cap sync android`; `highs.wasm` solves offline on both GitHub Pages and Capacitor APK; `deploy-pages.yml` and `android-build.yml` green.
+- [x] **Task 1.3 — Backend Security, Fail-Closed CORS, Magic-Byte & R2 Cost Guardrails + `experimentId` Sync**
+  - **Files:** `backend/src/index.ts`, `backend/src/schemas.ts`, `backend/wrangler.toml`, `backend/package.json`, `www/d1Sync.js`
+  - **Approach:** Make `resolveAllowedOrigin()` null-safe and reject `*`; fail-closed `403` + `Vary: Origin` on disallowed `OPTIONS` preflights; expose `ETag` in CORS; verify magic bytes (JPEG/PNG/WebP) on `POST /api/scans`; add `Content-Security-Policy: default-src 'none'; sandbox` on `GET /api/scans/:id`; enforce `q <= 120`, `category <= 64`, sync batch `<= 256 KB`, per-entry `payload_json <= 32 KB`; add optional `ALLOWED_USER_IDS` allowlist; enforce R2 per-user quota (`200` active photos / `100 MB`), orphan rollback on D1 error, idempotent `POST` (`existing.updated_at >= now`) & `DELETE`, and `If-None-Match` → `304`; cache `/api/health` D1 probe for 15 s; add optional `experimentId` to `PchemPinnedCalcPayloadSchema`, `LabReadingPayloadSchema`, and `www/d1Sync.js`; fix `db:reset:local` to drop all 6 tables.
+  - **Risks:** Spoofed MIME uploads now return `415`; existing D1 rows without `experimentId` remain valid.
+  - **Verification:** `npm --prefix backend run cf-typegen && npm --prefix backend run typecheck`; local `wrangler dev --local` tests for `OPTIONS` (`403` vs `204`), `401` auth, `415` fake JPEG, `201` real JPEG, `304` `If-None-Match`, idempotent `DELETE`, and `experimentId` round-trip.
 
----
-
-### Phase 1: NUTRO LK v1.0 (Portfolio Launch)
-**Goal:** Ship a polished, chemistry-first `v1.0.0` release communicating biochemical modeling and local-first systems engineering to technical reviewers.
-
-- [x] **Interactive Bioavailability Status Strip:** Add 4 compact live pills above the generated meal plan (`Fe Synergy`, `Fat-Gated Vit A`, `Dairy Split`, `Retinol Safety`) with green/amber/muted states. Tapping any pill expands an inline biochemical breakdown card displaying exact live solve numbers (e.g., `+mg` bonus absorbed iron from raw *dehi*, fat grams per carotenoid meal, dairy slot placement, retinol µg vs `3,000 µg` cap).
-- [x] **Solver-to-Protocol Bridge (`Save to Protocol`):** Add a quick confirmation modal pre-checking applicable rules derived from the current solve (`nutro_rule_tea`, `nutro_rule_soak`, `nutro_rule_dairy_split`, `nutro_rule_b12`, `nutro_rule_lime`) and upserting them into **Protocol → Habits** by deterministic IDs so re-saving updates rather than duplicates.
-- [x] **Chemistry-First README & Signed `v1.0.0` Release Prep:** Author `README.md` with biochemical constraint math, local-first architecture diagram, live GitHub Pages link, Supabase `stoich_sync` SQL setup, and `CHANGELOG.md` `v1.0.0` release notes (ready for signed `v1.0.0` tag publish).
-
-**Exit Criteria:** Live GitHub Pages demo and signed `v1.0.0` GitHub Release linked on portfolio; all Vitest engine and bridge tests passing.
+- [x] **Task 1.4 — Strip Supabase, Clean Graphite Modals, Routing Parity & SW Manifest Fix**
+  - **Files:** `www/index.html`, `www/app.js`, `www/styles.css`, `www/sw.js`, `www/sync.js` (removed), `scripts/generate-sw-manifest.mjs`, `modules/orgo/src/orgo.css`
+  - **Approach:** Remove `www/sync.js`, strip hardcoded Supabase URL/anon key and `https://*.supabase.co` from CSP, and wire `#sync-status-pill` + landing CTAs directly to Cloudflare D1 + R2 Settings / local workbench; remove the empty Icon/Emoji row from Habit and Routine modals; fix `#log/runs` (`dossier`) in `parseAppHash`, `navigateToTab`, `updateHeader`, and `NAV_SWITCHER_MENUS`; fix `addProtocolTask()` missing `createdAt`/`starred`/`tags`; mask `#d1-api-key` input value in Settings DOM; validate `thumbDataUrl` prefixes before rendering `<img>`; hash all `www/` shell assets in `scripts/generate-sw-manifest.mjs`; add responsive `@media (max-width: 480px)` rule to `.og-mode-bar`.
+  - **Risks:** Removes legacy Supabase sync completely; local data and JSON backup/restore remain untouched. SW cache rotates cleanly on next online visit.
+  - **Verification:** `npm run build`, `node --check www/app.js www/d1Sync.js www/sw.js`, verify zero `supabase` references in `www/`, verify `#log/runs`, Habit/Routine modals, and Settings masked key.
 
 ---
 
-### Phase 2: Physical Chemistry Calculators (`modules/pchem/`)
-**Goal:** Deliver a fast, zero-bloat pure TypeScript utility suite for lab prep and coursework.
+### Phase 2 — Core Optimization & Sync Architecture
+*Goal: Eliminate IndexedDB memory bloat, minimize D1/R2 latency and read/write counts, unify module storage/sync contracts, and eliminate main-thread & DOM teardown jank.*
 
-- [x] **Formula Parser & Stoichiometry Engine:**
-  * Bundle 118-element IUPAC standard atomic weights JSON (~4 KB).
-  * Parse nested parentheses, hydrates (`CuSO4·5H2O`), and coordination brackets (`[Co(NH3)6]Cl3`).
-  * Auto-balance chemical equations via exact rational Gaussian elimination, feeding directly into limiting reagent, theoretical yield, and percent yield calculations.
-- [x] **Solutions & Acid-Base Suite:**
-  * Solve-for-any-missing-variable inputs with inline unit selectors (`mL`/`L`, `mg`/`g`, `mM`/`M`, `°C`/`K`, `J`/`kJ`) for dilution ($C_1V_1 = C_2V_2$), molarity, molality, and ppm/ppb.
-  * Buffer pH via Henderson-Hasselbalch with a bundled offline pKa table (Acetate, Phosphate pKa1/2/3, Tris, Citrate, HEPES, NH₄⁺) and a live validity warning when $[\text{A}^-]/[\text{HA}]$ falls outside `0.1–10`.
-- [x] **Thermodynamics & Kinetics Suite:**
-  * Solve-for-any-variable Gibbs free energy ($\Delta G = \Delta H - T\Delta S$, auto-normalizing `kJ/mol` vs `J/(mol·K)`, computing crossover temperature $T_{\text{eq}}$ and spontaneity quadrant) and equilibrium constant ($\Delta G^\circ = -RT\ln K$).
-  * Solve-for-any-variable 0th, 1st, and 2nd-order integrated rate laws + half-life ($t_{1/2}$) with a lightweight inline SVG decay curve + two-point Arrhenius activation energy ($E_a$).
-- [x] **Sync & Cross-Module Integration (`state.modules.pchem`):**
-  * `pinnedCalcs[]`: Replayable named snapshots (with `updatedAt` / `deletedAt` tombstones) that reopen live into the calculator on tap, plus one-tap **Log to Notes**.
-  * `customConstants{}`: User reagent presets (formula/MW, stock M, custom pKa) surfaced in calculator quick-picks.
-  * Implement `receiveTransfer(payload)` so Phase 4's **Send to PChem** pre-fills mass/pH/concentration inputs directly.
+- [x] **Task 2.1 — IndexedDB v2 Split (`photo_meta` / `photo_blobs` / `compounds_cache`) & Batched Writes**
+  - **Files:** `www/idbStore.js` (new), `www/d1Sync.js`, `www/index.html`, `www/sw.js`
+  - **Approach:** Upgrade IndexedDB to v2 splitting lightweight `photo_meta` (indexed by `[targetType, targetId]`, `updatedAt`, `uploaded`) from lazy-loaded `photo_blobs`, migrating existing v1 records losslessly inside `onupgradeneeded`; batch pulled photo writes in one `readwrite` transaction; migrate `stoich_compounds_cache_v1` off `localStorage` into IDB `compounds_cache` (500-entry LRU) pre-seeded with 12 core lab compounds for instant offline cold-start lookup.
+  - **Risks:** IDB v1 → v2 migration must preserve every existing local blob and metadata record.
+  - **Verification:** Verified `www/idbStore.js` syntax, v1→v2 lossless cursor migration, batched `putPhotoMetaBatch()`, lazy blob reads, and 12-compound pre-seeded offline LRU cache.
 
-**Exit Criteria:** 100% offline pure-TS module (`www/modules/pchem/`) with comprehensive Vitest suite covering nested/hydrate parsing, rational equation balancing, unit conversions, edge cases, and Schema v2 merge behavior.
+- [x] **Task 2.2 — Worker Smart Placement, Keyset Delta Sync & Covering D1 Indexes**
+  - **Files:** `backend/wrangler.toml`, `backend/schema.sql`, `backend/migrations/0004_sync_indexes.sql` (new), `backend/src/index.ts`
+  - **Approach:** Enable `[placement] mode = "smart"` near APAC D1 + R2; add covering indexes `(user_id, updated_at, id)` on `module_entries`; replace `LIKE ? ESCAPE '\'` in `/api/compounds` and `/api/foods` with B-tree range seeks (`col >= ? AND col < ?`) + `Cache-Control: private, max-age=300`; add composite keyset cursor `(since_ts, since_id)` and combined `GET /api/sync/delta` backed by a single `DB.batch([...])`.
+  - **Risks:** Additive migration only; legacy `?since=&offset=` query parameters remain backward-compatible.
+  - **Verification:** Verified via `npm --prefix backend test` (`EXPLAIN QUERY PLAN` confirms `idx_compounds_iupac` and `idx_entries_sync_v2` with zero `USE TEMP B-TREE`, plus `/api/sync/delta` keyset tie-breaking returning 0 duplicates).
 
----
+- [x] **Task 2.3 — Declarative Module Storage/Sync Contract & Debounced Shell Persistence**
+  - **Files:** `www/storageContract.js` (new), `www/d1Sync.js`, `www/app.js`, `www/index.html`, `www/sw.js`
+  - **Approach:** Centralize module/entity descriptors (`pchem`, `orgo`, `lab-scan`, `nutro`, `shell`) for merge and D1 serialization; adopt `GET /api/sync/delta` with automatic fallback to legacy 3-route pull, keyset cursors (eliminating 1 ms re-fetches), 30 s `visibilitychange` cooldown when clean, and `AbortSignal.timeout(15000/30000)`; debounce **Log → Notes** `saveState` (400 ms + flush on `blur`/`pagehide`/`visibilitychange`) and skip `syncNativeReminders()` on non-reminder edits.
+  - **Risks:** Scalar cursor metadata upgrades transparently to `{ ts, id: "" }`.
+  - **Verification:** Verified via `tests/shell_contract.test.mjs` (`6/6` passing) and `backend/scripts/smoke-test.mjs` (clean delta sync returns 0 rows).
 
-### Phase 3: Organic Mechanism Trainer (`modules/orgo/`)
-**Goal:** Build an interactive, 60 fps mobile-friendly curved-arrow reaction trainer backed by declarative JSON decks.
-
-- [x] **Declarative JSON Graph Schema & Build Validator:**
-  * Pre-authored normalized `360×240` SVG coordinates per reaction step with explicit addressable IDs for **atoms**, **bonds** (including `wedge`/`dash` stereochemistry), **lone pairs**, and **dashed forming-bond guides** (`order: 0, dashed: true`).
-  * Per-step pedagogy metadata: short step prompt, progressive `hints[]` (e.g., Hint 1/3), curated `commonMistakes[]` feedback rules, post-check mechanistic explanation, and optional final stereochemistry/regiochemistry outcome prompt.
-  * Build-time Vitest validator verifying electron conservation, formal charges, valence limits, coordinate bounds, and arrow endpoint IDs across every deck.
-- [x] **Touch-Friendly SVG Curved-Arrow Canvas:**
-  * Tap-source → tap-target with ≥40px invisible hit targets on atoms/lone-pairs, bond midpoints, and dashed forming-bond guides.
-  * Support both **2e⁻ full-head (`→`)** and **1e⁻ fish-hook (`⇀`)** arrows with live Bézier preview, human-readable drawn-arrows list (e.g., *"lone pair on N5 → new bond C2–N5"*), Undo/Clear controls, and an explicit **Check Step** button.
-- [x] **3 Study Modes & Starter Decks (~20 Reactions):**
-  * **Watch:** Animated step-by-step playback (never alters SM-2).
-  * **Practice:** Interactive arrow drawing showing expected arrow count, progressive hints, and tailored `commonMistakes[]` feedback.
-  * **Exam:** Timed recall with arrow count and hints hidden.
-  * Ship 3–4 canonical reactions per deck across $S_N1$, $S_N2$, $E1$, $E2$, Electrophilic Addition, and Electrophilic Aromatic Substitution (EAS).
-- [x] **SM-2 Spaced Repetition & Sync (`state.modules.orgo`):**
-  * Auto-grade SM-2 quality (`0–5`) from mistake count, hint usage, first-try mastery, and Exam timer (with optional manual Again/Hard/Good/Easy override).
-  * Sync `sm2Schedule` via per-card LWW (`updatedAt`) and `deckProgress` mastery counters via monotonic `Math.max` merge.
-
-**Exit Criteria:** Smooth 60 fps SVG interaction on 360px mobile; all ~20 JSON decks pass build-time chemistry validation; SM-2 schedules persist offline and merge deterministically across devices.
+- [x] **Task 2.4 — Targeted DOM Updates in PChem & Lab Scanner**
+  - **Files:** `modules/pchem/src/island.ts`, `modules/lab-scan/src/island.ts`
+  - **Approach:** Patch Compound Lookup results in-place (`patchCompoundResultsDom()` / `#pc-cmp-results`) inside `#pchem-root`; re-attach `mediaStream` to `#ls-video` across Lab Scanner re-renders so photo sync/filter updates never black out the live camera viewfinder.
+  - **Risks:** None (internal rendering refactor).
+  - **Verification:** `npm run test:pchem`, `npm run test:lab-scan`, and `npm run build` green.
 
 ---
 
-### Phase 4: On-Device Lab Reading Scanner (`modules/lab-scan/`)
-**Goal:** Capture digital lab instrument displays 100% offline on Android and feed clean numerical readings directly into Log and PChem.
+### Phase 3 — Integrated Features & Hardening
+*Goal: Connect cross-module workflows, surface sync/R2 diagnostics clearly, and establish automated backend + contract verification.*
 
-- [x] **Bundled Offline Android OCR Plugin:**
-  * Author a lean custom Capacitor 6 Android plugin (`LabOcrPlugin.java`) wrapping **bundled** `com.google.mlkit:text-recognition` (zero Play Services model download, ~5 MB APK delta).
-  * Live camera viewfinder with centered ROI crop box + 7-segment LCD sanitizer (`O→0`, `l/I→1`, `S→5`, `B→8`) + unit-aware regex parser (`g`, `mg`, `pH`, `mV`, `Abs`, `nm`, `°C`).
-  * Clean manual-entry fallback on Web PWA.
-- [x] **Reading Confirmation, Sessions & Replicate Stats (`state.modules.lab`):**
-  * Tap-to-confirm overlay tagging optional Experiment/Session label, `sampleLabel`, `instrumentType`, `value`, `unit`, optional `wavelengthNm`/`tempC`, `source: "ocr" | "manual"`, `timestamp`, `updatedAt`, and `deletedAt` tombstones (never syncing raw photos).
-  * Display in **Log → Readings** grouped by Experiment/Session with inline replicate statistics ($n$, mean ± SD, %RSD) per group/unit.
-- [x] **Cross-Module Bridge & Exports:**
-  * One-tap **Send to PChem** pre-filling a balance mass or pH reading into `modules/pchem/`.
-  * Scoped exports (by Experiment/Session or Date Range): **Copy-to-Clipboard**, **File Export** (`.csv` and `.md` via Web Blob download / Android Capacitor FileProvider Share), and one-tap **Insert Table into Today's Lab Note** appending Markdown directly into **Log → Notes**.
+- [x] **Task 3.1 — R2 Vault Diagnostics, Error Visibility & Deterministic Conflict Notices**
+  - **Files:** `www/app.js`, `www/d1Sync.js`, `www/styles.css`
+  - **Approach:** Surface `lastPhotoError` and per-photo `syncError` badges (no silent catch in `syncScanPhotos`), add R2 Vault status strip in Settings (`synced / pending / failed`, local IDB size, Worker R2 binding state, **Retry photos** button), and trigger targeted pull + `onConflictMerged` toast when LWW push reports `skipped > 0`.
+  - **Risks:** None.
+  - **Verification:** Verified `getVaultStats()`, `retryFailedPhotos()`, per-photo `syncError` in lightbox, and `onConflictMerged` callback wiring.
 
-**Exit Criteria:** Reliable offline capture of analytical balance/pH meter/spectrophotometer displays on Android; instant CSV/Markdown/Lab Note export and PChem handoff; passing unit tests for 7-segment sanitization, regex parsing, and replicate statistics.
+- [x] **Task 3.2 — Cross-Module Workflows (Active Run Context, Compound Presets, Photo Dossier Reports, Deep Links)**
+  - **Files:** `www/app.js`, `modules/pchem/src/island.ts`, `modules/lab-scan/src/island.ts`
+  - **Approach:** Honor `subRoute` in `openModuleWithPayload()` and reuse already-mounted islands via `setSubRoute()`/`receiveTransfer()`; add **+ Preset** on PChem Compound Lookup results; show active-run pill inside PChem & Lab Scanner; upgrade Printable Report (`.html`) to render structured HTML tables + attached local/R2 photo thumbnails; warn with explicit toast when Lab Scanner batch Titration/Beer-Lambert handoffs fall back to index-based axes.
+  - **Risks:** None.
+  - **Verification:** Verified island builds, contract round-trip (`experimentId`), and shell syntax checks.
+
+- [x] **Task 3.3 — Automated Backend & Full-Stack Verification Suite**
+  - **Files:** `backend/scripts/smoke-test.mjs` (new), `tests/shell_contract.test.mjs` (new), `backend/package.json`, `package.json`, `.github/workflows/deploy-pages.yml`
+  - **Approach:** Added end-to-end backend Worker + D1 + R2 integration smoke test (`npm --prefix backend test` covering `EXPLAIN QUERY PLAN`, CORS fail-closed `403`/`204`, auth `401`, magic-byte `415`, idempotent upload/delete, `304` `If-None-Match`, `/api/sync/delta` keyset pagination, and `experimentId` round-trip) plus `node:test` shell/contract tests (`npm run test:shell`, already invoked by CI via `npm test`).
+  - **Risks:** Zero extra dev dependencies required (uses native `node:test` and `wrangler dev --local`).
+  - **Verification:** `npm test` (`37/37`), `npm --prefix backend test` (PASSED), `npm --prefix backend run typecheck` (0 errors), `wrangler deploy --dry-run` (OK), `npm run build` (`rev 22bcf99a69`), `npm run cap:sync` (OK).
 
 ---
 
-## 4. Engineering Guardrails (Non-Negotiable)
-
-1. **100% Offline-First:** Zero runtime CDN dependencies (no remote fonts, no remote WASM, no analytics scripts, no online ML Kit downloads). Every asset must be precached by `sw.js` or bundled inside `www/` / APK.
-2. **Relative Paths Only:** Always use `./` paths and Vite `base: './'` so the identical build runs on `github.io/<repo>/`, custom domains, and Capacitor's `https://localhost`.
-3. **Single-Threaded WASM:** Never introduce `SharedArrayBuffer` or COOP/COEP header requirements (GitHub Pages does not support custom HTTP response headers).
-4. **Hash Routing Only:** Never use `history.pushState` root-path routing; always ignore Supabase auth callback hashes (`access_token=`, `error=`).
-5. **Strict CSP Hygiene:** Maintain strict `index.html` CSP (`default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:`).
+## Completed Foundation History (`v1.0.0` – `v1.1.1`)
+- **Phases 0–4 (`v1.0.0`):** Standalone offline-first Stoich monorepo, Capacitor 6 Android (`app.stoich.android`), local IBM Plex WOFF2 typography, Physical Chemistry island (118 elements, BigInt RREF balancer, solutions, thermodynamics, kinetics), Organic Mechanisms island (6 decks / 20 mechanisms / SVG arrows / SM-2), Lab Reading Scanner island (bundled offline ML Kit OCR + 7-segment sanitizer + replicate stats).
+- **Connected Workbench & Cloudflare D1 + R2 (`v1.1.0` – `v1.1.1`):** Live Note Action Chips (`www/noteActions.js`), Experiment Runs / Lab Dossier (`Log → Runs`), Cloudflare Workers + D1 (`module_entries`, `shell_entries`, `compounds`, `food_items`) + R2 Photo Vault (`scan_photos`, `stoich-scans`), bench timer presets, and stuck blur backdrop fix. Standalone **NUTRO LK** hosted at `/nutro/`.

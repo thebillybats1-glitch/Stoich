@@ -584,6 +584,32 @@ function loadPinnedCalculation(pin: PinnedCalc): void {
       timeUnit: (u.timeUnit as TimeUnit) || 'min',
     };
     runKinetics();
+  } else if (pin.calcType === 'acid_base') {
+    ui.tab = 'solutions';
+    ui.ab = {
+      mode: (['strong_acid', 'strong_base', 'weak_acid', 'weak_base'].includes(String(inp.mode))
+        ? String(inp.mode)
+        : 'weak_acid') as AcidBaseMode,
+      concM: String(inp.concM ?? ''),
+      pKa: String(inp.pKa ?? ''),
+      tempC: String(inp.tempC ?? '25'),
+    };
+    runAcidBase();
+  } else if (pin.calcType === 'titration') {
+    ui.tab = 'solutions';
+    ui.titr = {
+      rawText: String(inp.rawText ?? ''),
+    };
+    runTitration();
+  } else if (pin.calcType === 'beer_lambert') {
+    ui.tab = 'solutions';
+    ui.bl = {
+      rawText: String(inp.rawText ?? ''),
+      concUnit: String(u.concUnit ?? inp.concUnit ?? 'mM'),
+      wavelengthNm: String(inp.wavelengthNm ?? ''),
+      unknownAbs: String(inp.unknownAbs ?? ''),
+    };
+    runBeerLambert();
   } else if (pin.calcType === 'arrhenius') {
     ui.tab = 'thermo';
     ui.arr = {
@@ -840,32 +866,129 @@ function runBeerLambert(): void {
   }
 }
 
+function renderCompoundResultsInner(): string {
+  return `
+    ${ui.cmpError ? `<div class="pc-hint" style="color:var(--text-sec)">${esc(ui.cmpError)}</div>` : ''}
+    ${ui.cmpResults.length > 0 ? `
+      <div style="display:grid;gap:8px;margin-top:8px">
+        ${ui.cmpResults.slice(0, 6).map((c, idx) => `
+          <div class="pc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="min-width:0;flex:1 1 180px">
+              <div class="pc-stat-val" style="font-size:13px;overflow-wrap:anywhere">${esc(c.iupac_name)} (${esc(c.formula)})</div>
+              <div class="pc-stat-lbl" style="overflow-wrap:anywhere">CAS ${esc(c.cas_number)} · MW ${c.molar_mass} g/mol${c.pka !== null ? ` · pKa ${c.pka}` : ''}${c.thermo?.dHf_kJ_mol !== undefined ? ` · ΔHf° ${c.thermo.dHf_kJ_mol} kJ/mol` : ''}</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-mw" data-idx="${idx}">Use MW</button>
+              ${c.pka !== null ? `<button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-pka" data-idx="${idx}">Use pKa</button>` : ''}
+              ${c.thermo?.dHf_kJ_mol !== undefined ? `<button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-dhf" data-idx="${idx}">Use ΔHf°</button>` : ''}
+              <button type="button" class="pc-btn pc-btn--sm" data-action="save-cmp-preset" data-idx="${idx}">+ Preset</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+function patchCompoundResultsDom(): void {
+  const host = activeContainer?.querySelector<HTMLElement>('#pc-cmp-results');
+  const btn = activeContainer?.querySelector<HTMLButtonElement>('#pc-cmp-btn');
+  if (btn) {
+    btn.disabled = ui.cmpBusy;
+    btn.textContent = ui.cmpBusy ? 'Searching…' : 'Lookup';
+  }
+  if (!host) {
+    render();
+    return;
+  }
+  host.innerHTML = renderCompoundResultsInner();
+  host.querySelectorAll<HTMLElement>('[data-action]').forEach((el) => {
+    el.addEventListener('click', () => handleCompoundAction(el.dataset.action || '', Number(el.dataset.idx)));
+  });
+}
+
+function handleCompoundAction(action: string, idx: number): void {
+  const c = ui.cmpResults[idx];
+  if (!c) return;
+  if (action === 'apply-cmp-mw') {
+    ui.formulaInput = c.formula;
+    ui.mol.formula = c.formula;
+    ui.mol.molarMass = String(c.molar_mass);
+    runFormula();
+    activeBridge?.showToast?.(`Loaded ${c.formula} (${c.molar_mass} g/mol)`);
+    render();
+  } else if (action === 'apply-cmp-pka' && c.pka !== null) {
+    ui.buf.pKa = String(c.pka);
+    ui.ab.pKa = String(c.pka);
+    ui.tab = 'solutions';
+    activeBridge?.showToast?.(`Loaded ${c.iupac_name} pKa ${c.pka}`);
+    render();
+  } else if (action === 'apply-cmp-dhf' && c.thermo?.dHf_kJ_mol !== undefined) {
+    ui.gibbs.dH = String(c.thermo.dHf_kJ_mol);
+    ui.gibbs.dHUnit = 'kJ/mol';
+    ui.tab = 'thermo';
+    activeBridge?.showToast?.(`Loaded ΔHf° = ${c.thermo.dHf_kJ_mol} kJ/mol`);
+    render();
+  } else if (action === 'save-cmp-preset') {
+    const now = Date.now();
+    const mwId = `rc_${c.id}_mw`;
+    const nextConsts: Record<string, CustomConstant> = {
+      ...(syncedState.customConstants || {}),
+      [mwId]: {
+        id: mwId,
+        name: c.iupac_name,
+        kind: 'reagent_mw',
+        formula: c.formula,
+        value: Number(c.molar_mass),
+        unit: 'g/mol',
+        updatedAt: now,
+        deletedAt: null,
+      },
+    };
+    if (c.pka !== null && Number.isFinite(c.pka)) {
+      const pkaId = `rc_${c.id}_pka`;
+      nextConsts[pkaId] = {
+        id: pkaId,
+        name: `${c.iupac_name} pKa`,
+        kind: 'buffer_pka',
+        formula: c.formula,
+        value: Number(c.pka),
+        unit: 'pKa',
+        updatedAt: now,
+        deletedAt: null,
+      };
+    }
+    commitSynced((prev) => ({ ...prev, customConstants: nextConsts }));
+    activeBridge?.showToast?.(`Saved "${c.iupac_name}" to offline presets`);
+  }
+}
+
 async function runCompoundLookup(): Promise<void> {
   if (!activeBridge?.lookupCompounds) {
-    ui.cmpError = 'Configure Cloudflare D1 Sync in Settings to search compounds.';
-    render();
+    ui.cmpError = 'Compound cache unavailable.';
+    patchCompoundResultsDom();
     return;
   }
   const q = ui.cmpQuery.trim();
   if (!q) {
     ui.cmpError = 'Enter a formula (H2SO4), CAS (64-17-5), or IUPAC prefix (eth).';
-    render();
+    patchCompoundResultsDom();
     return;
   }
   ui.cmpBusy = true;
   ui.cmpError = null;
-  render();
+  patchCompoundResultsDom();
   try {
     ui.cmpResults = await activeBridge.lookupCompounds(q);
     if (ui.cmpResults.length === 0) {
-      ui.cmpError = `No D1 compounds matched "${q}".`;
+      ui.cmpError = `No compounds matched "${q}" in D1 or offline cache.`;
     }
   } catch (err) {
     ui.cmpResults = [];
     ui.cmpError = err instanceof Error ? err.message : 'Compound lookup failed';
   } finally {
     ui.cmpBusy = false;
-    render();
+    patchCompoundResultsDom();
   }
 }
 
@@ -1014,30 +1137,13 @@ function renderStoichTab(): string {
     <section class="pc-card">
       <div class="pc-card-head">
         <h3 class="pc-card-title">Compound Lookup (D1 + Offline Cache)</h3>
-        <span class="pc-formula-tag">MW · pKa · ΔHf°</span>
+        <span class="pc-formula-tag">${typeof navigator !== 'undefined' && !navigator.onLine ? 'Offline cache' : 'MW · pKa · ΔHf°'}</span>
       </div>
       <div class="pc-input-group">
-        <input class="pc-input" data-bind="cmpQuery" aria-label="Search D1 compound by formula, CAS, or name" value="${esc(ui.cmpQuery)}" placeholder="H2SO4, 64-17-5, or eth" />
-        <button type="button" class="pc-btn pc-btn--primary" data-action="run-cmp-lookup" ${ui.cmpBusy ? 'disabled' : ''}>${ui.cmpBusy ? 'Searching…' : 'Lookup'}</button>
+        <input class="pc-input" data-bind="cmpQuery" aria-label="Search compound by formula, CAS, or name" value="${esc(ui.cmpQuery)}" placeholder="H2SO4, 64-17-5, or eth" />
+        <button type="button" id="pc-cmp-btn" class="pc-btn pc-btn--primary" data-action="run-cmp-lookup" ${ui.cmpBusy ? 'disabled' : ''}>${ui.cmpBusy ? 'Searching…' : 'Lookup'}</button>
       </div>
-      ${ui.cmpError ? `<div class="pc-hint" style="color:var(--text-sec)">${esc(ui.cmpError)}</div>` : ''}
-      ${ui.cmpResults.length > 0 ? `
-        <div style="display:grid;gap:8px;margin-top:8px">
-          ${ui.cmpResults.slice(0, 6).map((c, idx) => `
-            <div class="pc-stat" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <div>
-                <div class="pc-stat-val" style="font-size:13px">${esc(c.iupac_name)} (${esc(c.formula)})</div>
-                <div class="pc-stat-lbl">CAS ${esc(c.cas_number)} · MW ${c.molar_mass} g/mol${c.pka !== null ? ` · pKa ${c.pka}` : ''}${c.thermo?.dHf_kJ_mol !== undefined ? ` · ΔHf° ${c.thermo.dHf_kJ_mol} kJ/mol` : ''}</div>
-              </div>
-              <div style="display:flex;gap:6px">
-                <button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-mw" data-idx="${idx}">Use MW</button>
-                ${c.pka !== null ? `<button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-pka" data-idx="${idx}">Use pKa</button>` : ''}
-                ${c.thermo?.dHf_kJ_mol !== undefined ? `<button type="button" class="pc-btn pc-btn--sm" data-action="apply-cmp-dhf" data-idx="${idx}">Use ΔHf°</button>` : ''}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      ` : ''}
+      <div id="pc-cmp-results">${renderCompoundResultsInner()}</div>
     </section>
 
     <section class="pc-card">
@@ -1493,7 +1599,7 @@ function renderSolutionsTab(): string {
       </div>
       <div class="pc-field">
         <label class="pc-label">Standards (conc, Abs per line) · Unit</label>
-        <div style="display:grid;grid-template-columns:1fr 82px;gap:8px;align-items:start">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:8px;align-items:start">
           <textarea class="pc-input" data-bind="bl.rawText" rows="4" style="min-height:84px;padding:8px 10px;resize:vertical;font-family:var(--font-mono);font-size:12px">${esc(ui.bl.rawText)}</textarea>
           <select class="pc-select" data-bind="bl.concUnit">${renderOptions(['uM', 'mM', 'M'], ui.bl.concUnit)}</select>
         </div>
@@ -1828,7 +1934,8 @@ function renderPinnedTab(): string {
 }
 
 function setNestedField(path: string, value: string): void {
-  if (path === 'formulaInput') ui.formulaInput = value;
+  if (path === 'cmpQuery') ui.cmpQuery = value;
+  else if (path === 'formulaInput') ui.formulaInput = value;
   else if (path === 'eqInput') ui.eqInput = value;
   else if (path === 'targetProductIdx') ui.targetProductIdx = Number(value) || 0;
   else if (path === 'actualYieldAmount') ui.actualYieldAmount = value;
@@ -1840,7 +1947,15 @@ function setNestedField(path: string, value: string): void {
   else if (path.startsWith('dil.')) (ui.dil as Record<string, string>)[path.slice(4)] = value;
   else if (path.startsWith('mol.')) (ui.mol as Record<string, string>)[path.slice(4)] = value;
   else if (path.startsWith('buf.')) (ui.buf as Record<string, string>)[path.slice(4)] = value;
-  else if (path.startsWith('gibbs.')) (ui.gibbs as Record<string, string>)[path.slice(6)] = value;
+  else if (path.startsWith('ab.')) {
+    const k = path.slice(3);
+    if (k === 'mode') ui.ab.mode = value as AcidBaseMode;
+    else (ui.ab as Record<string, string>)[k] = value;
+  } else if (path.startsWith('titr.')) {
+    (ui.titr as Record<string, string>)[path.slice(5)] = value;
+  } else if (path.startsWith('bl.')) {
+    (ui.bl as Record<string, string>)[path.slice(3)] = value;
+  } else if (path.startsWith('gibbs.')) (ui.gibbs as Record<string, string>)[path.slice(6)] = value;
   else if (path.startsWith('eqK.')) (ui.eqK as Record<string, string>)[path.slice(4)] = value;
   else if (path.startsWith('kin.')) {
     const k = path.slice(4);
@@ -1854,6 +1969,7 @@ function setNestedField(path: string, value: string): void {
 function render(): void {
   if (!activeContainer) return;
   const pinCount = getActivePins().length;
+  const activeExp = activeBridge?.getActiveExperiment?.() ?? null;
   let body = '';
   if (ui.tab === 'stoich') body = renderStoichTab();
   else if (ui.tab === 'solutions') body = renderSolutionsTab();
@@ -1862,6 +1978,11 @@ function render(): void {
 
   activeContainer.innerHTML = `
     <div id="pchem-root">
+      ${
+        activeExp
+          ? `<div class="pc-hint" style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border)"><span class="pc-badge">Active run</span><span style="color:var(--text);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(activeExp.title)}</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted)">Pins auto-link</span></div>`
+          : ''
+      }
       ${
         ui.transferNote
           ? `<div class="pc-transfer-banner"><span>From Lab Scanner: ${esc(ui.transferNote)}</span><button type="button" class="pc-btn pc-btn--sm" data-action="dismiss-transfer">Dismiss</button></div>`
@@ -1935,6 +2056,23 @@ function bindEvents(root: HTMLElement): void {
     el.addEventListener(evt, () => {
       setNestedField(el.dataset.bind!, el.value);
     });
+    if (el.tagName === 'INPUT') {
+      const bindPath = el.dataset.bind;
+      if (bindPath === 'cmpQuery' || bindPath === 'formulaInput' || bindPath === 'eqInput') {
+        el.addEventListener('keydown', (e) => {
+          if ((e as KeyboardEvent).key !== 'Enter') return;
+          e.preventDefault();
+          if (bindPath === 'cmpQuery') void runCompoundLookup();
+          else if (bindPath === 'formulaInput') {
+            runFormula();
+            render();
+          } else if (bindPath === 'eqInput') {
+            runBalance();
+            render();
+          }
+        });
+      }
+    }
   });
 
   root.querySelector<HTMLSelectElement>('[data-action="pick-lab-yield"]')?.addEventListener('change', (e) => {
@@ -2192,34 +2330,13 @@ function bindEvents(root: HTMLElement): void {
         );
       } else if (action === 'run-cmp-lookup') {
         void runCompoundLookup();
-      } else if (action === 'apply-cmp-mw') {
-        const c = ui.cmpResults[Number(el.dataset.idx)];
-        if (c) {
-          ui.formulaInput = c.formula;
-          ui.mol.formula = c.formula;
-          ui.mol.molarMass = String(c.molar_mass);
-          runFormula();
-          activeBridge?.showToast?.(`Loaded ${c.formula} (${c.molar_mass} g/mol)`);
-          render();
-        }
-      } else if (action === 'apply-cmp-pka') {
-        const c = ui.cmpResults[Number(el.dataset.idx)];
-        if (c && c.pka !== null) {
-          ui.buf.pKa = String(c.pka);
-          ui.ab.pKa = String(c.pka);
-          ui.tab = 'solutions';
-          activeBridge?.showToast?.(`Loaded ${c.iupac_name} pKa ${c.pka}`);
-          render();
-        }
-      } else if (action === 'apply-cmp-dhf') {
-        const c = ui.cmpResults[Number(el.dataset.idx)];
-        if (c && c.thermo?.dHf_kJ_mol !== undefined) {
-          ui.gibbs.dH = String(c.thermo.dHf_kJ_mol);
-          ui.gibbs.dHUnit = 'kJ/mol';
-          ui.tab = 'thermo';
-          activeBridge?.showToast?.(`Loaded ΔHf° = ${c.thermo.dHf_kJ_mol} kJ/mol`);
-          render();
-        }
+      } else if (
+        action === 'apply-cmp-mw' ||
+        action === 'apply-cmp-pka' ||
+        action === 'apply-cmp-dhf' ||
+        action === 'save-cmp-preset'
+      ) {
+        handleCompoundAction(action, Number(el.dataset.idx));
       } else if (action === 'run-ab') {
         runAcidBase();
         render();

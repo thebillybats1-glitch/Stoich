@@ -43,6 +43,7 @@ export const PchemPinnedCalcPayloadSchema = z
     units: z.record(z.string().max(64), z.unknown()),
     resultSummary: z.string().max(400),
     note: z.string().max(1000),
+    experimentId: z.string().trim().max(64).nullable().optional(),
     createdAt: z.number().int().min(0),
   })
   .strict();
@@ -242,6 +243,7 @@ export const LabReadingPayloadSchema = z
     tempC: FiniteNumber.nullable(),
     source: z.enum(["ocr", "manual"]),
     note: z.string().max(500),
+    experimentId: z.string().trim().max(64).nullable().optional(),
     timestamp: z.number().int().min(0),
   })
   .strict();

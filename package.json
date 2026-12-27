@@ -12,7 +12,9 @@
     "test:pchem": "npm --prefix modules/pchem test",
     "test:orgo": "npm --prefix modules/orgo test",
     "test:lab-scan": "npm --prefix modules/lab-scan test",
-    "test": "npm run test:pchem && npm run test:orgo && npm run test:lab-scan",
+    "test:shell": "node --test tests/shell_contract.test.mjs",
+    "test:backend": "npm --prefix backend test",
+    "test": "npm run test:pchem && npm run test:orgo && npm run test:lab-scan && npm run test:shell",
     "cap:sync": "npx cap sync android",
     "build:android:sync": "npm run build && npx cap sync android"
   },

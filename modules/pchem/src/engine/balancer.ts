@@ -67,6 +67,10 @@ class Frac {
   }
 }
 
+const MAX_EQUATION_LEN = 512;
+const MAX_SPECIES = 20;
+const MAX_ELEMENTS = 25;
+
 export interface BalancedSpecies {
   formula: string;
   coefficient: number;
@@ -129,6 +133,9 @@ export function balanceEquation(rawEquation: string): BalancedEquation {
   if (!input) {
     throw new Error('Enter a reaction (e.g., Fe2O3 + CO -> Fe + CO2).');
   }
+  if (input.length > MAX_EQUATION_LEN) {
+    throw new Error(`Equation exceeds maximum length (${MAX_EQUATION_LEN} characters).`);
+  }
 
   const arrowMatch = input.match(/\s*(?:->|=>|→|⇌|=)\s*/);
   if (!arrowMatch || arrowMatch.index === undefined) {
@@ -147,6 +154,9 @@ export function balanceEquation(rawEquation: string): BalancedEquation {
 
   if (reactantFormulas.length === 0 || productFormulas.length === 0) {
     throw new Error('Provide at least one reactant and one product.');
+  }
+  if (reactantFormulas.length + productFormulas.length > MAX_SPECIES) {
+    throw new Error(`Equation exceeds maximum species limit (${MAX_SPECIES}).`);
   }
 
   const parsedReactants = reactantFormulas.map((f) => parseFormula(f));
@@ -169,6 +179,9 @@ export function balanceEquation(rawEquation: string): BalancedEquation {
   }
 
   const elements = Array.from(lhsElements).sort();
+  if (elements.length > MAX_ELEMENTS) {
+    throw new Error(`Equation exceeds maximum unique elements (${MAX_ELEMENTS}).`);
+  }
   const numReactants = parsedReactants.length;
   const numSpecies = numReactants + parsedProducts.length;
   const allParsed = [...parsedReactants, ...parsedProducts];
@@ -269,7 +282,14 @@ export function balanceEquation(rawEquation: string): BalancedEquation {
   for (let i = 1; i < intCoeffs.length; i++) {
     overallGcd = gcdBig(overallGcd, intCoeffs[i]);
   }
-  const coeffs = intCoeffs.map((c) => Number(c / overallGcd));
+  const maxSafe = BigInt(Number.MAX_SAFE_INTEGER);
+  const coeffs = intCoeffs.map((c) => {
+    const reduced = c / overallGcd;
+    if (reduced > maxSafe) {
+      throw new Error('Stoichiometric coefficients exceed safe integer range.');
+    }
+    return Number(reduced);
+  });
 
   const reactants: BalancedSpecies[] = reactantFormulas.map((formula, idx) => ({
     formula,

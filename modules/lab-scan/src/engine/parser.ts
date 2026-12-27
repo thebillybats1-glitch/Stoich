@@ -386,17 +386,18 @@ function normMassUnit(raw: string): 'ug' | 'mg' | 'g' | 'kg' {
  * Molarity, Dilution, Formula, Equation, Timers, Tasks, and Orgo links).
  */
 export function parseLabNoteText(rawText: string): LabNoteParseResult {
-  const text = String(rawText ?? '').replace(/\r/g, '\n');
+  const text = String(rawText ?? '').slice(0, 8000).replace(/\r/g, '\n');
   const lines = text
     .split('\n')
     .map((l) => l.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 200);
   const actions: LabNoteAction[] = [];
 
   // Shared auxiliary temperature & wavelength
-  const tempMatch = text.match(/([+-]?\d+(?:\.\d+)?)\s*°\s*C\b/i);
+  const tempMatch = text.match(/([+-]?\d+(?:\.\d+)?)[ \t]*°[ \t]*C\b/i);
   const auxTempC = tempMatch ? Number(tempMatch[1]) : null;
-  const wlMatch = text.match(/(\d{3,4}(?:\.\d+)?)\s*nm\b/i);
+  const wlMatch = text.match(/(\d{3,4}(?:\.\d+)?)[ \t]*nm\b/i);
   const auxWavelengthNm =
     wlMatch && Number(wlMatch[1]) >= 180 && Number(wlMatch[1]) <= 1200
       ? Number(wlMatch[1])
@@ -406,7 +407,7 @@ export function parseLabNoteText(rawText: string): LabNoteParseResult {
   const titrationPts: Array<{ volumeMl: number; pH: number }> = [];
   for (const line of lines) {
     const m = line.match(
-      /^(\d+(?:\.\d+)?)\s*mL\s*(?:[:;,=\-–—→]|\s+)\s*(?:pH\s*[:=]?\s*)?(\d+(?:\.\d+)?)(?:\s*pH)?\b/i
+      /^(\d+(?:\.\d+)?)[ \t]*mL(?:[ \t]*[:;,=\-–—→][ \t]*|[ \t]+)(?:pH[ \t]*[:=]?[ \t]*)?(\d+(?:\.\d+)?)(?:[ \t]*pH)?\b/i
     );
     if (m) {
       const vol = Number(m[1]);
@@ -431,13 +432,13 @@ export function parseLabNoteText(rawText: string): LabNoteParseResult {
   let blConcUnit = 'mM';
   let blUnknownAbs: number | null = null;
   for (const line of lines) {
-    const unk = line.match(/\b(?:unk|unknown|sample)\b[^\d+-]*([+-]?\d+(?:\.\d+)?)\s*(?:Abs|AU|OD)\b/i);
+    const unk = line.match(/\b(?:unk|unknown|sample)\b[^\d+\-\n]{0,32}([+-]?\d+(?:\.\d+)?)[ \t]*(?:Abs|AU|OD)\b/i);
     if (unk && Number.isFinite(Number(unk[1]))) {
       blUnknownAbs = Number(unk[1]);
       continue;
     }
     const m = line.match(
-      /(\d+(?:\.\d+)?)\s*(uM|µM|mM|M)\s*(?:[:;,=\-–—→]|\s+)\s*(?:Abs\s*[:=]?\s*)?([+-]?\d+(?:\.\d+)?)\s*(?:Abs|AU|OD)\b/i
+      /(\d+(?:\.\d+)?)[ \t]*(uM|µM|mM|M)(?:[ \t]*[:;,=\-–—→][ \t]*|[ \t]+)(?:Abs[ \t]*[:=]?[ \t]*)?([+-]?\d+(?:\.\d+)?)[ \t]*(?:Abs|AU|OD)\b/i
     );
     if (m) {
       const conc = Number(m[1]);
@@ -520,7 +521,7 @@ export function parseLabNoteText(rawText: string): LabNoteParseResult {
 
   // 5. Molarity prep line (e.g., "1.245 g NaCl in 250 mL")
   const molMatch = text.match(
-    /(\d+(?:\.\d+)?)\s*(ug|µg|mg|kg|g)\s*(?:of\s+)?([A-Z][a-z]?(?:\d+)?(?:[A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*)*(?:[·.]\d*H2O)?)?\s+(?:in|to)\s+(\d+(?:\.\d+)?)\s*(uL|µL|mL|L)\b/
+    /(\d+(?:\.\d+)?)[ \t]*(ug|µg|mg|kg|g)(?:[ \t]+of)?(?:[ \t]+([A-Z][A-Za-z0-9()[\]·.]{0,39}))?[ \t]+(?:in|to)[ \t]+(\d+(?:\.\d+)?)[ \t]*(uL|µL|mL|L)\b/
   );
   if (molMatch) {
     const formula = (molMatch[3] || '').trim();

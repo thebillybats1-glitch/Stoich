@@ -29,6 +29,23 @@ function collectFiles(dir, out = []) {
   return out;
 }
 
+const SHELL_HASH_FILES = [
+  'index.html',
+  'styles.css',
+  'manifest.json',
+  'app.js',
+  'idbStore.js',
+  'storageContract.js',
+  'd1Sync.js',
+  'noteActions.js',
+  'notificationService.js',
+  'pomodoro.js',
+  'smartTaskParser.js',
+  'sw.js',
+]
+  .map((name) => join(wwwDir, name))
+  .filter((full) => existsSync(full));
+
 const files = [
   ...collectFiles(fontsDir).sort(),
   ...collectFiles(modulesOutDir).sort(),
@@ -39,6 +56,12 @@ const relativePaths = [];
 for (const file of files) {
   const rel = './' + relative(wwwDir, file).replace(/\\/g, '/');
   relativePaths.push(rel);
+  hash.update(rel);
+  hash.update(readFileSync(file));
+}
+
+for (const file of SHELL_HASH_FILES) {
+  const rel = './' + relative(wwwDir, file).replace(/\\/g, '/');
   hash.update(rel);
   hash.update(readFileSync(file));
 }

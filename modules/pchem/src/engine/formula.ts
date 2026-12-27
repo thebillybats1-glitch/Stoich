@@ -16,6 +16,11 @@ export interface ParsedFormula {
   breakdown: ElementBreakdown[];
 }
 
+const MAX_FORMULA_LEN = 256;
+const MAX_BRACKET_DEPTH = 16;
+const MAX_SEGMENTS = 12;
+const MAX_ATOM_COUNT = 1e6;
+
 const MATCHING_CLOSE: Record<string, string> = {
   '(': ')',
   '[': ']',
@@ -70,14 +75,14 @@ function splitHydrateSegments(str: string): string[] {
       } else if (ch === '.') {
         const prev = i > 0 ? str[i - 1] : '';
         const next = i + 1 < str.length ? str[i + 1] : '';
-        // If surrounded by digits (e.g. Fe0.95O), check if it's a hydrate multiplier like CuSO4.5H2O
-        // In CuSO4.5H2O, after ".5" comes an uppercase letter or open bracket; in Fe0.95O, prev is "0" (element followed by "0.")
+        const afterDot = str.slice(i + 1);
+        // Split on "." as a hydrate/adduct separator unless it's a decimal subscript
+        // (e.g. Fe0.95O, Fe1.5O2, YBa2Cu3O6.9 stay intact; CuSO4.5H2O, CuSO4.H2O, K2SO4.Al2(SO4)3.24H2O split).
+        const isHydrateAdduct = /^\d*(?:H2O|D2O|NH3|EtOH|MeOH|CHCl3|DMSO|DMF)(?=$|[·•*.)\]}])/i.test(afterDot);
         const isDecimalSubscript =
           /[0-9]/.test(prev) &&
           /[0-9]/.test(next) &&
-          i >= 2 &&
-          /[A-Za-z)\]}]/.test(str[i - 2]) &&
-          prev === '0';
+          !isHydrateAdduct;
         if (!isDecimalSubscript) {
           segments.push(str.slice(start, i));
           start = i + 1;
@@ -95,8 +100,15 @@ function addCounts(
   source: Record<string, number>,
   mult: number
 ): void {
+  if (!Number.isFinite(mult) || mult <= 0 || mult > MAX_ATOM_COUNT) {
+    throw new Error(`Formula multiplier exceeds safe limit (${MAX_ATOM_COUNT}).`);
+  }
   for (const [sym, cnt] of Object.entries(source)) {
-    target[sym] = (target[sym] ?? 0) + cnt * mult;
+    const next = (target[sym] ?? 0) + cnt * mult;
+    if (!Number.isFinite(next) || next > MAX_ATOM_COUNT) {
+      throw new Error(`Atom count for "${sym}" exceeds safe limit (${MAX_ATOM_COUNT}).`);
+    }
+    target[sym] = next;
   }
 }
 
@@ -124,7 +136,7 @@ function parseSegment(segment: string): Record<string, number> {
     }
     if (idx === start) return 1;
     const val = Number(segment.slice(start, idx));
-    if (!Number.isFinite(val) || val <= 0) {
+    if (!Number.isFinite(val) || val <= 0 || val > MAX_ATOM_COUNT) {
       throw new Error(`Invalid multiplier "${segment.slice(start, idx)}" in formula.`);
     }
     return val;
@@ -136,7 +148,10 @@ function parseSegment(segment: string): Record<string, number> {
     throw new Error(`Missing chemical species after coefficient in "${segment}".`);
   }
 
-  function parseGroup(expectedClose: string | null): Record<string, number> {
+  function parseGroup(expectedClose: string | null, depth: number): Record<string, number> {
+    if (depth > MAX_BRACKET_DEPTH) {
+      throw new Error(`Bracket nesting exceeds maximum depth (${MAX_BRACKET_DEPTH}).`);
+    }
     const counts: Record<string, number> = {};
 
     while (idx < len) {
@@ -157,7 +172,7 @@ function parseSegment(segment: string): Record<string, number> {
       if (ch in MATCHING_CLOSE) {
         const closeCh = MATCHING_CLOSE[ch];
         idx++; // consume opening bracket
-        const inner = parseGroup(closeCh);
+        const inner = parseGroup(closeCh, depth + 1);
         if (Object.keys(inner).length === 0) {
           throw new Error(`Empty bracket group "${ch}${closeCh}" in "${segment}".`);
         }
@@ -177,7 +192,11 @@ function parseSegment(segment: string): Record<string, number> {
           throw new Error(`Unknown chemical element symbol "${sym}".`);
         }
         const mult = readNumber(true);
-        counts[sym] = (counts[sym] ?? 0) + mult;
+        const nextCount = (counts[sym] ?? 0) + mult;
+        if (!Number.isFinite(nextCount) || nextCount > MAX_ATOM_COUNT) {
+          throw new Error(`Atom count for "${sym}" exceeds safe limit (${MAX_ATOM_COUNT}).`);
+        }
+        counts[sym] = nextCount;
         continue;
       }
 
@@ -190,7 +209,7 @@ function parseSegment(segment: string): Record<string, number> {
     return counts;
   }
 
-  const groupCounts = parseGroup(null);
+  const groupCounts = parseGroup(null, 0);
   const result: Record<string, number> = {};
   addCounts(result, groupCounts, leadingMult);
   return result;
@@ -205,6 +224,9 @@ export function parseFormula(rawInput: string): ParsedFormula {
   if (!trimmed) {
     throw new Error('Enter a chemical formula (e.g., CuSO4·5H2O or [Co(NH3)6]Cl3).');
   }
+  if (trimmed.length > MAX_FORMULA_LEN) {
+    throw new Error(`Formula exceeds maximum length (${MAX_FORMULA_LEN} characters).`);
+  }
 
   const normalized = normalizeInput(trimmed);
   if (!normalized) {
@@ -212,6 +234,9 @@ export function parseFormula(rawInput: string): ParsedFormula {
   }
 
   const segments = splitHydrateSegments(normalized);
+  if (segments.length > MAX_SEGMENTS) {
+    throw new Error(`Formula exceeds maximum hydrate/adduct segments (${MAX_SEGMENTS}).`);
+  }
   const counts: Record<string, number> = {};
 
   for (const seg of segments) {

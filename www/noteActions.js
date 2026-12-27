@@ -49,9 +49,9 @@
   }
 
   function detectNoteActions(rawText) {
-    const text = String(rawText || "").replace(/\r/g, "\n").trim();
+    const text = String(rawText || "").slice(0, 8000).replace(/\r/g, "\n").trim();
     if (!text) return [];
-    const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+    const lines = text.split("\n").map(l => l.trim()).filter(Boolean).slice(0, 200);
     const chips = [];
 
     const tempM = text.match(/([+-]?\d+(?:\.\d+)?)\s*°\s*C\b/i);
@@ -62,7 +62,7 @@
     // 1. Titration series
     const titrPts = [];
     for (const line of lines) {
-      const m = line.match(/^(\d+(?:\.\d+)?)\s*mL\s*(?:[:;,=\-–—→]|\s+)\s*(?:pH\s*[:=]?\s*)?(\d+(?:\.\d+)?)(?:\s*pH)?\b/i);
+      const m = line.match(/^(\d+(?:\.\d+)?)[ \t]*mL(?:[ \t]*[:;,=\-–—→][ \t]*|[ \t]+)(?:pH[ \t]*[:=]?[ \t]*)?(\d+(?:\.\d+)?)(?:[ \t]*pH)?\b/i);
       if (m) {
         const vol = Number(m[1]);
         const ph = Number(m[2]);
@@ -86,12 +86,12 @@
     let blUnit = "mM";
     let unknownAbs = null;
     for (const line of lines) {
-      const unk = line.match(/\b(?:unk|unknown|sample)\b[^\d+-]*([+-]?\d+(?:\.\d+)?)\s*(?:Abs|AU|OD)\b/i);
+      const unk = line.match(/\b(?:unk|unknown|sample)\b[^\d+\-\n]{0,32}([+-]?\d+(?:\.\d+)?)[ \t]*(?:Abs|AU|OD)\b/i);
       if (unk && Number.isFinite(Number(unk[1]))) {
         unknownAbs = Number(unk[1]);
         continue;
       }
-      const m = line.match(/(\d+(?:\.\d+)?)\s*(uM|µM|mM|M)\s*(?:[:;,=\-–—→]|\s+)\s*(?:Abs\s*[:=]?\s*)?([+-]?\d+(?:\.\d+)?)\s*(?:Abs|AU|OD)\b/i);
+      const m = line.match(/(\d+(?:\.\d+)?)[ \t]*(uM|µM|mM|M)(?:[ \t]*[:;,=\-–—→][ \t]*|[ \t]+)(?:Abs[ \t]*[:=]?[ \t]*)?([+-]?\d+(?:\.\d+)?)[ \t]*(?:Abs|AU|OD)\b/i);
       if (m) {
         blUnit = normConc(m[2]);
         blStds.push({ conc: Number(m[1]), abs: Number(m[3]) });
@@ -136,7 +136,7 @@
     }
 
     // 4. Molarity prep
-    const molM = text.match(/(\d+(?:\.\d+)?)\s*(ug|µg|mg|kg|g)\s*(?:of\s+)?([A-Z][a-z]?(?:\d+)?(?:[A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*)*(?:[·.]\d*H2O)?)?\s+(?:in|to)\s+(\d+(?:\.\d+)?)\s*(uL|µL|mL|L)\b/);
+    const molM = text.match(/(\d+(?:\.\d+)?)[ \t]*(ug|µg|mg|kg|g)(?:[ \t]+of)?(?:[ \t]+([A-Z][A-Za-z0-9()[\]·.]{0,39}))?[ \t]+(?:in|to)[ \t]+(\d+(?:\.\d+)?)[ \t]*(uL|µL|mL|L)\b/);
     if (molM) {
       chips.push({
         id: "molarity",

@@ -56,6 +56,8 @@ CREATE TABLE IF NOT EXISTS module_entries (
 
 CREATE INDEX IF NOT EXISTS idx_entries_sync ON module_entries (user_id, updated_at);
 CREATE INDEX IF NOT EXISTS idx_entries_module ON module_entries (user_id, module_id, updated_at);
+CREATE INDEX IF NOT EXISTS idx_entries_sync_v2 ON module_entries (user_id, updated_at, id);
+CREATE INDEX IF NOT EXISTS idx_entries_module_v2 ON module_entries (user_id, module_id, updated_at, id);
 
 -- 4. File & OCR metadata table (lab-scan)
 CREATE TABLE IF NOT EXISTS scan_assets (

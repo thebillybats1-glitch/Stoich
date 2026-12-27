@@ -41,6 +41,26 @@ describe('Phase 2: Formula Parser', () => {
     expect(() => parseFormula('Ca(OH2')).toThrow(/closing bracket/i);
     expect(() => parseFormula('Xx2O3')).toThrow(/Unknown chemical element/i);
   });
+
+  it('handles non-stoichiometric decimal subscripts and blocks pathological inputs safely', () => {
+    const wustite = parseFormula('Fe0.95O');
+    expect(wustite.counts.Fe).toBeCloseTo(0.95, 4);
+    expect(wustite.counts.O).toBe(1);
+
+    const ironOxide = parseFormula('Fe1.5O2');
+    expect(ironOxide.counts.Fe).toBeCloseTo(1.5, 4);
+    expect(ironOxide.counts.O).toBe(2);
+
+    const ybco = parseFormula('YBa2Cu3O6.9');
+    expect(ybco.counts.O).toBeCloseTo(6.9, 4);
+
+    // Pathological nesting, oversize length, and numeric overflow
+    expect(() => parseFormula('('.repeat(25) + 'H' + ')'.repeat(25))).toThrow(/nesting|depth/i);
+    expect(() => parseFormula('H2O'.repeat(100))).toThrow(/maximum length/i);
+    expect(() => parseFormula('((((H999)999)999)999)')).toThrow(/safe limit/i);
+    expect(() => balanceEquation('H2 + O2 -> H2O' + ' '.repeat(510))).not.toThrow();
+    expect(() => balanceEquation('H2 + ' + 'O2 + '.repeat(25) + 'N2 -> H2O')).toThrow(/species|length/i);
+  });
 });
 
 describe('Phase 2: Exact Rational Equation Balancer & Stoichiometry', () => {

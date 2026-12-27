@@ -78,4 +78,13 @@ describe('parseLabNoteText', () => {
     expect(orgo?.kind).toBe('orgo');
     if (orgo?.kind === 'orgo') expect(orgo.deckId).toBe('sn2');
   });
+
+  it('stays fast on adversarial whitespace-heavy inputs (no ReDoS)', () => {
+    const bomb = '12.5 mL' + ' '.repeat(5000) + 'X\n' + '0.1 mM' + ' '.repeat(5000) + 'Y';
+    const t0 = performance.now();
+    const res = parseLabNoteText(bomb);
+    const elapsedMs = performance.now() - t0;
+    expect(elapsedMs).toBeLessThan(50);
+    expect(res.actions).toEqual([]);
+  });
 });

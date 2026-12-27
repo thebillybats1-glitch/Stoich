@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://stoich-backend.thebillybats1.workers.dev; worker-src 'self' blob:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://stoich-backend.thebillybats1.workers.dev; worker-src 'self' blob:;" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#121417" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -18,6 +18,12 @@
 <body>
   <!-- Web Home / Landing View (Hidden automatically on Android WebView, installed PWAs, or signed-in sessions) -->
   <div id="landing-view" class="landing-view hidden" aria-label="Stoich Home">
+    <div class="lp-ambient" aria-hidden="true">
+      <div class="lp-ambient-grid"></div>
+      <div class="lp-ambient-glow lp-ambient-glow--1"></div>
+      <div class="lp-ambient-glow lp-ambient-glow--2"></div>
+    </div>
+
     <header class="lp-nav">
       <div class="lp-nav-inner">
         <a href="#home" class="lp-brand" data-lp-action="scroll-top">
@@ -25,32 +31,151 @@
             <img src="./icon-192.png" alt="" class="brand-mark-img" />
           </span>
           <span>Stoich</span>
+          <span class="lp-brand-ver">v1.2</span>
         </a>
         <nav class="lp-nav-links" aria-label="Home navigation">
-          <a href="#lp-preview">Preview</a>
-          <a href="#lp-modules">Modules</a>
+          <a href="#lp-preview" data-lp-scroll="lp-preview">Preview</a>
+          <a href="#lp-modules" data-lp-scroll="lp-modules">Modules</a>
+          <a href="#lp-faq" data-lp-scroll="lp-faq">FAQ</a>
+          <a href="#lp-contact" data-lp-scroll="lp-contact">Contact</a>
         </nav>
         <div class="lp-nav-actions">
-          <button type="button" class="lp-text-link" data-lp-action="signin">Log in</button>
+          <button type="button" class="lp-text-link" data-lp-action="configure-sync">Sync</button>
           <button type="button" class="lp-btn lp-btn--primary" data-lp-action="open-app">Open Workbench</button>
         </div>
       </div>
     </header>
 
-    <main>
+    <main class="lp-main">
       <section class="lp-hero">
-        <div class="lp-hero-copy">
-          <h1 class="lp-hero-title">Offline chemistry workbench for bench and study</h1>
-          <p class="lp-hero-sub">Balance equations, inspect kinetics curves, drill curved-arrow organic mechanisms, and scan instrument readouts — all locally in your browser or on Android.</p>
+        <div class="lp-hero-grid">
+          <div class="lp-hero-copy">
+            <div class="lp-eyebrow">
+              <span class="lp-eyebrow-dot" aria-hidden="true"></span>
+              <span>Offline-First Chemistry Workbench · Web &amp; Android</span>
+            </div>
+            <h1 class="lp-hero-title">Precision chemistry tools built for bench and study</h1>
+            <p class="lp-hero-sub">Balance equations with exact BigInt math, plot titration &amp; Beer-Lambert curves, drill curved-arrow organic mechanisms, and scan instrument readouts — 100% locally in your browser or on Android.</p>
 
-          <div class="lp-hero-actions">
-            <button type="button" class="lp-btn lp-btn--primary lp-btn--lg" data-lp-action="open-app">Open Workbench</button>
-            <a href="https://github.com/thebillybats1-glitch/Stoich/releases/latest" target="_blank" rel="noopener noreferrer" class="lp-btn lp-btn--secondary lp-btn--lg">Download Android APK</a>
+            <div class="lp-hero-actions">
+              <button type="button" class="lp-btn lp-btn--primary lp-btn--lg" data-lp-action="open-app">
+                <span>Open Workbench</span>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+              </button>
+              <a href="https://github.com/thebillybats1-glitch/Stoich/releases/latest" target="_blank" rel="noopener noreferrer" class="lp-btn lp-btn--secondary lp-btn--lg">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M5 7.5 8 10.5l3-3M3 13h10"/></svg>
+                <span>Download Android APK</span>
+              </a>
+            </div>
+
+            <div class="lp-hero-stats" aria-label="Key specifications">
+              <div class="lp-stat-pill"><strong>118</strong><span>IUPAC elements</span></div>
+              <div class="lp-stat-pill"><strong>20</strong><span>Orgo mechanisms</span></div>
+              <div class="lp-stat-pill"><strong>0</strong><span>CDN trackers</span></div>
+            </div>
           </div>
-          <p class="lp-hero-meta">118 IUPAC elements · 20 curved-arrow mechanisms · Offline ML Kit OCR</p>
+
+          <!-- Animated Chemistry Hero Visual -->
+          <div class="lp-chem-stage" aria-hidden="true">
+            <div class="lp-chem-card">
+              <div class="lp-chem-card-head">
+                <span class="lp-chem-chip"><i class="lp-tag-dot"></i>Resonance &amp; Orbital Field</span>
+                <span class="lp-mono-muted">ΔG° = −31.4 kJ/mol</span>
+              </div>
+
+              <div class="lp-chem-canvas">
+                <!-- Floating Periodic Element Tiles -->
+                <div class="lp-el-tile lp-el-tile--c">
+                  <span class="lp-el-num">6</span>
+                  <strong class="lp-el-sym">C</strong>
+                  <span class="lp-el-mass">12.011</span>
+                </div>
+                <div class="lp-el-tile lp-el-tile--cu">
+                  <span class="lp-el-num">29</span>
+                  <strong class="lp-el-sym">Cu</strong>
+                  <span class="lp-el-mass">63.546</span>
+                </div>
+                <div class="lp-el-tile lp-el-tile--o">
+                  <span class="lp-el-num">8</span>
+                  <strong class="lp-el-sym">O</strong>
+                  <span class="lp-el-mass">15.999</span>
+                </div>
+                <div class="lp-el-tile lp-el-tile--s">
+                  <span class="lp-el-num">16</span>
+                  <strong class="lp-el-sym">S</strong>
+                  <span class="lp-el-mass">32.06</span>
+                </div>
+
+                <!-- Animated Benzene + Electron Orbital SVG -->
+                <svg class="lp-chem-svg" viewBox="0 0 320 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="lpChemGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#34C38F" stop-opacity="0.24" />
+                      <stop offset="100%" stop-color="#34C38F" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+
+                  <circle cx="160" cy="115" r="88" fill="url(#lpChemGlow)" />
+
+                  <!-- Elliptical Electron Orbitals -->
+                  <g class="lp-orbit-group lp-orbit-1">
+                    <ellipse cx="160" cy="115" rx="98" ry="38" transform="rotate(-24 160 115)" stroke="rgba(52,195,143,0.28)" stroke-width="1.2" stroke-dasharray="4 5" />
+                    <circle class="lp-orbit-electron" cx="238" cy="118" r="3.5" fill="#34C38F" />
+                  </g>
+                  <g class="lp-orbit-group lp-orbit-2">
+                    <ellipse cx="160" cy="115" rx="98" ry="38" transform="rotate(34 160 115)" stroke="rgba(237,239,243,0.16)" stroke-width="1.2" stroke-dasharray="3 6" />
+                    <circle class="lp-orbit-electron lp-orbit-electron--alt" cx="76" cy="62" r="3" fill="#EDEFF3" />
+                  </g>
+
+                  <!-- Benzene Hexagonal Ring + Substituent Bonds -->
+                  <g stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="160" y1="62" x2="160" y2="34" stroke="rgba(237,239,243,0.38)" stroke-width="1.6" />
+                    <line x1="206" y1="88" x2="232" y2="73" stroke="rgba(52,195,143,0.55)" stroke-width="1.6" />
+                    <line x1="114" y1="142" x2="88" y2="157" stroke="rgba(237,239,243,0.38)" stroke-width="1.6" />
+
+                    <polygon class="lp-benzene-ring" points="160,62 206,88 206,142 160,168 114,142 114,88" stroke="#EDEFF3" stroke-width="2" fill="rgba(24,26,31,0.72)" />
+                    <circle class="lp-pi-ring" cx="160" cy="115" r="30" stroke="#34C38F" stroke-width="1.8" stroke-dasharray="10 6" />
+
+                    <!-- Curved Electron-Pushing Arrow -->
+                    <path class="lp-curved-arrow" d="M 228 66 Q 214 48 190 66" stroke="#34C38F" stroke-width="1.8" fill="none" />
+                    <polygon points="187,68 194,61 196,68" fill="#34C38F" />
+
+                    <!-- Ring Carbon Vertices -->
+                    <circle class="lp-atom-node" cx="160" cy="62" r="4" fill="#181A1F" stroke="#EDEFF3" stroke-width="1.6" />
+                    <circle class="lp-atom-node lp-atom-node--accent" cx="206" cy="88" r="4.5" fill="#181A1F" stroke="#34C38F" stroke-width="1.8" />
+                    <circle class="lp-atom-node" cx="206" cy="142" r="4" fill="#181A1F" stroke="#EDEFF3" stroke-width="1.6" />
+                    <circle class="lp-atom-node" cx="160" cy="168" r="4" fill="#181A1F" stroke="#EDEFF3" stroke-width="1.6" />
+                    <circle class="lp-atom-node lp-atom-node--accent" cx="114" cy="142" r="4.5" fill="#181A1F" stroke="#34C38F" stroke-width="1.8" />
+                    <circle class="lp-atom-node" cx="114" cy="88" r="4" fill="#181A1F" stroke="#EDEFF3" stroke-width="1.6" />
+
+                    <!-- Terminal Labels -->
+                    <text x="160" y="26" text-anchor="middle" fill="#9DA4B0" font-family="IBM Plex Mono, monospace" font-size="10">OH</text>
+                    <text x="247" y="74" text-anchor="middle" fill="#34C38F" font-family="IBM Plex Mono, monospace" font-size="10">Nu⁻</text>
+                    <text x="72" y="164" text-anchor="middle" fill="#9DA4B0" font-family="IBM Plex Mono, monospace" font-size="10">R</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Animated Titration / Calibration Strip -->
+              <div class="lp-chem-foot">
+                <div class="lp-curve-wrap">
+                  <svg class="lp-curve-svg" viewBox="0 0 140 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="6" y1="31" x2="134" y2="31" stroke="rgba(237,239,243,0.12)" stroke-width="1" />
+                    <line x1="68" y1="5" x2="68" y2="31" stroke="rgba(52,195,143,0.35)" stroke-width="1" stroke-dasharray="2 2" />
+                    <path class="lp-titration-path" d="M 8 28 C 36 27, 56 26, 63 18 C 67 13, 69 9, 74 7 C 84 5, 108 5, 132 5" stroke="#34C38F" stroke-width="2" stroke-linecap="round" />
+                    <circle class="lp-eq-dot" cx="68" cy="13" r="3.2" fill="#34C38F" />
+                  </svg>
+                </div>
+                <div class="lp-curve-meta">
+                  <span class="lp-curve-label">Titration V<sub>eq</sub></span>
+                  <strong class="lp-curve-val">24.80 mL · pH 7.00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div id="lp-preview" class="lp-showcase" aria-hidden="true">
+        <div id="lp-preview" class="lp-showcase lp-reveal">
           <div class="lp-app-mock">
             <div class="lp-mock-shell">
               <aside class="lp-mock-sidebar">
@@ -60,11 +185,11 @@
                   </span>
                   <span>Stoich</span>
                 </div>
-                <div class="lp-side-label">Workspace</div>
-                <div class="lp-side-nav">
-                  <div class="lp-side-item active"><span>Workbench</span></div>
-                  <div class="lp-side-item"><span>Log</span></div>
-                  <div class="lp-side-item"><span>Protocol</span></div>
+                <div class="lp-side-label">Workbench Preview</div>
+                <div class="lp-side-nav" role="tablist" aria-label="Preview chemistry modules">
+                  <button type="button" class="lp-side-item active" role="tab" aria-selected="true" data-lp-preview-tab="pchem">Physical Chemistry</button>
+                  <button type="button" class="lp-side-item" role="tab" aria-selected="false" data-lp-preview-tab="orgo">Organic Mechanisms</button>
+                  <button type="button" class="lp-side-item" role="tab" aria-selected="false" data-lp-preview-tab="scan">Lab Scanner</button>
                 </div>
                 <div class="lp-side-foot">
                   <span class="lp-side-status-dot"></span>
@@ -74,91 +199,208 @@
 
               <div class="lp-mock-main">
                 <div class="lp-mock-topbar">
-                  <span class="lp-mock-crumb">Workbench · Physical Chemistry</span>
+                  <span id="lp-mock-crumb" class="lp-mock-crumb">Workbench · Physical Chemistry</span>
+                  <div class="lp-mock-mobile-tabs" role="tablist" aria-label="Preview module switcher">
+                    <button type="button" class="lp-mock-pill active" data-lp-preview-tab="pchem">PChem</button>
+                    <button type="button" class="lp-mock-pill" data-lp-preview-tab="orgo">Orgo</button>
+                    <button type="button" class="lp-mock-pill" data-lp-preview-tab="scan">Scanner</button>
+                  </div>
                   <span class="lp-mock-readout">298.15 K · 1.00 atm</span>
                 </div>
 
-                <div class="lp-mock-status-row">
-                  <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>Balanced · RREF</span>
-                  <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>Buffer pH 4.76</span>
-                  <span class="lp-mock-tag"><i class="lp-tag-dot"></i>6 Orgo decks</span>
-                  <span class="lp-mock-tag"><i class="lp-tag-dot"></i>OCR ready</span>
-                </div>
+                <!-- Preview Pane 1: Physical Chemistry -->
+                <div class="lp-preview-pane" data-lp-pane="pchem">
+                  <div class="lp-mock-status-row">
+                    <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>Balanced · RREF</span>
+                    <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>Buffer pH 4.76</span>
+                    <span class="lp-mock-tag"><i class="lp-tag-dot"></i>Beer-Lambert R² 0.9994</span>
+                    <span class="lp-mock-tag"><i class="lp-tag-dot"></i>Offline IDB cache</span>
+                  </div>
 
-                <div class="lp-mock-grid">
-                  <!-- Physical Chemistry Ledger Preview -->
-                  <div class="lp-mock-panel">
-                    <div class="lp-mock-panel-head">
-                      <span>CuSO₄·5H₂O · Stoichiometry</span>
-                      <span class="lp-mono-muted">249.68 g/mol</span>
+                  <div class="lp-mock-grid">
+                    <div class="lp-mock-panel">
+                      <div class="lp-mock-panel-head">
+                        <span>CuSO₄·5H₂O · Stoichiometry</span>
+                        <span class="lp-mono-muted">249.68 g/mol</span>
+                      </div>
+                      <div class="lp-mock-ledger">
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">Cu <small>Copper (63.546)</small></span>
+                          <span class="lp-mock-qty">1 atom</span>
+                          <span class="lp-mock-cost">25.45%</span>
+                        </div>
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">S <small>Sulfur (32.06)</small></span>
+                          <span class="lp-mock-qty">1 atom</span>
+                          <span class="lp-mock-cost">12.84%</span>
+                        </div>
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">O <small>Oxygen (15.999)</small></span>
+                          <span class="lp-mock-qty">9 atoms</span>
+                          <span class="lp-mock-cost">57.67%</span>
+                        </div>
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">H <small>Hydrogen (1.008)</small></span>
+                          <span class="lp-mock-qty">10 atoms</span>
+                          <span class="lp-mock-cost">4.04%</span>
+                        </div>
+                      </div>
                     </div>
-                    <div class="lp-mock-ledger">
-                      <div class="lp-mock-row">
-                        <span class="lp-mock-food">Cu <small>Copper (63.546)</small></span>
-                        <span class="lp-mock-qty">1 atom</span>
-                        <span class="lp-mock-cost">25.45%</span>
+
+                    <div class="lp-mock-panel">
+                      <div class="lp-mock-kpi-strip">
+                        <div class="lp-mock-kpi">
+                          <span class="lp-mock-kpi-lbl">Mean pH (n=3)</span>
+                          <strong class="lp-mock-kpi-val">8.72 ± 0.01</strong>
+                        </div>
+                        <div class="lp-mock-kpi">
+                          <span class="lp-mock-kpi-lbl">Precision</span>
+                          <strong class="lp-mock-kpi-val">0.11% RSD</strong>
+                        </div>
                       </div>
-                      <div class="lp-mock-row">
-                        <span class="lp-mock-food">S <small>Sulfur (32.06)</small></span>
-                        <span class="lp-mock-qty">1 atom</span>
-                        <span class="lp-mock-cost">12.84%</span>
-                      </div>
-                      <div class="lp-mock-row">
-                        <span class="lp-mock-food">O <small>Oxygen (15.999)</small></span>
-                        <span class="lp-mock-qty">9 atoms</span>
-                        <span class="lp-mock-cost">57.67%</span>
-                      </div>
-                      <div class="lp-mock-row">
-                        <span class="lp-mock-food">H <small>Hydrogen (1.008)</small></span>
-                        <span class="lp-mock-qty">10 atoms</span>
-                        <span class="lp-mock-cost">4.04%</span>
+                      <div class="lp-mock-assay">
+                        <div class="lp-mock-assay-head">
+                          <span>Workbench readiness</span>
+                          <span class="lp-mono-muted">Local modules</span>
+                        </div>
+                        <div class="lp-mock-bar-item">
+                          <div class="lp-mock-bar-top">
+                            <span>Physical Chemistry</span>
+                            <span class="lp-mono-val">118 elements</span>
+                          </div>
+                          <div class="lp-mock-bar-track">
+                            <span class="lp-mock-bar-fill" style="width: 100%"></span>
+                          </div>
+                        </div>
+                        <div class="lp-mock-bar-item">
+                          <div class="lp-mock-bar-top">
+                            <span>Organic Mechanisms</span>
+                            <span class="lp-mono-val">20 / 20 SM-2</span>
+                          </div>
+                          <div class="lp-mock-bar-track">
+                            <span class="lp-mock-bar-fill" style="width: 82%"></span>
+                          </div>
+                        </div>
+                        <div class="lp-mock-bar-item">
+                          <div class="lp-mock-bar-top">
+                            <span>Lab Reading Scanner</span>
+                            <span class="lp-mono-val">ML Kit local</span>
+                          </div>
+                          <div class="lp-mock-bar-track">
+                            <span class="lp-mock-bar-fill" style="width: 90%"></span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
+                </div>
 
-                  <!-- Bench Readout & Progress Preview -->
-                  <div class="lp-mock-panel">
-                    <div class="lp-mock-kpi-strip">
-                      <div class="lp-mock-kpi">
-                        <span class="lp-mock-kpi-lbl">Mean pH (n=3)</span>
-                        <strong class="lp-mock-kpi-val">8.72 ± 0.01</strong>
+                <!-- Preview Pane 2: Organic Mechanisms -->
+                <div class="lp-preview-pane hidden" data-lp-pane="orgo">
+                  <div class="lp-mock-status-row">
+                    <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>E2 Anti-Periplanar</span>
+                    <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>2e⁻ &amp; 1e⁻ arrows</span>
+                    <span class="lp-mock-tag"><i class="lp-tag-dot"></i>SM-2 Active Recall</span>
+                  </div>
+                  <div class="lp-mock-grid">
+                    <div class="lp-mock-panel">
+                      <div class="lp-mock-panel-head">
+                        <span>Curved-Arrow Practice · 6 Core Decks</span>
+                        <span class="lp-mono-muted">SN2 · SN1 · E2 · E1 · EAS</span>
                       </div>
-                      <div class="lp-mock-kpi">
-                        <span class="lp-mock-kpi-lbl">Precision</span>
-                        <strong class="lp-mock-kpi-val">0.11% RSD</strong>
+                      <div class="lp-mock-ledger">
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">Backside Attack (SN2) <small>Concerted 2-arrow</small></span>
+                          <span class="lp-mock-qty">Walden inv.</span>
+                          <span class="lp-mock-cost">EF 2.50</span>
+                        </div>
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">Zaitsev Elimination (E2) <small>3-arrow concerted</small></span>
+                          <span class="lp-mock-qty">Anti-coplanar</span>
+                          <span class="lp-mock-cost">EF 2.36</span>
+                        </div>
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">Radical HBr Addition <small>1e⁻ fish-hook</small></span>
+                          <span class="lp-mock-qty">Anti-Mark.</span>
+                          <span class="lp-mock-cost">EF 2.40</span>
+                        </div>
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">Friedel-Crafts Acylation <small>EAS arena</small></span>
+                          <span class="lp-mock-qty">σ-complex</span>
+                          <span class="lp-mock-cost">EF 2.50</span>
+                        </div>
                       </div>
                     </div>
-                    <div class="lp-mock-assay">
-                      <div class="lp-mock-assay-head">
-                        <span>Workbench readiness</span>
-                        <span class="lp-mono-muted">Offline modules</span>
-                      </div>
-                      <div class="lp-mock-bar-item">
-                        <div class="lp-mock-bar-top">
-                          <span>Physical Chemistry</span>
-                          <span class="lp-mono-val">118 elements</span>
+                    <div class="lp-mock-panel">
+                      <div class="lp-mock-kpi-strip">
+                        <div class="lp-mock-kpi">
+                          <span class="lp-mock-kpi-lbl">Validated Decks</span>
+                          <strong class="lp-mock-kpi-val">20 / 20</strong>
                         </div>
-                        <div class="lp-mock-bar-track">
-                          <span class="lp-mock-bar-fill" style="width: 100%"></span>
+                        <div class="lp-mock-kpi">
+                          <span class="lp-mock-kpi-lbl">Modes</span>
+                          <strong class="lp-mock-kpi-val">Watch · Exam</strong>
                         </div>
                       </div>
-                      <div class="lp-mock-bar-item">
-                        <div class="lp-mock-bar-top">
-                          <span>Organic Mechanisms</span>
-                          <span class="lp-mono-val">20 / 20 SM-2</span>
+                      <div class="lp-mock-assay">
+                        <div class="lp-mock-assay-head">
+                          <span>Step validation engine</span>
+                          <span class="lp-mono-muted">Deterministic SVG</span>
                         </div>
-                        <div class="lp-mock-bar-track">
-                          <span class="lp-mock-bar-fill" style="width: 82%"></span>
+                        <p class="lp-mock-note">Order-independent arrow checking detects reversed polarity, 2e⁻ vs 1e⁻ mismatches, and stereochemical rules offline — then schedules reviews into your Protocol tab.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Preview Pane 3: Lab Scanner -->
+                <div class="lp-preview-pane hidden" data-lp-pane="scan">
+                  <div class="lp-mock-status-row">
+                    <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>7-Segment Sanitizer</span>
+                    <span class="lp-mock-tag lp-mock-tag--ok"><i class="lp-tag-dot"></i>R2 Photo Vault</span>
+                    <span class="lp-mock-tag"><i class="lp-tag-dot"></i>Lab Note → Chips</span>
+                  </div>
+                  <div class="lp-mock-grid">
+                    <div class="lp-mock-panel">
+                      <div class="lp-mock-panel-head">
+                        <span>Replicate Session · Run #14</span>
+                        <span class="lp-mono-muted">n = 3 · %RSD 0.14%</span>
+                      </div>
+                      <div class="lp-mock-ledger">
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">Analytical Balance <small>Sample A1</small></span>
+                          <span class="lp-mock-qty">0.4821 g</span>
+                          <span class="lp-mock-cost">OCR</span>
+                        </div>
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">UV-Vis Spec (520 nm) <small>Std 0.40 mM</small></span>
+                          <span class="lp-mock-qty">0.614 Abs</span>
+                          <span class="lp-mock-cost">OCR</span>
+                        </div>
+                        <div class="lp-mock-row">
+                          <span class="lp-mock-food">Bench pH Meter <small>25.0 °C</small></span>
+                          <span class="lp-mock-qty">7.42 pH</span>
+                          <span class="lp-mock-cost">Photo</span>
                         </div>
                       </div>
-                      <div class="lp-mock-bar-item">
-                        <div class="lp-mock-bar-top">
-                          <span>Lab Reading Scanner</span>
-                          <span class="lp-mono-val">ML Kit local</span>
+                    </div>
+                    <div class="lp-mock-panel">
+                      <div class="lp-mock-kpi-strip">
+                        <div class="lp-mock-kpi">
+                          <span class="lp-mock-kpi-lbl">Local Compression</span>
+                          <strong class="lp-mock-kpi-val">≤ 960 px</strong>
                         </div>
-                        <div class="lp-mock-bar-track">
-                          <span class="lp-mock-bar-fill" style="width: 90%"></span>
+                        <div class="lp-mock-kpi">
+                          <span class="lp-mock-kpi-lbl">Export</span>
+                          <strong class="lp-mock-kpi-val">HTML · CSV</strong>
                         </div>
+                      </div>
+                      <div class="lp-mock-assay">
+                        <div class="lp-mock-assay-head">
+                          <span>Connected Lab Dossier</span>
+                          <span class="lp-mono-muted">1-tap handoff</span>
+                        </div>
+                        <p class="lp-mock-note">Send scanned readings straight into PChem Titration, Beer-Lambert, or Actual Yield calculations, attach compressed photos to Runs, and export print-ready HTML lab dossiers.</p>
                       </div>
                     </div>
                   </div>
@@ -169,40 +411,235 @@
         </div>
       </section>
 
-      <section id="lp-modules" class="lp-section">
+      <section id="lp-modules" class="lp-section lp-reveal">
         <div class="lp-section-head">
+          <span class="lp-section-kicker">Architecture</span>
           <h2 class="lp-sec-title">Three chemistry modules in one offline shell</h2>
-          <p class="lp-sec-sub">Fast, local-first tools paired with daily lab protocols, notes, and replicate logs.</p>
+          <p class="lp-sec-sub">Fast, local-first scientific tools paired with Experiment Runs, Live Lab Note Action Chips, and daily lab protocols.</p>
         </div>
         <div class="lp-grid">
-          <article class="lp-card">
-            <span class="lp-card-meta">01 · Quantitative</span>
+          <article class="lp-card lp-card--interactive">
+            <div class="lp-card-top">
+              <span class="lp-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3h6M10 3v5.4L4.7 17.5A2.2 2.2 0 0 0 6.6 21h10.8a2.2 2.2 0 0 0 1.9-3.5L14 8.4V3" />
+                  <path d="M8.5 14h7" />
+                </svg>
+              </span>
+              <span class="lp-card-meta">01 · Quantitative</span>
+            </div>
             <h3>Physical Chemistry</h3>
-            <p>Nested hydrate formula parser across 118 IUPAC elements, exact BigInt RREF equation balancing, Henderson-Hasselbalch buffers, Gibbs ΔG, and integrated rate curves.</p>
+            <p>Nested hydrate &amp; decimal-subscript formula parser across 118 IUPAC elements, exact BigInt RREF equation balancing, exact quadratic pH, titration curves, Beer-Lambert OLS, and kinetics.</p>
+            <button type="button" class="lp-card-cta" data-lp-action="open-module" data-lp-module="pchem">
+              <span>Launch Physical Chemistry</span>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+            </button>
           </article>
-          <article class="lp-card">
-            <span class="lp-card-meta">02 · Curved Arrows</span>
+
+          <article class="lp-card lp-card--interactive">
+            <div class="lp-card-top">
+              <span class="lp-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12,3 19.5,7.5 19.5,16.5 12,21 4.5,16.5 4.5,7.5" />
+                  <circle cx="12" cy="12" r="4" stroke-dasharray="3 2" />
+                </svg>
+              </span>
+              <span class="lp-card-meta">02 · Curved Arrows</span>
+            </div>
             <h3>Organic Mechanisms</h3>
-            <p>Touch-friendly 2e⁻ and 1e⁻ electron pushing across 6 reaction decks (20 mechanisms) with regioselectivity diagnostics and SM-2 spaced repetition.</p>
+            <p>Touch-friendly 2e⁻ and 1e⁻ fish-hook electron pushing across 6 reaction decks (20 mechanisms) with step-by-step regioselectivity diagnostics and SM-2 spaced repetition.</p>
+            <button type="button" class="lp-card-cta" data-lp-action="open-module" data-lp-module="orgo">
+              <span>Launch Organic Mechanisms</span>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+            </button>
           </article>
-          <article class="lp-card">
-            <span class="lp-card-meta">03 · Bench Capture</span>
+
+          <article class="lp-card lp-card--interactive">
+            <div class="lp-card-top">
+              <span class="lp-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+                  <path d="M7 12h10" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+              </span>
+              <span class="lp-card-meta">03 · Bench Capture</span>
+            </div>
             <h3>Lab Reading Scanner</h3>
-            <p>Bundled offline ML Kit OCR for balances, pH meters, and specs, paired with replicate statistics (%RSD), Send to PChem, and Markdown or CSV lab notes.</p>
+            <p>Bundled offline ML Kit OCR for balances, pH meters, and specs, paired with replicate statistics (%RSD), R2 Photo Vault attachments, Send to PChem, and printable HTML dossiers.</p>
+            <button type="button" class="lp-card-cta" data-lp-action="open-module" data-lp-module="lab-scan">
+              <span>Launch Lab Scanner</span>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+            </button>
+          </article>
+        </div>
+
+        <div class="lp-pillars">
+          <div class="lp-pillar">
+            <strong>100% Offline-First</strong>
+            <span>Local IBM Plex fonts, Service Worker precache, and IndexedDB v2 with zero CDN calls.</span>
+          </div>
+          <div class="lp-pillar">
+            <strong>Exact Chemistry Math</strong>
+            <span>BigInt RREF balancing, quadratic pH solver, OLS calibration, and bounded safe parsers.</span>
+          </div>
+          <div class="lp-pillar">
+            <strong>Strict Privacy &amp; CSP</strong>
+            <span>No analytics, no ads, no third-party auth SDKs — your lab notes stay on your device.</span>
+          </div>
+          <div class="lp-pillar">
+            <strong>Optional D1 + R2 Sync</strong>
+            <span>1-RTT keyset delta sync &amp; quota-protected R2 photo vault when you connect your Worker.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section id="lp-faq" class="lp-section lp-reveal">
+        <div class="lp-section-head">
+          <span class="lp-section-kicker">FAQ</span>
+          <h2 class="lp-sec-title">Frequently asked questions</h2>
+          <p class="lp-sec-sub">How Stoich handles offline calculations, local storage, Android installation, and optional cloud sync.</p>
+        </div>
+
+        <div class="lp-faq-list">
+          <details class="lp-faq-item" open>
+            <summary>
+              <span>Does Stoich really work completely offline?</span>
+              <svg class="lp-faq-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </summary>
+            <div class="lp-faq-body">
+              <p>Yes. Every chemistry engine, mechanism deck, typography asset, and UI module is bundled locally and precached by the Service Worker. On Android, the APK also bundles Google ML Kit on-device text recognition so meter OCR runs with zero internet access.</p>
+            </div>
+          </details>
+
+          <details class="lp-faq-item">
+            <summary>
+              <span>Where is my data stored, and do I need an account?</span>
+              <svg class="lp-faq-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </summary>
+            <div class="lp-faq-body">
+              <p>No account is required. Calculations, Experiment Runs, Lab Notes, and protocols are stored locally in browser storage and IndexedDB v2, with one-click JSON export/import in Settings. Optional multi-device sync connects only when you configure your own Cloudflare D1 + R2 Worker API key.</p>
+            </div>
+          </details>
+
+          <details class="lp-faq-item">
+            <summary>
+              <span>How accurate are the stoichiometry, pH, and calibration engines?</span>
+              <svg class="lp-faq-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </summary>
+            <div class="lp-faq-body">
+              <p>Stoich uses standard IUPAC atomic weights across all 118 elements, supports nested brackets, hydrates (<code>CuSO4·5H2O</code>), and non-stoichiometric decimal subscripts (<code>Fe1.5O2</code>), solves reaction coefficients via exact <code>BigInt</code> reduced row echelon form, solves weak acid/base pH with an exact quadratic solver, and fits Beer-Lambert curves via ordinary least squares.</p>
+            </div>
+          </details>
+
+          <details class="lp-faq-item">
+            <summary>
+              <span>How do I install Stoich on Android or as a desktop app?</span>
+              <svg class="lp-faq-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </summary>
+            <div class="lp-faq-body">
+              <p>On Android, download the latest signed <code>Stoich.apk</code> from GitHub Releases for native ML Kit OCR and local bench-timer notifications. On desktop or mobile browsers, click <strong>Open Workbench</strong> and choose <em>Install app</em> / <em>Add to Home Screen</em> to run Stoich as a standalone offline PWA.</p>
+            </div>
+          </details>
+
+          <details class="lp-faq-item">
+            <summary>
+              <span>How does the R2 Photo Vault protect my photos and bandwidth?</span>
+              <svg class="lp-faq-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </summary>
+            <div class="lp-faq-body">
+              <p>Attached lab photos are compressed on-device to ≤ 960 px JPEG plus 160 px thumbnails inside IndexedDB v2 (split metadata/blob stores for fast loading). When R2 sync is enabled, uploads enforce constant-time API-key auth, magic-byte file verification, ETag <code>304</code> caching, and strict per-user quotas.</p>
+            </div>
+          </details>
+
+          <details class="lp-faq-item">
+            <summary>
+              <span>Can I report a bug or security concern privately?</span>
+              <svg class="lp-faq-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </summary>
+            <div class="lp-faq-body">
+              <p>Yes — use the <strong>Private GitHub Advisory</strong> link in the Contact section below. GitHub delivers your report privately to the maintainer without creating a public issue, which is ideal for security findings, sync bugs, or reports containing personal lab data.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Contact & Private Bug Reporting Section -->
+      <section id="lp-contact" class="lp-section lp-reveal">
+        <div class="lp-section-head">
+          <span class="lp-section-kicker">Contact &amp; Support</span>
+          <h2 class="lp-sec-title">GitHub contact &amp; private bug reporting</h2>
+          <p class="lp-sec-sub">Found an edge case in a calculation, a UI glitch, or a security issue? Reach out privately on GitHub or open a public issue.</p>
+        </div>
+
+        <div class="lp-contact-grid">
+          <article class="lp-contact-card lp-contact-card--primary">
+            <div class="lp-contact-badge">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 2.5 4v4c0 3.3 2.3 5.8 5.5 6.5 3.2-.7 5.5-3.2 5.5-6.5V4L8 1.5Z"/><path d="M8 5.5v3M8 10.8h.01"/></svg>
+              <span>Private · Maintainer Only</span>
+            </div>
+            <h3>Report a Bug or Vulnerability Privately</h3>
+            <p>Submit bug reports, sync/CORS findings, or screenshots with sensitive lab notes via GitHub Private Security Advisories. Only the repository maintainer can view your report.</p>
+            <div class="lp-contact-actions">
+              <a href="https://github.com/thebillybats1-glitch/Stoich/security/advisories/new" target="_blank" rel="noopener noreferrer" class="lp-btn lp-btn--primary">
+                <span>Open Private Report on GitHub</span>
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg>
+              </a>
+              <button type="button" class="lp-btn lp-btn--secondary" data-lp-action="copy-url" data-copy-text="https://github.com/thebillybats1-glitch/Stoich/security/advisories/new">Copy Private Link</button>
+            </div>
+          </article>
+
+          <article class="lp-contact-card">
+            <div class="lp-contact-badge lp-contact-badge--neutral">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+              <span>GitHub Channels</span>
+            </div>
+            <h3>Public Issues, Releases &amp; Maintainer</h3>
+            <p>Track roadmap progress, suggest new organic mechanism decks, download signed Android builds, or reach the maintainer directly on GitHub.</p>
+            <ul class="lp-contact-links">
+              <li>
+                <a href="https://github.com/thebillybats1-glitch/Stoich/issues/new/choose" target="_blank" rel="noopener noreferrer">
+                  <span>Public Bug / Feature Issue</span>
+                  <span class="lp-mono-muted">Stoich/issues ↗</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/thebillybats1-glitch" target="_blank" rel="noopener noreferrer">
+                  <span>Maintainer Profile</span>
+                  <span class="lp-mono-muted">@thebillybats1-glitch ↗</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/thebillybats1-glitch/Stoich" target="_blank" rel="noopener noreferrer">
+                  <span>Source Repository &amp; Releases</span>
+                  <span class="lp-mono-muted">github.com/…/Stoich ↗</span>
+                </a>
+              </li>
+            </ul>
           </article>
         </div>
       </section>
     </main>
 
-    <footer class="lp-footer">
+    <footer class="lp-footer lp-reveal">
       <div class="lp-footer-card">
         <div class="lp-footer-copy">
           <h3>Runs locally in your browser or on Android</h3>
-          <p>Optional end-to-end sync keeps calculations, mechanism decks, and lab readings aligned across devices.</p>
+          <p>Optional end-to-end Cloudflare D1 + R2 sync keeps calculations, mechanism decks, lab runs, and photos aligned across devices.</p>
         </div>
         <div class="lp-footer-actions">
           <button type="button" class="lp-btn lp-btn--primary" data-lp-action="open-app">Open Workbench</button>
-          <button type="button" class="lp-btn lp-btn--secondary" data-lp-action="signup">Create sync account</button>
+          <button type="button" class="lp-btn lp-btn--secondary" data-lp-action="configure-sync">Configure D1 Sync</button>
+        </div>
+      </div>
+
+      <div class="lp-footer-meta">
+        <span>Stoich · Offline-First Chemistry Workbench</span>
+        <div class="lp-footer-links">
+          <a href="https://github.com/thebillybats1-glitch/Stoich" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/thebillybats1-glitch/Stoich/releases/latest" target="_blank" rel="noopener noreferrer">Android APK</a>
+          <a href="https://github.com/thebillybats1-glitch/Stoich/security/advisories/new" target="_blank" rel="noopener noreferrer">Private Bug Report</a>
         </div>
       </div>
     </footer>
@@ -222,7 +659,7 @@
       <div class="topbar-actions">
         <span id="desktop-crumb" class="desktop-crumb" aria-hidden="true">Workbench</span>
         <button id="pomo-live-pill" class="pomo-live-pill hidden" type="button" aria-label="Open active timer"></button>
-        <button id="sync-status-pill" class="offline-pill" type="button" title="Sign in for Cloud Sync">Sign in</button>
+        <button id="sync-status-pill" class="offline-pill" type="button" title="Configure Cloudflare D1 + R2 Sync">Local</button>
         <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
@@ -277,12 +714,11 @@
 
   <!-- Modal Root -->
   <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
-  <!-- Full-Screen Auth View -->
-  <div id="auth-root" class="auth-screen hidden" role="dialog" aria-modal="true" aria-label="Sign in to Stoich"></div>
   <!-- Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./sync.js"></script>
+  <script src="./idbStore.js"></script>
+  <script src="./storageContract.js"></script>
   <script src="./d1Sync.js"></script>
   <script src="./noteActions.js"></script>
   <script src="./smartTaskParser.js"></script>

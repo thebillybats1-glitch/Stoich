@@ -119,6 +119,18 @@
   border: 1px solid var(--border, rgba(237, 239, 243, 0.055));
 }
 
+@media (max-width: 480px) {
+  #orgo-root .og-mode-bar {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #orgo-root .og-mode-btn {
+    padding: 0 8px;
+  }
+}
+
 #orgo-root .og-mode-btn {
   min-height: 30px;
   padding: 0 14px;

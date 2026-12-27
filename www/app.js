@@ -4,7 +4,6 @@
   const STORAGE_KEY = "stoich_v1";
   const SCHEMA_VERSION = 2;
   const COLORS = ["#34c38f", "#64b5f6", "#d99b38", "#e05a5f", "#a3a9b8"];
-  const EMOJIS = ["", "", "", "", "", "", "", "", "", "", "", ""];
   const MOODS = [
     { id: "energized", emoji: "", label: "Sharp" },
     { id: "calm", emoji: "", label: "Steady" },
@@ -65,6 +64,11 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function safeImageDataUrl(url) {
+    const s = String(url ?? "");
+    return /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
   }
 
   /* -------------------- Smart Task Parser & Reminder Helpers -------------------- */
@@ -1211,9 +1215,6 @@
       if (nextJson === prevJson) return;
       state = merged;
       try { localStorage.setItem(STORAGE_KEY, nextJson); } catch (_) {}
-      if (window.ColdStartCloud && typeof window.ColdStartCloud.queueSync === "function") {
-        window.ColdStartCloud.queueSync();
-      }
       if (window.StoichD1 && typeof window.StoichD1.queueSync === "function") {
         window.StoichD1.queueSync();
       }
@@ -1269,15 +1270,38 @@
     try {
       localStorage.setItem(STORAGE_KEY, raw);
     } catch (_) {}
-    syncNativeReminders();
+    if (!options?.skipReminders) {
+      syncNativeReminders();
+    }
     if (!options?.skipSyncQueue) {
-      if (window.ColdStartCloud && typeof window.ColdStartCloud.queueSync === "function") {
-        window.ColdStartCloud.queueSync();
-      }
       if (window.StoichD1 && typeof window.StoichD1.queueSync === "function") {
         window.StoichD1.queueSync();
       }
     }
+  }
+
+  let journalSaveTimer = null;
+  let pendingJournalEntity = null;
+
+  function flushPendingJournalSave() {
+    if (journalSaveTimer) {
+      clearTimeout(journalSaveTimer);
+      journalSaveTimer = null;
+    }
+    if (pendingJournalEntity) {
+      const ent = pendingJournalEntity;
+      pendingJournalEntity = null;
+      saveState(ent, { skipReminders: true });
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("pagehide", flushPendingJournalSave);
+  }
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushPendingJournalSave();
+    });
   }
 
   let state = loadState();
@@ -1562,7 +1586,7 @@
     if (stateKey === "pchem") mods.pchem = normalizePchemState(nextSlice);
     else if (stateKey === "orgo") mods.orgo = normalizeOrgoState(nextSlice);
     else if (stateKey === "lab") mods.lab = normalizeLabState(nextSlice);
-    saveState();
+    saveState(null, { skipReminders: true });
   }
 
   function notifyModuleSubscribers(stateKey = null) {
@@ -1631,7 +1655,7 @@
   }
 
   function openModuleWithPayload(targetModuleId, subRoute = "", payload = null) {
-    pendingTransfer = payload ? { moduleId: targetModuleId, payload } : null;
+    pendingTransfer = payload || subRoute ? { moduleId: targetModuleId, subRoute: subRoute || "", payload } : null;
     if (MODULE_REGISTRY[targetModuleId]) {
       navigateToTab("workbench", { recordHistory: true, subRoute: targetModuleId });
     }
@@ -1664,13 +1688,14 @@
       id: uid("todo"),
       text: exp ? `[${exp.title}] ${cleaned}`.slice(0, 160) : cleaned,
       completed: false,
-      priority: "med",
-      category: "lab",
+      completedAt: null,
+      starred: false,
       due: dateKey(),
       dueDate: null,
       hasReminder: false,
-      notificationId: 0,
-      completedAt: null,
+      notificationId: null,
+      tags: ["#lab"],
+      createdAt: now,
       updatedAt: now,
       deletedAt: null
     });
@@ -1712,14 +1737,17 @@
   function renderScanThumbRow(targetType, targetId) {
     const photos = scanPhotosMap[`${targetType}:${targetId}`] || [];
     if (!photos.length) return "";
-    return `<div class="scan-photo-strip">${photos.map(p => `
+    return `<div class="scan-photo-strip">${photos.map(p => {
+      const thumbSrc = safeImageDataUrl(p.thumbDataUrl);
+      return `
       <button type="button" class="scan-thumb-btn" data-action="open-scan-photo" data-photo-id="${esc(p.id)}" title="${p.uploaded ? "Synced to R2 vault" : "Stored locally (pending upload)"}">
-        ${p.thumbDataUrl
-          ? `<img class="scan-thumb-img" src="${p.thumbDataUrl}" alt="Attached lab photo" />`
+        ${thumbSrc
+          ? `<img class="scan-thumb-img" src="${thumbSrc}" alt="Attached lab photo" />`
           : `<span class="scan-thumb-placeholder">IMG</span>`}
         <span class="scan-thumb-dot ${p.uploaded ? "is-synced" : ""}"></span>
       </button>
-    `).join("")}</div>`;
+    `;
+    }).join("")}</div>`;
   }
 
   function openScanPhotoModal(photoId) {
@@ -1749,7 +1777,11 @@
       }
       const kb = record.sizeBytes ? `${Math.max(1, Math.round(record.sizeBytes / 1024))} KB` : "";
       const dims = record.width && record.height ? `${record.width}×${record.height}` : "";
-      const syncLabel = record.uploaded ? "Synced to R2" : "Stored locally · pending upload";
+      const syncLabel = record.uploaded
+        ? "Synced to R2"
+        : record.syncError
+          ? "Upload failed"
+          : "Stored locally · pending upload";
       body.innerHTML = `
         <img class="scan-lightbox-img" src="${url}" alt="${esc(record.caption || "Lab photo")}" />
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
@@ -1758,6 +1790,7 @@
           </div>
           <span class="wb-badge ${record.uploaded ? "wb-badge--live" : ""}">${syncLabel}</span>
         </div>
+        ${record.syncError ? `<div class="sync-msg sync-msg--error" style="margin:0">${esc(record.syncError)}</div>` : ""}
         ${record.ocrText ? `<pre class="scan-ocr-box">${esc(record.ocrText)}</pre>` : ""}
         <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">
           <a class="btn-ghost btn-sm" href="${url}" download="${esc(record.id)}.jpg" style="text-decoration:none">Download</a>
@@ -1836,9 +1869,10 @@
     }
     if (lower === "log" || lower.startsWith("log/")) {
       const sub = lower.slice(4);
+      const normalizedSub = sub === "runs" ? "dossier" : sub;
       return {
         tab: "log",
-        subRoute: ["notes", "readings", "score"].includes(sub) ? sub : "notes"
+        subRoute: ["notes", "readings", "dossier", "score"].includes(normalizedSub) ? normalizedSub : "notes"
       };
     }
     // Legacy ColdStarter hash aliases
@@ -1859,7 +1893,8 @@
     } else if (currentTab === "protocol") {
       nextHash = protocolSubTab && protocolSubTab !== "habits" ? `#protocol/${protocolSubTab}` : "#protocol";
     } else if (currentTab === "log") {
-      nextHash = logSubTab && logSubTab !== "notes" ? `#log/${logSubTab}` : "#log";
+      const hashSub = logSubTab === "dossier" ? "runs" : logSubTab;
+      nextHash = hashSub && hashSub !== "notes" ? `#log/${hashSub}` : "#log";
     }
     if (location.hash !== nextHash) {
       try {
@@ -1981,6 +2016,21 @@
   function activateWorkbenchModule(moduleId) {
     const host = document.getElementById("workbench-module-host");
     if (!host) return;
+    // Reuse already-mounted island instead of tearing down DOM when receiving a subRoute/transfer
+    if (activeWorkbenchMountedId === moduleId && host.querySelector("#wb-island-inner")) {
+      const existingMod = resolveGlobalModule(moduleId);
+      if (existingMod && pendingTransfer && pendingTransfer.moduleId === moduleId) {
+        const { subRoute, payload } = pendingTransfer;
+        pendingTransfer = null;
+        if (subRoute) {
+          try { existingMod.setSubRoute?.(subRoute); } catch (_) {}
+        }
+        if (payload) {
+          try { existingMod.receiveTransfer?.(payload); } catch (_) {}
+        }
+      }
+      return;
+    }
     if (activeWorkbenchMountedId && activeWorkbenchMountedId !== moduleId) {
       unmountActiveWorkbenchModule();
     }
@@ -2011,12 +2061,18 @@
         if (!inner) return;
         inner.className = "";
         inner.innerHTML = "";
-        mod.mount(inner, createModuleBridge(moduleId, ""));
+        const initialSub = pendingTransfer && pendingTransfer.moduleId === moduleId ? (pendingTransfer.subRoute || "") : "";
+        mod.mount(inner, createModuleBridge(moduleId, initialSub));
         activeWorkbenchMountedId = moduleId;
         if (pendingTransfer && pendingTransfer.moduleId === moduleId) {
-          const payload = pendingTransfer.payload;
+          const { subRoute, payload } = pendingTransfer;
           pendingTransfer = null;
-          try { mod.receiveTransfer?.(payload); } catch (_) {}
+          if (subRoute) {
+            try { mod.setSubRoute?.(subRoute); } catch (_) {}
+          }
+          if (payload) {
+            try { mod.receiveTransfer?.(payload); } catch (_) {}
+          }
         }
       })
       .catch(() => {
@@ -2041,6 +2097,7 @@
     const logTitles = {
       notes: "Lab Log · Notes",
       readings: "Lab Log · Readings",
+      dossier: "Lab Log · Runs",
       score: "Lab Log · Score"
     };
     const titles = {
@@ -3262,7 +3319,7 @@
 
   function openHabitModal(habitId = null) {
     const existing = habitId ? state.habits.find(h => h.id === habitId && !h.deletedAt) : null;
-    const h = existing || { name: "", emoji: "🔥", color: "#f5b942", type: "yes_no", target: 1, unit: "" };
+    const h = existing || { name: "", emoji: "", color: "#34c38f", type: "yes_no", target: 1, unit: "" };
 
     openModal(`
       <div class="modal-head">
@@ -3273,13 +3330,6 @@
         <div class="field">
           <label for="hf-name">Habit Name</label>
           <input id="hf-name" name="habit-name" class="input" type="text" required maxlength="40" placeholder="e.g. Read 20 pages" value="${esc(h.name)}" />
-        </div>
-        <div class="field">
-          <div class="prompt-label">Icon</div>
-          <div class="emoji-row">
-            ${EMOJIS.map(em => `<button type="button" class="emoji-chip ${h.emoji === em ? "active" : ""}" data-pick-emoji="${em}">${em}</button>`).join("")}
-          </div>
-          <input id="hf-emoji" type="hidden" value="${esc(h.emoji)}" />
         </div>
         <div class="field">
           <div class="prompt-label">Accent Color</div>
@@ -3314,13 +3364,6 @@
     `);
 
     const sheet = document.querySelector(".modal-sheet");
-    sheet.querySelectorAll("[data-pick-emoji]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        sheet.querySelectorAll("[data-pick-emoji]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        sheet.querySelector("#hf-emoji").value = btn.dataset.pickEmoji;
-      });
-    });
     sheet.querySelectorAll("[data-pick-color]").forEach(btn => {
       btn.addEventListener("click", () => {
         sheet.querySelectorAll("[data-pick-color]").forEach(b => b.classList.remove("active"));
@@ -3350,8 +3393,8 @@
       const type = typeSel.value;
       const target = type === "measurable" ? Math.max(1, Number(sheet.querySelector("#hf-target").value) || 1) : 1;
       const unit = type === "measurable" ? sheet.querySelector("#hf-unit").value.trim() : "";
-      const emoji = sheet.querySelector("#hf-emoji").value || "🔥";
-      const color = sanitizeHexColor(sheet.querySelector("#hf-color").value, "#f5b942");
+      const emoji = existing?.emoji || "";
+      const color = sanitizeHexColor(sheet.querySelector("#hf-color").value, "#34c38f");
       const now = Date.now();
       if (existing) {
         Object.assign(existing, { name, emoji, color, type, target, unit, updatedAt: now });
@@ -3416,8 +3459,8 @@
     const existing = routineId ? state.routines.find(r => r.id === routineId && !r.deletedAt) : null;
     const r = existing || {
       name: "",
-      emoji: "⏱️",
-      color: "#f5b942",
+      emoji: "",
+      color: "#34c38f",
       steps: [{ id: uid("st"), title: "Step 1", seconds: 120 }]
     };
     let steps = r.steps.map(s => ({ ...s }));
@@ -3457,13 +3500,6 @@
           <input id="rf-name" name="routine-name" class="input" type="text" required maxlength="40" placeholder="e.g. Evening Reset" value="${esc(r.name)}" />
         </div>
         <div class="field">
-          <div class="prompt-label">Icon</div>
-          <div class="emoji-row">
-            ${EMOJIS.map(em => `<button type="button" class="emoji-chip ${r.emoji === em ? "active" : ""}" data-pick-emoji="${em}">${em}</button>`).join("")}
-          </div>
-          <input id="rf-emoji" type="hidden" value="${esc(r.emoji)}" />
-        </div>
-        <div class="field">
           <div class="prompt-label">Accent Color</div>
           <div class="swatch-row">
             ${COLORS.map(col => `<button type="button" class="swatch ${r.color === col ? "active" : ""}" style="background:${col}" data-pick-color="${col}"></button>`).join("")}
@@ -3491,13 +3527,6 @@
       steps.push({ id: uid("st"), title: `Step ${steps.length + 1}`, seconds: 60 });
       renderStepRows();
     });
-    sheet.querySelectorAll("[data-pick-emoji]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        sheet.querySelectorAll("[data-pick-emoji]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        sheet.querySelector("#rf-emoji").value = btn.dataset.pickEmoji;
-      });
-    });
     sheet.querySelectorAll("[data-pick-color]").forEach(btn => {
       btn.addEventListener("click", () => {
         sheet.querySelectorAll("[data-pick-color]").forEach(b => b.classList.remove("active"));
@@ -3521,8 +3550,8 @@
       const name = sheet.querySelector("#rf-name").value.trim();
       const cleanedSteps = steps.map(s => ({ id: s.id || uid("st"), title: s.title.trim() || "Step", seconds: Math.max(0, Number(s.seconds) || 0) }));
       if (!name || cleanedSteps.length === 0) return;
-      const emoji = sheet.querySelector("#rf-emoji").value || "⏱️";
-      const color = sanitizeHexColor(sheet.querySelector("#rf-color").value, "#f5b942");
+      const emoji = existing?.emoji || "";
+      const color = sanitizeHexColor(sheet.querySelector("#rf-color").value, "#34c38f");
       const now = Date.now();
       if (existing) {
         Object.assign(existing, { name, emoji, color, steps: cleanedSteps, updatedAt: now });
@@ -3647,85 +3676,10 @@
     drawPlayer();
   }
 
-  function syncBadgeMeta(info) {
-    if (!info || !info.signedIn) {
-      return info?.status === "offline"
-        ? { label: "Offline", cls: "sync-badge--offline" }
-        : { label: "Local Only", cls: "sync-badge--idle" };
-    }
-    if (info.status === "syncing") return { label: "Syncing...", cls: "sync-badge--syncing" };
-    if (info.status === "synced") return { label: "Synced", cls: "sync-badge--synced" };
-    if (info.status === "offline") return { label: "Offline", cls: "sync-badge--offline" };
-    if (info.status === "error") return { label: "Error", cls: "sync-badge--error" };
-    return { label: "Connected", cls: "sync-badge--syncing" };
-  }
-
-  function updateSyncStatusUI(info) {
-    const pill = document.getElementById("sync-status-pill");
-    if (pill) {
-      pill.classList.remove("is-synced", "is-error");
-      if (!info || !info.signedIn) {
-        if (info?.status === "offline") {
-          pill.textContent = "Offline";
-          pill.title = "Offline — local on-device storage";
-        } else {
-          pill.textContent = "Sign in";
-          pill.title = "Sign in for Cloud Sync";
-        }
-      } else if (info.status === "syncing") {
-        pill.textContent = "Syncing";
-        pill.title = "Syncing with Supabase";
-      } else if (info.status === "synced") {
-        pill.textContent = "Synced";
-        pill.classList.add("is-synced");
-        pill.title = `Cloud synced (${window.ColdStartCloud?.formatRelativeTime(info.lastSyncedAt) || "Just now"})`;
-      } else if (info.status === "error") {
-        pill.textContent = "Sync error";
-        pill.classList.add("is-error");
-        pill.title = info.errorMessage || "Cloud sync error";
-      } else if (info.status === "offline") {
-        pill.textContent = "Offline";
-        pill.title = "Offline — changes saved locally and will sync when online";
-      } else {
-        pill.textContent = "Cloud";
-        pill.title = "Connected to Supabase Cloud Sync";
-      }
-    }
-
-    const badge = document.getElementById("cs-live-badge");
-    if (badge) {
-      const meta = syncBadgeMeta(info);
-      badge.className = `sync-badge ${meta.cls}`;
-      badge.textContent = meta.label;
-    }
-
-    const lastEl = document.getElementById("cs-last-synced");
-    if (lastEl && window.ColdStartCloud) {
-      lastEl.textContent = `Last synced: ${window.ColdStartCloud.formatRelativeTime(info?.lastSyncedAt)}`;
-    }
-
-    const errEl = document.getElementById("cs-sync-error");
-    if (errEl) {
-      if (info?.status === "error" && info.errorMessage) {
-        errEl.textContent = info.errorMessage;
-        errEl.classList.remove("hidden");
-      } else {
-        errEl.textContent = "";
-        errEl.classList.add("hidden");
-      }
-    }
-
-    const syncBtn = document.getElementById("cs-sync-now");
-    if (syncBtn) {
-      syncBtn.disabled = info?.status === "syncing";
-      syncBtn.textContent = info?.status === "syncing" ? "Syncing..." : "Sync Now";
-    }
-  }
-
   function d1BadgeMeta(info) {
     if (!info || !info.configured) {
       if (info?.status === "offline") return { label: "Offline", cls: "sync-badge--offline" };
-      return { label: "Not configured", cls: "" };
+      return { label: "Local only", cls: "" };
     }
     if (info.status === "syncing") return { label: "Syncing...", cls: "sync-badge--syncing" };
     if (info.status === "synced") return { label: "Synced", cls: "sync-badge--synced" };
@@ -3735,6 +3689,39 @@
   }
 
   function updateD1SyncUI(info) {
+    const pill = document.getElementById("sync-status-pill");
+    if (pill) {
+      pill.classList.remove("is-synced", "is-error");
+      const dirty = window.StoichD1?.getDirtySummary?.();
+      const pendingCount = Number(dirty?.total) || 0;
+      if (!info || !info.configured) {
+        if (info?.status === "offline") {
+          pill.textContent = "Offline";
+          pill.title = "Offline — local on-device storage";
+        } else {
+          pill.textContent = "Local";
+          pill.title = "Local only — click to configure Cloudflare D1 + R2 Sync";
+        }
+      } else if (info.status === "syncing") {
+        pill.textContent = "Syncing";
+        pill.title = "Syncing with Cloudflare D1 + R2";
+      } else if (info.status === "error") {
+        pill.textContent = "Sync error";
+        pill.classList.add("is-error");
+        pill.title = info.errorMessage || "Cloudflare D1 + R2 sync error";
+      } else if (info.status === "offline") {
+        pill.textContent = pendingCount > 0 ? `Offline (${pendingCount})` : "Offline";
+        pill.title = "Offline — changes queued locally for Cloudflare D1 + R2";
+      } else if (info.status === "synced") {
+        pill.textContent = pendingCount > 0 ? `Pending (${pendingCount})` : "Synced";
+        if (pendingCount === 0) pill.classList.add("is-synced");
+        pill.title = `Cloudflare D1 + R2 synced (${window.StoichD1?.formatRelativeTime(info.lastSyncedAt) || "Just now"})`;
+      } else {
+        pill.textContent = pendingCount > 0 ? `Pending (${pendingCount})` : "D1 Ready";
+        pill.title = "Cloudflare D1 + R2 Sync configured";
+      }
+    }
+
     const badge = document.getElementById("d1-live-badge");
     if (badge) {
       const meta = d1BadgeMeta(info);
@@ -3767,7 +3754,6 @@
   }
 
   let landingVisible = false;
-  let authReturnTarget = "app";
 
   function isCapacitorNative() {
     try {
@@ -3795,7 +3781,6 @@
     const landing = document.getElementById("landing-view");
     if (!landing) return;
     closeModal();
-    closeAuthScreen();
     landing.classList.remove("hidden");
     landing.scrollTop = 0;
     landingVisible = true;
@@ -3809,336 +3794,6 @@
     if (triggerOnboarding && !state.settings.onboardingDone && currentTab === "today") {
       openQuickStartGuide(0);
     }
-  }
-
-  function closeAuthScreen() {
-    const root = document.getElementById("auth-root");
-    if (!root) return;
-    root.classList.add("hidden");
-    root.innerHTML = "";
-  }
-
-  function openAuthScreen(initialMode = "signin", opts = {}) {
-    const root = document.getElementById("auth-root");
-    const cloud = window.ColdStartCloud;
-    if (!root || !cloud) return;
-
-    authReturnTarget = opts?.returnTo === "landing" || (opts?.returnTo !== "app" && landingVisible)
-      ? "landing"
-      : "app";
-
-    let mode = ["signin", "signup", "forgot", "recovery"].includes(initialMode) ? initialMode : "signin";
-    let draftEmail = "";
-
-    function drawAuthScreen() {
-      const isSignup = mode === "signup";
-      const isForgot = mode === "forgot";
-      const isRecovery = mode === "recovery";
-      const showGoogleSlot = mode === "signin" || mode === "signup";
-      const showTabs = mode === "signin" || mode === "signup";
-      const backLabel = authReturnTarget === "landing" ? "← Back to home" : "← Back to app";
-
-      const title = isSignup
-        ? "Create your account"
-        : isForgot
-          ? "Reset your password"
-          : isRecovery
-            ? "Set a new password"
-            : "Sign in to Stoich";
-
-      const subtitle = isSignup
-        ? "Sync starts immediately across Android and web"
-        : isForgot
-          ? "Enter your email to receive a password reset link"
-          : isRecovery
-            ? "Choose a new password for your Stoich account"
-            : "Sync your calculations, mechanism decks, readings, and lab logs";
-
-      const submitLabel = isSignup
-        ? "Create account"
-        : isForgot
-          ? "Send reset link"
-          : isRecovery
-            ? "Update password"
-            : "Sign in";
-
-      root.innerHTML = `
-        <div class="auth-topbar">
-          <button type="button" class="auth-back-btn" id="auth-back">${backLabel}</button>
-        </div>
-        <div class="auth-center">
-          <div class="auth-card">
-            <div class="auth-logo-mark" aria-hidden="true">
-              <img src="./icon-192.png" alt="" class="brand-mark-img" />
-            </div>
-            <h2 class="auth-title">${title}</h2>
-            <p class="auth-subtitle">${subtitle}</p>
-
-            ${showTabs ? `
-              <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
-                <button type="button" class="auth-tab-btn ${mode === "signin" ? "active" : ""}" id="auth-tab-signin" role="tab" aria-selected="${mode === "signin"}">Sign in</button>
-                <button type="button" class="auth-tab-btn ${mode === "signup" ? "active" : ""}" id="auth-tab-signup" role="tab" aria-selected="${mode === "signup"}">Create account</button>
-              </div>
-            ` : ""}
-
-            ${showGoogleSlot ? `
-              <div id="auth-google-section" class="auth-google-section hidden">
-                <button type="button" class="auth-google-btn" id="auth-google-btn">
-                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.04 3.02l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.48 0-.72-.06-1.41-.19-2.08H12z"/>
-                    <path fill="#4285F4" d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.3-2.56c-.9.61-2.06.98-3.32.98-2.55 0-4.72-1.72-5.49-4.04l-3.4 2.63C4.76 19.77 8.12 22 12 22z"/>
-                    <path fill="#FBBC05" d="M6.51 13.96A5.99 5.99 0 0 1 6.2 12c0-.68.12-1.34.31-1.96L3.11 7.41A9.96 9.96 0 0 0 2 12c0 1.61.39 3.13 1.11 4.59l3.4-2.63z"/>
-                    <path fill="#34A853" d="M12 6c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 2.99 14.7 2 12 2 8.12 2 4.76 4.23 3.11 7.41l3.4 2.63C7.28 7.72 9.45 6 12 6z"/>
-                  </svg>
-                  <span>Continue with Google</span>
-                </button>
-                <div class="auth-divider"><span>or continue with email</span></div>
-              </div>
-            ` : ""}
-
-            <form id="auth-form" class="auth-form" novalidate>
-              ${!isRecovery ? `
-                <div class="auth-field">
-                  <label for="auth-email">Email</label>
-                  <input id="auth-email" class="auth-input" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(draftEmail)}" required />
-                </div>
-              ` : ""}
-
-              ${!isForgot ? `
-                <div class="auth-field">
-                  <label for="auth-password">${isRecovery ? "New Password" : "Password"}</label>
-                  <div class="auth-pass-wrap">
-                    <input id="auth-password" class="auth-input" type="password" autocomplete="${isSignup || isRecovery ? "new-password" : "current-password"}" placeholder="${isSignup || isRecovery ? "At least 6 characters" : "Your password"}" ${isSignup || isRecovery ? 'minlength="6"' : ""} required />
-                    <button type="button" class="auth-pass-toggle" id="auth-pass-toggle" aria-label="Show password">Show</button>
-                  </div>
-                </div>
-              ` : ""}
-
-              <button type="submit" class="auth-submit-btn" id="auth-submit">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
-                  <path d="M3 7l9 6 9-6"></path>
-                </svg>
-                <span id="auth-submit-label">${submitLabel}</span>
-              </button>
-            </form>
-
-            <div id="auth-msg" class="sync-msg hidden" role="status" aria-live="polite"></div>
-
-            <div class="auth-links">
-              ${mode === "signin" ? `<button type="button" class="auth-link-btn" id="auth-go-forgot">Forgot your password?</button>` : ""}
-              ${mode === "forgot" ? `<button type="button" class="auth-link-btn" id="auth-go-signin">Back to sign in</button>` : ""}
-              ${mode === "recovery" ? `<button type="button" class="auth-link-btn" id="auth-go-back">Cancel and return to app</button>` : ""}
-              <div class="auth-footnote">Offline-first: your local data merges safely when you sign in.</div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const msgEl = root.querySelector("#auth-msg");
-      const emailInp = root.querySelector("#auth-email");
-      const passInp = root.querySelector("#auth-password");
-      const passToggle = root.querySelector("#auth-pass-toggle");
-      const submitBtn = root.querySelector("#auth-submit");
-      const submitLabelEl = root.querySelector("#auth-submit-label");
-
-      function showMsg(text, kind = "info") {
-        if (!msgEl) return;
-        msgEl.textContent = text;
-        msgEl.className = `sync-msg ${kind === "error" ? "sync-msg--error" : kind === "ok" ? "sync-msg--ok" : ""}`;
-      }
-
-      function switchMode(nextMode) {
-        if (mode === nextMode) return;
-        if (emailInp) draftEmail = emailInp.value.trim();
-        mode = nextMode;
-        drawAuthScreen();
-      }
-
-      root.querySelector("#auth-back").addEventListener("click", closeAuthScreen);
-      const cancelBackBtn = root.querySelector("#auth-go-back");
-      if (cancelBackBtn) cancelBackBtn.addEventListener("click", closeAuthScreen);
-
-      const tabSignin = root.querySelector("#auth-tab-signin");
-      if (tabSignin) tabSignin.addEventListener("click", () => switchMode("signin"));
-      const tabSignup = root.querySelector("#auth-tab-signup");
-      if (tabSignup) tabSignup.addEventListener("click", () => switchMode("signup"));
-
-      if (passToggle && passInp) {
-        passToggle.addEventListener("click", () => {
-          const nextVisible = passInp.type === "password";
-          passInp.type = nextVisible ? "text" : "password";
-          passToggle.textContent = nextVisible ? "Hide" : "Show";
-          passToggle.setAttribute("aria-label", nextVisible ? "Hide password" : "Show password");
-        });
-      }
-
-      const goForgot = root.querySelector("#auth-go-forgot");
-      if (goForgot) goForgot.addEventListener("click", () => switchMode("forgot"));
-
-      const goSignin = root.querySelector("#auth-go-signin");
-      if (goSignin) goSignin.addEventListener("click", () => switchMode("signin"));
-
-      const googleSection = root.querySelector("#auth-google-section");
-      const googleBtn = root.querySelector("#auth-google-btn");
-      if (googleSection && googleBtn && location.protocol.startsWith("http")) {
-        cloud.checkAuthProviders()
-          .then(providers => {
-            if (providers?.google && !root.classList.contains("hidden")) {
-              googleSection.classList.remove("hidden");
-            }
-          })
-          .catch(() => {});
-
-        googleBtn.addEventListener("click", () => {
-          try {
-            cloud.signInWithGoogle();
-          } catch (err) {
-            showMsg(err?.message || "Google sign-in is unavailable.", "error");
-          }
-        });
-      }
-
-      root.querySelector("#auth-form").addEventListener("submit", async e => {
-        e.preventDefault();
-        const email = emailInp ? emailInp.value.trim() : "";
-        const password = passInp ? passInp.value : "";
-
-        submitBtn.disabled = true;
-        submitLabelEl.textContent = isSignup
-          ? "Creating account..."
-          : isForgot
-            ? "Sending..."
-            : isRecovery
-              ? "Updating..."
-              : "Signing in...";
-
-        try {
-          if (mode === "signin") {
-            await cloud.signInWithPassword(email, password);
-            closeAuthScreen();
-            enterWebApp({ triggerOnboarding: false });
-            showToast("Signed in — syncing data");
-          } else if (mode === "signup") {
-            const res = await cloud.signUpWithPassword(email, password);
-            if (res.session) {
-              closeAuthScreen();
-              enterWebApp({ triggerOnboarding: false });
-              showToast("Account created — cloud sync active");
-            } else if (res.needsEmailConfirmation) {
-              showMsg(
-                res.alreadyRegistered
-                  ? "An account with this email already exists. Try signing in instead."
-                  : "Account created. Check your inbox to confirm, or disable Confirm email in Supabase Auth settings for instant signup.",
-                res.alreadyRegistered ? "error" : "ok"
-              );
-              submitBtn.disabled = false;
-              submitLabelEl.textContent = submitLabel;
-            }
-          } else if (mode === "forgot") {
-            await cloud.resetPassword(email);
-            showMsg("Password reset email sent. Check your inbox.", "ok");
-            submitBtn.disabled = false;
-            submitLabelEl.textContent = submitLabel;
-          } else if (mode === "recovery") {
-            await cloud.updatePassword(password);
-            closeAuthScreen();
-            enterWebApp({ triggerOnboarding: false });
-            showToast("Password updated");
-          }
-        } catch (err) {
-          showMsg(err?.message || "Authentication failed.", "error");
-          submitBtn.disabled = false;
-          submitLabelEl.textContent = submitLabel;
-        }
-      });
-
-      if (emailInp && !draftEmail) {
-        setTimeout(() => emailInp.focus(), 40);
-      } else if (passInp) {
-        setTimeout(() => passInp.focus(), 40);
-      }
-    }
-
-    root.classList.remove("hidden");
-    drawAuthScreen();
-  }
-
-  function renderCloudSyncSection(container) {
-    const cloud = window.ColdStartCloud;
-    if (!cloud || !container) return;
-
-    const info = cloud.getStatus();
-    const badge = syncBadgeMeta(info);
-
-    if (info.signedIn && info.user) {
-      container.innerHTML = `
-        <section class="sync-card" aria-label="Cloud Sync">
-          <div class="sync-card-head">
-            <h4 class="sync-card-title">Cloud Sync (Supabase)</h4>
-            <span id="cs-live-badge" class="sync-badge ${badge.cls}">${esc(badge.label)}</span>
-          </div>
-          <div class="sync-user-box">
-            <div class="sync-user-email">${esc(info.user.email || info.user.id)}</div>
-            <div id="cs-last-synced" class="sync-meta">Last synced: ${esc(cloud.formatRelativeTime(info.lastSyncedAt))}</div>
-          </div>
-          <div id="cs-sync-error" class="sync-msg sync-msg--error ${info.status === "error" && info.errorMessage ? "" : "hidden"}">${esc(info.errorMessage || "")}</div>
-          <div class="sync-row" style="margin-top:10px">
-            <button type="button" class="btn-gold btn-sm" id="cs-sync-now" style="flex:1" ${info.status === "syncing" ? "disabled" : ""}>
-              ${info.status === "syncing" ? "Syncing..." : "Sync Now"}
-            </button>
-            <button type="button" class="btn-danger btn-sm" id="cs-sign-out">Sign Out</button>
-          </div>
-        </section>
-      `;
-
-      container.querySelector("#cs-sync-now").addEventListener("click", async () => {
-        const res = await cloud.syncNow();
-        if (res.ok) {
-          render();
-          showToast("Cloud sync complete");
-        } else if (res.offline) {
-          showToast("Offline — will sync when connected");
-        } else if (res.error) {
-          showToast(res.error);
-        }
-      });
-
-      container.querySelector("#cs-sign-out").addEventListener("click", async () => {
-        await cloud.signOut();
-        renderCloudSyncSection(container);
-        showToast("Signed out (local data kept)");
-      });
-      return;
-    }
-
-    container.innerHTML = `
-      <section class="sync-card" aria-label="Cloud Sync">
-        <div class="sync-card-head">
-          <h4 class="sync-card-title">Cloud Sync</h4>
-          <span id="cs-live-badge" class="sync-badge ${badge.cls}">${esc(badge.label)}</span>
-        </div>
-
-        <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-sec);line-height:1.45">
-          Sign in or create a free account to sync your habits, Pomodoro timers, and journal across Web, Android, and iOS.
-        </p>
-
-        <div class="sync-row">
-          <button type="button" class="btn-gold btn-sm" id="cs-open-signin" style="flex:1;height:38px">Sign in</button>
-          <button type="button" class="btn-ghost btn-sm" id="cs-open-signup" style="flex:1;height:38px">Create Account</button>
-        </div>
-      </section>
-    `;
-
-    container.querySelector("#cs-open-signin").addEventListener("click", () => {
-      closeModal();
-      openAuthScreen("signin");
-    });
-
-    container.querySelector("#cs-open-signup").addEventListener("click", () => {
-      closeModal();
-      openAuthScreen("signup");
-    });
   }
 
   function renderD1SyncSection(container) {
@@ -4155,6 +3810,11 @@
     const dirtyMeta = dirty && dirty.total > 0
       ? ` · Pending: ${dirty.total} (shell ${dirty.shell}, pchem ${dirty.pchem}, orgo ${dirty.orgo}, lab ${dirty.lab}${photoDirty})`
       : "";
+    const vs = info.vaultStats || { total: 0, synced: 0, pending: 0, failed: 0, totalBytes: 0 };
+    const vaultMb = vs.totalBytes >= 1024 * 1024
+      ? `${(vs.totalBytes / (1024 * 1024)).toFixed(2)} MB`
+      : `${Math.max(0, Math.round(vs.totalBytes / 1024))} KB`;
+    const r2Note = info.r2Available === false ? " · Worker needs deploy for R2" : "";
 
     container.innerHTML = `
       <section class="sync-card" aria-label="Cloudflare D1 Sync">
@@ -4169,9 +3829,14 @@
           <div class="sync-user-box">
             <div class="sync-user-email">${esc(info.userId)}</div>
             <div id="d1-last-synced" class="sync-meta">Last synced: ${esc(d1.formatRelativeTime(info.lastSyncedAt))}${esc(refNote)}${esc(dirtyMeta)}</div>
+            <div class="sync-meta" style="margin-top:3px">R2 Photo Vault: ${vs.synced} synced · ${vs.pending} pending${vs.failed > 0 ? ` · ${vs.failed} failed` : ""} · ${vaultMb} local${esc(r2Note)}</div>
+          </div>
+        ` : vs.total > 0 ? `
+          <div class="sync-user-box">
+            <div class="sync-meta">Local Photo Vault: ${vs.total} photo${vs.total === 1 ? "" : "s"} (${vaultMb}) stored offline in IndexedDB</div>
           </div>
         ` : ""}
-        <div id="d1-sync-error" class="sync-msg sync-msg--error ${info.status === "error" && info.errorMessage ? "" : "hidden"}">${esc(info.errorMessage || "")}</div>
+        <div id="d1-sync-error" class="sync-msg sync-msg--error ${(info.status === "error" && info.errorMessage) || info.lastPhotoError ? "" : "hidden"}">${esc((info.status === "error" && info.errorMessage) || info.lastPhotoError || "")}</div>
         <details class="sync-details" ${info.configured ? "" : "open"} style="margin-top:8px">
           <summary><span>Worker &amp; API key settings</span><span style="font-weight:400;color:var(--text-muted)">${info.configured ? "Edit" : "Setup"}</span></summary>
           <div class="sync-details-body">
@@ -4181,7 +3846,7 @@
             </div>
             <div class="field" style="margin:0">
               <label for="d1-api-key">API key (stored locally only)</label>
-              <input id="d1-api-key" name="d1-api-key" class="input" type="password" autocomplete="off" value="${esc(cfg.apiKey)}" placeholder="Enter Worker API_KEY secret" />
+              <input id="d1-api-key" name="d1-api-key" class="input" type="password" autocomplete="off" value="" placeholder="${info.hasApiKey ? "Saved locally (leave blank to keep)" : "Enter Worker API_KEY secret"}" />
             </div>
             <div class="field" style="margin:0">
               <label for="d1-user-id">User ID (optional)</label>
@@ -4198,6 +3863,7 @@
           <button type="button" class="btn-gold btn-sm" id="d1-sync-now" style="flex:1" ${!info.configured || info.status === "syncing" ? "disabled" : ""}>
             ${info.status === "syncing" ? "Syncing..." : "Sync D1"}
           </button>
+          ${info.configured && (vs.failed > 0 || vs.pending > 0) ? `<button type="button" class="btn-ghost btn-sm" id="d1-retry-photos">Retry photos (${vs.pending})</button>` : ""}
         </div>
       </section>
     `;
@@ -4211,9 +3877,10 @@
       btn.disabled = true;
       btn.textContent = "Testing...";
       try {
+        const effectiveKey = keyInput.value.trim() || cfg.apiKey;
         const res = await d1.testConnection({
           baseUrl: urlInput.value.trim(),
-          apiKey: keyInput.value.trim(),
+          apiKey: effectiveKey,
           userId: uidInput.value.trim()
         });
         showToast(res.authChecked ? `D1 connected (${res.userId})` : "Worker reachable (add API key to sync)");
@@ -4227,7 +3894,7 @@
 
     container.querySelector("#d1-save-btn")?.addEventListener("click", () => {
       try {
-        const apiKey = keyInput.value.trim();
+        const apiKey = keyInput.value.trim() || cfg.apiKey;
         d1.setConfig({
           baseUrl: urlInput.value.trim(),
           apiKey,
@@ -4261,13 +3928,32 @@
 
     container.querySelector("#d1-sync-now")?.addEventListener("click", async () => {
       const res = await d1.syncNow();
+      renderD1SyncSection(container);
       if (res.ok) {
         render();
-        showToast(`D1 synced (↓${res.pulled} ↑${res.pushed})`);
+        const warn = res.photoFailed > 0 ? ` · ${res.photoFailed} photo${res.photoFailed === 1 ? "" : "s"} failed` : "";
+        showToast(`D1 synced (↓${res.pulled} ↑${res.pushed})${warn}`);
       } else if (res.offline) {
         showToast("Offline — will sync when connected");
       } else if (res.error) {
         showToast(res.error);
+      }
+    });
+
+    container.querySelector("#d1-retry-photos")?.addEventListener("click", async () => {
+      const btn = container.querySelector("#d1-retry-photos");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Retrying...";
+      }
+      const res = await d1.retryFailedPhotos();
+      renderD1SyncSection(container);
+      if (res.ok) {
+        showToast(`R2 photos synced (↑${res.pushed || 0})`);
+      } else if (res.offline) {
+        showToast("Offline — photos queued locally");
+      } else {
+        showToast(res.error || "Some photos failed to sync");
       }
     });
   }
@@ -4491,7 +4177,7 @@
           <span class="mono-meta">03</span>
           <div>
             <div class="qs-feature-title">Launch from your Home Screen</div>
-            <div class="qs-feature-desc">Runs full-screen offline with local storage and optional Supabase sync.</div>
+            <div class="qs-feature-desc">Runs full-screen offline with local storage and optional Cloudflare D1 + R2 sync.</div>
           </div>
         </div>
       </div>
@@ -4521,7 +4207,6 @@
           ? `<a class="btn-ghost btn-sm" id="sf-download-apk" href="https://github.com/thebillybats1-glitch/Stoich/releases/latest" target="_blank" rel="noopener noreferrer" style="flex:1;text-decoration:none">Android APK</a>`
           : ""}
       </div>
-      <div id="sf-cloud-sync-slot"></div>
       <div id="sf-d1-sync-slot"></div>
       <div class="field" style="margin-top:12px">
         <label for="sf-backup" style="margin:0 0 8px">Local JSON backup</label>
@@ -4546,7 +4231,6 @@
     const sheet = document.querySelector(".modal-sheet");
     const backupArea = sheet.querySelector("#sf-backup");
     const fileInput = sheet.querySelector("#sf-file");
-    renderCloudSyncSection(sheet.querySelector("#sf-cloud-sync-slot"));
     renderD1SyncSection(sheet.querySelector("#sf-d1-sync-slot"));
     sheet.querySelector("#sf-quickstart")?.addEventListener("click", () => openQuickStartGuide(0));
     sheet.querySelector("#sf-ios-install")?.addEventListener("click", openIosInstallModal);
@@ -4839,8 +4523,35 @@
       el.addEventListener("click", () => {
         const exp = (state.experiments || []).find(e => e.id === el.dataset.id && !e.deletedAt);
         if (!exp) return;
-        const md = buildRunMarkdown(exp);
-        const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(exp.title)}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;color:#111;line-height:1.5}pre{white-space:pre-wrap;background:#f5f6f8;padding:16px;border-radius:8px;font-family:ui-monospace,monospace;font-size:13px}@media print{button{display:none}}</style></head><body><button onclick="window.print()" style="margin-bottom:16px;padding:8px 14px">Print / Save PDF</button><pre>${esc(md)}</pre></body></html>`;
+        const mods = ensureModulesContainer();
+        const readings = (mods.lab?.readings || [])
+          .filter(r => !r.deletedAt && (r.experimentId === exp.id || r.sessionTag === exp.title))
+          .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        const calcs = (mods.pchem?.pinnedCalcs || []).filter(c => !c.deletedAt && c.experimentId === exp.id);
+        const runDayKey = dateKey(new Date(exp.createdAt || Date.now()));
+        const attachedPhotos = [];
+        for (const r of readings) {
+          for (const p of (scanPhotosMap[`reading:${r.id}`] || [])) {
+            const src = safeImageDataUrl(p.thumbDataUrl);
+            if (src) attachedPhotos.push({ src, caption: p.caption || `${r.value} ${r.unit} (${r.sampleLabel || r.instrumentType})`, ocrText: p.ocrText || "" });
+          }
+        }
+        for (const p of (scanPhotosMap[`note:${runDayKey}`] || [])) {
+          const src = safeImageDataUrl(p.thumbDataUrl);
+          if (src) attachedPhotos.push({ src, caption: p.caption || `Lab Note · ${runDayKey}`, ocrText: p.ocrText || "" });
+        }
+
+        const calcsHtml = calcs.length > 0
+          ? `<h2>PChem Calculations</h2><ul>${calcs.map(c => `<li><strong>${esc(c.title)}:</strong> <code>${esc(c.resultSummary)}</code></li>`).join("")}</ul>`
+          : "";
+        const readingsHtml = readings.length > 0
+          ? `<h2>Lab Readings (${readings.length})</h2><table><thead><tr><th>Time</th><th>Sample</th><th>Instrument</th><th>Value</th><th>Source</th><th>Note</th></tr></thead><tbody>${readings.map(r => `<tr><td>${esc(new Date(r.timestamp || 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</td><td>${esc(r.sampleLabel || "—")}</td><td>${esc(r.instrumentType)}</td><td><strong>${esc(r.value)} ${esc(r.unit)}</strong></td><td>${esc(r.source)}</td><td>${esc(r.note || "—")}</td></tr>`).join("")}</tbody></table>`
+          : "";
+        const photosHtml = attachedPhotos.length > 0
+          ? `<h2>Attached Lab Photos (${attachedPhotos.length})</h2><div class="photos">${attachedPhotos.map(p => `<figure><img src="${p.src}" alt="${esc(p.caption)}" /><figcaption>${esc(p.caption)}${p.ocrText ? `<div class="ocr">${esc(p.ocrText)}</div>` : ""}</figcaption></figure>`).join("")}</div>`
+          : "";
+
+        const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(exp.title)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:32px auto;padding:0 20px;color:#111;line-height:1.5}h1{margin:0 0 6px;font-size:24px}h2{margin:24px 0 10px;font-size:16px;border-bottom:1px solid #ddd;padding-bottom:4px}.meta{color:#555;font-size:13px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#f5f6f8}code{font-family:ui-monospace,monospace;background:#f3f4f6;padding:1px 5px;border-radius:4px}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}figure{margin:0;border:1px solid #ddd;border-radius:8px;padding:8px;background:#fafafa}figure img{width:100%;height:120px;object-fit:cover;border-radius:4px;display:block}figcaption{font-size:11.5px;color:#444;margin-top:6px}.ocr{font-family:ui-monospace,monospace;font-size:10.5px;color:#666;margin-top:4px;white-space:pre-wrap}@media print{button{display:none}}</style></head><body><button onclick="window.print()" style="margin-bottom:16px;padding:8px 14px;cursor:pointer">Print / Save PDF</button><h1>${esc(exp.title)}</h1><div class="meta">Date: ${esc(new Date(exp.createdAt).toLocaleDateString())}${exp.objective ? ` · Objective: ${esc(exp.objective)}` : ""}</div>${calcsHtml}${readingsHtml}${photosHtml}</body></html>`;
         const blob = new Blob([html], { type: "text/html" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -5265,13 +4976,27 @@
       el.addEventListener("input", () => {
         const cur = state.journal[selectedJournalDate] || { mood: "", win: "", grateful: "", focus: "", note: "" };
         cur[el.dataset.jfield] = el.value;
+        cur.updatedAt = Date.now();
         state.journal[selectedJournalDate] = cur;
-        saveState(cur);
+        pendingJournalEntity = cur;
+        const savedLbl = document.getElementById("journal-saved-label");
+        if (savedLbl) savedLbl.innerHTML = `<span>Saving…</span>`;
+        if (journalSaveTimer) clearTimeout(journalSaveTimer);
+        journalSaveTimer = setTimeout(() => {
+          flushPendingJournalSave();
+          const lbl = document.getElementById("journal-saved-label");
+          if (lbl) lbl.innerHTML = `${iconSvg("check")}<span>Saved locally</span>`;
+        }, 400);
         const words = [cur.win, cur.grateful, cur.focus, cur.note].join(" ").trim().split(/\s+/).filter(Boolean).length;
         const wc = document.getElementById("journal-word-count");
         if (wc) wc.textContent = `${words} ${words === 1 ? "word" : "words"}`;
         if (noteChipTimer) clearTimeout(noteChipTimer);
         noteChipTimer = setTimeout(renderJournalActionChips, 250);
+      });
+      el.addEventListener("blur", () => {
+        flushPendingJournalSave();
+        const lbl = document.getElementById("journal-saved-label");
+        if (lbl) lbl.innerHTML = `${iconSvg("check")}<span>Saved locally</span>`;
       });
     });
 
@@ -5509,7 +5234,6 @@
     mergeStates
   };
   window.openQuickStartGuide = openQuickStartGuide;
-  window.openAuthScreen = openAuthScreen;
   const tabHistory = [];
 
   function navigateToTab(nextTab, { recordHistory = true, subRoute = "" } = {}) {
@@ -5523,8 +5247,11 @@
       workbenchModule = ["pchem", "orgo", "lab-scan"].includes(subRoute) ? subRoute : "";
     } else if (nextTab === "protocol" && ["habits", "tasks", "timers"].includes(subRoute)) {
       protocolSubTab = subRoute;
-    } else if (nextTab === "log" && ["notes", "readings", "score"].includes(subRoute)) {
-      logSubTab = subRoute;
+    } else if (nextTab === "log") {
+      const normalizedSub = subRoute === "runs" ? "dossier" : subRoute;
+      if (["notes", "readings", "dossier", "score"].includes(normalizedSub)) {
+        logSubTab = normalizedSub;
+      }
     }
     syncHashForCurrentTab(subRoute);
     render();
@@ -5535,11 +5262,6 @@
   function handleBackButton() {
     if (isNavSwitcherOpen()) {
       closeNavSwitcher();
-      return true;
-    }
-    const authRoot = document.getElementById("auth-root");
-    if (authRoot && !authRoot.classList.contains("hidden")) {
-      closeAuthScreen();
       return true;
     }
     const modalRoot = document.getElementById("modal-root");
@@ -5614,6 +5336,7 @@
       items: [
         { subRoute: "notes", label: "Lab Notes", meta: "Journal" },
         { subRoute: "readings", label: "Lab Readings", meta: "Stats" },
+        { subRoute: "dossier", label: "Experiment Runs", meta: "Dossier" },
         { subRoute: "score", label: "Score", meta: "Trend" }
       ],
       isActive: sub => currentTab === "log" && logSubTab === sub
@@ -5785,10 +5508,7 @@
   document.getElementById("btn-settings").addEventListener("click", openSettingsModal);
   const syncPill = document.getElementById("sync-status-pill");
   if (syncPill) {
-    syncPill.addEventListener("click", () => {
-      if (window.ColdStartCloud?.isSignedIn()) openSettingsModal();
-      else openAuthScreen("signin");
-    });
+    syncPill.addEventListener("click", openSettingsModal);
   }
 
   let disposeNotifications = null;
@@ -5844,9 +5564,9 @@
         closeNavSwitcher();
         return;
       }
-      const authRoot = document.getElementById("auth-root");
-      if (authRoot && !authRoot.classList.contains("hidden")) {
-        closeAuthScreen();
+      const modalRoot = document.getElementById("modal-root");
+      if (modalRoot && !modalRoot.classList.contains("hidden")) {
+        closeModal();
       }
     }
   });
@@ -5874,34 +5594,23 @@
     });
   }
 
-  if (window.ColdStartCloud && typeof window.ColdStartCloud.configureApp === "function") {
-    window.ColdStartCloud.onStatusChange(updateSyncStatusUI);
-    window.ColdStartCloud.configureApp({
+  if (window.StoichD1 && typeof window.StoichD1.configureApp === "function") {
+    window.StoichD1.onStatusChange(updateD1SyncUI);
+    if (typeof window.StoichD1.onPhotosChange === "function") {
+      window.StoichD1.onPhotosChange(() => {
+        refreshScanPhotosCache(true);
+        updateD1SyncUI(window.StoichD1.getStatus());
+      });
+    }
+    window.StoichD1.configureApp({
       getState: () => state,
       saveState,
       mergeStates,
       onStateMerged: () => {
         handleSyncedStateMerge();
       },
-      onPasswordRecovery: () => {
-        openAuthScreen("recovery");
-      }
-    });
-    updateSyncStatusUI(window.ColdStartCloud.getStatus());
-  }
-
-  if (window.StoichD1 && typeof window.StoichD1.configureApp === "function") {
-    window.StoichD1.onStatusChange(updateD1SyncUI);
-    if (typeof window.StoichD1.onPhotosChange === "function") {
-      window.StoichD1.onPhotosChange(() => refreshScanPhotosCache(true));
-    }
-    window.StoichD1.configureApp({
-      getState: () => state,
-      saveState,
-      mergeStates,
-      getUserId: () => window.ColdStartCloud?.getSession?.()?.user?.id || "",
-      onStateMerged: () => {
-        handleSyncedStateMerge();
+      onConflictMerged: (count) => {
+        showToast(`Merged ${count} newer cloud update${count === 1 ? "" : "s"}`);
       }
     });
     updateD1SyncUI(window.StoichD1.getStatus());
@@ -5993,17 +5702,88 @@
           try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
         }
         enterWebApp({ triggerOnboarding: true });
-      } else if (action === "signin") {
-        openAuthScreen("signin", { returnTo: "landing" });
-      } else if (action === "signup") {
-        openAuthScreen("signup", { returnTo: "landing" });
+      } else if (action === "open-module") {
+        const mod = el.dataset.lpModule;
+        enterWebApp({ triggerOnboarding: false });
+        if (mod) navigateToTab("workbench", { subRoute: mod });
+      } else if (action === "configure-sync") {
+        enterWebApp({ triggerOnboarding: false });
+        openSettingsModal();
       } else if (action === "scroll-top") {
         e.preventDefault();
         const lv = document.getElementById("landing-view");
         if (lv) lv.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "copy-url") {
+        const txt = el.dataset.copyText || "";
+        if (!txt) return;
+        const orig = el.textContent;
+        const done = () => {
+          el.textContent = "Copied link";
+          setTimeout(() => { el.textContent = orig; }, 1800);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(txt).then(done).catch(() => showToast("Copy failed"));
+        } else {
+          showToast(txt);
+        }
       }
     });
   });
+
+  // Landing smooth anchor scrolling (keeps app hash clean)
+  document.querySelectorAll("[data-lp-scroll]").forEach(link => {
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      const targetId = link.dataset.lpScroll;
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  // Interactive landing workbench preview tabs
+  const LP_PREVIEW_CRUMBS = {
+    pchem: "Workbench · Physical Chemistry",
+    orgo: "Workbench · Organic Mechanisms",
+    scan: "Workbench · Lab Reading Scanner",
+  };
+  document.querySelectorAll("[data-lp-preview-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.lpPreviewTab;
+      if (!key) return;
+      document.querySelectorAll("[data-lp-preview-tab]").forEach(b => {
+        const active = b.dataset.lpPreviewTab === key;
+        b.classList.toggle("active", active);
+        if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.querySelectorAll("[data-lp-pane]").forEach(pane => {
+        pane.classList.toggle("hidden", pane.dataset.lpPane !== key);
+      });
+      const crumb = document.getElementById("lp-mock-crumb");
+      if (crumb && LP_PREVIEW_CRUMBS[key]) crumb.textContent = LP_PREVIEW_CRUMBS[key];
+    });
+  });
+
+  // Subtle scroll-reveal for landing sections (respects prefers-reduced-motion)
+  (function initLandingReveal() {
+    const landing = document.getElementById("landing-view");
+    if (!landing || typeof IntersectionObserver !== "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+    const nodes = landing.querySelectorAll(".lp-reveal");
+    if (!nodes.length) return;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove("lp-reveal-pending");
+          entry.target.classList.add("lp-reveal-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { root: landing, threshold: 0.08 });
+    nodes.forEach(n => {
+      n.classList.add("lp-reveal-pending");
+      io.observe(n);
+    });
+  })();
 
   const topbarBrand = document.getElementById("topbar-brand");
   if (topbarBrand && !isNativeOrStandalone()) {
@@ -6013,7 +5793,6 @@
   }
 
   const initialHash = String(location.hash || "").toLowerCase();
-  const hasSupabaseHash = /access_token=|error=/.test(initialHash);
   const parsedInitHash = parseAppHash(initialHash);
   if (parsedInitHash) {
     currentTab = parsedInitHash.tab;
@@ -6025,17 +5804,12 @@
       logSubTab = parsedInitHash.subRoute;
     }
   }
-  const alreadySignedIn = Boolean(window.ColdStartCloud?.isSignedIn());
+  const hasD1Configured = Boolean(window.StoichD1?.isConfigured());
 
-  if (isNativeOrStandalone() || hasSupabaseHash || initialHash === "#app" || Boolean(parsedInitHash) || (alreadySignedIn && initialHash !== "#home")) {
+  if (isNativeOrStandalone() || initialHash === "#app" || Boolean(parsedInitHash) || (hasD1Configured && initialHash !== "#home")) {
     enterWebApp({ triggerOnboarding: true });
   } else {
     render();
     showLandingView();
-    if (initialHash === "#login" || initialHash === "#signin") {
-      openAuthScreen("signin", { returnTo: "landing" });
-    } else if (initialHash === "#signup") {
-      openAuthScreen("signup", { returnTo: "landing" });
-    }
   }
 })();

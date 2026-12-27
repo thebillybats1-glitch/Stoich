@@ -86,10 +86,22 @@ interface ScanPhotoRow {
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
 const MAX_SCAN_BYTES = 2 * 1024 * 1024;
+const DEFAULT_MAX_USER_SCANS = 200;
+const DEFAULT_MAX_USER_SCAN_BYTES = 100 * 1024 * 1024;
+const MAX_QUERY_LEN = 120;
+const MAX_CATEGORY_LEN = 64;
+const MAX_SYNC_BODY_BYTES = 256 * 1024;
+const MAX_ENTRY_PAYLOAD_BYTES = 32 * 1024;
+const HEALTH_CACHE_TTL_MS = 15_000;
 const DEFAULT_USER_ID = "demo-user";
 const CAS_PATTERN = /^\d{2,7}-\d{2}-\d$/;
 const USER_ID_PATTERN = /^[A-Za-z0-9._:-]{1,64}$/;
 const SCAN_ID_PATTERN = /^[A-Za-z0-9._:-]{1,80}$/;
+const TARGET_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
+const CTRL_CHAR_PATTERN = /[\x00-\x1f\x7f]/;
+
+let healthCacheTs = 0;
+let healthCacheOk = false;
 
 const SCAN_MIME_EXT: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -151,8 +163,38 @@ function parsePagination(
   return { limit, offset };
 }
 
-function escapeLikePrefix(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+function prefixRangeBounds(prefix: string): [string, string] {
+  const lower = prefix.toLowerCase();
+  const lastIdx = lower.length - 1;
+  const code = lower.charCodeAt(lastIdx);
+  // Under SQLite COLLATE NOCASE, ASCII 65..90 ('A'..'Z') fold to 97..122 ('a'..'z'),
+  // so '@' (64) is immediately followed by '[' (91), not 'A' (65).
+  const nextCode = code === 64 ? 91 : code + 1;
+  const upper = lower.slice(0, lastIdx) + String.fromCharCode(nextCode);
+  return [lower, upper];
+}
+
+function parseNonNegIntParam(raw: string | undefined, fallback = 0): number | null {
+  if (raw === undefined || raw === "") return fallback;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+function parseCursorIdParam(raw: string | undefined): string | null {
+  if (raw === undefined || raw === "") return "";
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  return TARGET_ID_PATTERN.test(trimmed) ? trimmed : null;
+}
+
+function computeNextCursor<T extends { updated_at: number; id: string }>(
+  items: T[],
+  fallbackTs: number,
+  fallbackId: string
+): { ts: number; id: string } {
+  if (items.length === 0) return { ts: fallbackTs, id: fallbackId };
+  const last = items[items.length - 1]!;
+  return { ts: last.updated_at, id: last.id };
 }
 
 function safeJsonParse(raw: string): unknown {
@@ -172,16 +214,112 @@ async function verifyApiKey(provided: string, expected: string): Promise<boolean
   return crypto.subtle.timingSafeEqual(providedHash, expectedHash);
 }
 
-function resolveAllowedOrigin(requestOrigin: string, configured: string): string | null {
-  if (!requestOrigin) return null;
-  const allowed = configured
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-  return allowed.includes(requestOrigin) ? requestOrigin : null;
+function resolveAllowedOrigin(requestOrigin: string, configured: string | undefined): string | null {
+  if (!requestOrigin || !configured) return null;
+  let normalizedReq: string;
+  try {
+    const parsedReq = new URL(requestOrigin);
+    if (parsedReq.protocol !== "https:" && parsedReq.protocol !== "http:") return null;
+    normalizedReq = parsedReq.origin;
+  } catch {
+    return null;
+  }
+
+  for (const rawEntry of configured.split(",")) {
+    const entry = rawEntry.trim();
+    if (!entry || entry === "*") continue;
+    try {
+      const parsed = new URL(entry);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") continue;
+      if (parsed.origin === normalizedReq) return normalizedReq;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+function detectImageMime(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (bytes.byteLength < 12) return null;
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return "image/jpeg";
+  }
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return "image/png";
+  }
+  // WebP: RIFF....WEBP
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
+
+function parsePositiveConfigInt(raw: string | undefined, fallback: number): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+}
+
+async function readJsonBounded(
+  req: { header: (name: string) => string | undefined; text: () => Promise<string> },
+  maxBytes: number
+): Promise<{ ok: true; data: unknown } | { ok: false; status: 400 | 413; error: string }> {
+  const clHeader = req.header("Content-Length");
+  if (clHeader) {
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} byte limit` };
+    }
+  }
+  let text: string;
+  try {
+    text = await req.text();
+  } catch {
+    return { ok: false, status: 400, error: "Invalid request body" };
+  }
+  if (new TextEncoder().encode(text).byteLength > maxBytes) {
+    return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} byte limit` };
+  }
+  try {
+    return { ok: true, data: JSON.parse(text) };
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON body" };
+  }
 }
 
 const app = new Hono<AppContext>();
+
+// Fail-closed preflight rejection for disallowed origins before CORS middleware
+app.use("/api/*", async (c, next) => {
+  const reqOrigin = c.req.header("Origin");
+  if (c.req.method === "OPTIONS" && reqOrigin) {
+    const allowed = resolveAllowedOrigin(reqOrigin, c.env.ALLOWED_ORIGIN);
+    if (!allowed) {
+      c.header("Vary", "Origin");
+      return c.json({ error: "Origin not allowed" }, 403);
+    }
+  }
+  await next();
+});
 
 // CORS allowlist (comma-separated origins in ALLOWED_ORIGIN var in wrangler.toml)
 app.use(
@@ -189,18 +327,27 @@ app.use(
   cors({
     origin: (origin, c) => resolveAllowedOrigin(origin, c.env.ALLOWED_ORIGIN),
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "X-API-Key", "X-User-Id"],
+    allowHeaders: ["Content-Type", "X-API-Key", "X-User-Id", "If-None-Match"],
+    exposeHeaders: ["ETag"],
     maxAge: 86400,
   })
 );
 
-// Public health check: lightweight SELECT 1 against D1
+// Public health check: lightweight SELECT 1 against D1 (cached 15s per isolate to prevent read amplification)
 app.get("/api/health", async (c) => {
-  const row = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
+  const now = Date.now();
+  let ok = healthCacheOk;
+  if (now - healthCacheTs > HEALTH_CACHE_TTL_MS || !healthCacheOk) {
+    const row = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
+    ok = row?.ok === 1;
+    healthCacheOk = ok;
+    healthCacheTs = now;
+  }
+  c.header("Cache-Control", "no-store");
   return c.json({
-    ok: row?.ok === 1,
+    ok,
     service: "stoich-backend",
-    timestamp: Date.now(),
+    timestamp: now,
   });
 });
 
@@ -222,7 +369,16 @@ app.use("/api/*", async (c, next) => {
     return c.json({ error: "Invalid X-User-Id header format" }, 400);
   }
 
-  c.set("userId", rawUserId || DEFAULT_USER_ID);
+  const effectiveUserId = rawUserId || DEFAULT_USER_ID;
+  const configuredUsers = (c.env.ALLOWED_USER_IDS || "")
+    .split(",")
+    .map((u) => u.trim())
+    .filter(Boolean);
+  if (configuredUsers.length > 0 && !configuredUsers.includes(effectiveUserId)) {
+    return c.json({ error: "Forbidden user id" }, 403);
+  }
+
+  c.set("userId", effectiveUserId);
   await next();
 });
 
@@ -233,6 +389,9 @@ app.get("/api/compounds", async (c) => {
   if ("error" in page) return c.json({ error: page.error }, 400);
 
   const q = c.req.query("q")?.trim() ?? "";
+  if (q.length > MAX_QUERY_LEN || CTRL_CHAR_PATTERN.test(q)) {
+    return c.json({ error: `q must be at most ${MAX_QUERY_LEN} printable characters` }, 400);
+  }
   let results: CompoundRow[];
 
   if (!q) {
@@ -250,15 +409,15 @@ app.get("/api/compounds", async (c) => {
       .all<CompoundRow>();
     results = res.results;
   } else {
-    const likePrefix = `${escapeLikePrefix(q)}%`;
+    const [low, high] = prefixRangeBounds(q);
     const res = await c.env.DB.prepare(
       `SELECT ${COMPOUND_COLUMNS} FROM compounds WHERE formula = ?
        UNION
-       SELECT ${COMPOUND_COLUMNS} FROM compounds WHERE iupac_name LIKE ? ESCAPE '\\'
+       SELECT ${COMPOUND_COLUMNS} FROM compounds WHERE iupac_name >= ? AND iupac_name < ?
        ORDER BY iupac_name ASC
        LIMIT ? OFFSET ?`
     )
-      .bind(q, likePrefix, page.limit, page.offset)
+      .bind(q, low, high, page.limit, page.offset)
       .all<CompoundRow>();
     results = res.results;
   }
@@ -268,6 +427,7 @@ app.get("/api/compounds", async (c) => {
     thermo: safeJsonParse(thermo_json),
   }));
 
+  c.header("Cache-Control", "private, max-age=300");
   return c.json({
     items,
     limit: page.limit,
@@ -277,23 +437,29 @@ app.get("/api/compounds", async (c) => {
 });
 
 // GET /api/foods?q=&category=&limit=20&offset=0
-// Indexed prefix lookup by name and/or exact filter by category.
+// Indexed range-prefix lookup by name and/or exact filter by category.
 app.get("/api/foods", async (c) => {
   const page = parsePagination(c.req.query("limit"), c.req.query("offset"), DEFAULT_LIMIT);
   if ("error" in page) return c.json({ error: page.error }, 400);
 
   const q = c.req.query("q")?.trim() ?? "";
   const category = c.req.query("category")?.trim() ?? "";
+  if (q.length > MAX_QUERY_LEN || CTRL_CHAR_PATTERN.test(q)) {
+    return c.json({ error: `q must be at most ${MAX_QUERY_LEN} printable characters` }, 400);
+  }
+  if (category.length > MAX_CATEGORY_LEN || CTRL_CHAR_PATTERN.test(category)) {
+    return c.json({ error: `category must be at most ${MAX_CATEGORY_LEN} printable characters` }, 400);
+  }
   let results: FoodRow[];
 
   if (category && q) {
-    const likePrefix = `${escapeLikePrefix(q)}%`;
+    const [low, high] = prefixRangeBounds(q);
     const res = await c.env.DB.prepare(
       `SELECT ${FOOD_COLUMNS} FROM food_items
-       WHERE category = ? AND name LIKE ? ESCAPE '\\'
+       WHERE category = ? AND name >= ? AND name < ?
        ORDER BY name ASC LIMIT ? OFFSET ?`
     )
-      .bind(category, likePrefix, page.limit, page.offset)
+      .bind(category, low, high, page.limit, page.offset)
       .all<FoodRow>();
     results = res.results;
   } else if (category) {
@@ -306,13 +472,13 @@ app.get("/api/foods", async (c) => {
       .all<FoodRow>();
     results = res.results;
   } else if (q) {
-    const likePrefix = `${escapeLikePrefix(q)}%`;
+    const [low, high] = prefixRangeBounds(q);
     const res = await c.env.DB.prepare(
       `SELECT ${FOOD_COLUMNS} FROM food_items
-       WHERE name LIKE ? ESCAPE '\\'
+       WHERE name >= ? AND name < ?
        ORDER BY name ASC LIMIT ? OFFSET ?`
     )
-      .bind(likePrefix, page.limit, page.offset)
+      .bind(low, high, page.limit, page.offset)
       .all<FoodRow>();
     results = res.results;
   } else {
@@ -330,6 +496,7 @@ app.get("/api/foods", async (c) => {
     bioavailability: safeJsonParse(bioavailability_json),
   }));
 
+  c.header("Cache-Control", "private, max-age=300");
   return c.json({
     items,
     limit: page.limit,
@@ -338,17 +505,106 @@ app.get("/api/foods", async (c) => {
   });
 });
 
-// GET /api/entries?module=&since=<unix_ms>&limit=50&offset=0
-// Delta sync endpoint backed by idx_entries_sync (user_id, updated_at) and
-// idx_entries_module (user_id, module_id, updated_at). Includes tombstones (deleted_at).
+// GET /api/sync/delta?entries_ts=0&entries_id=&shell_ts=0&shell_id=&scans_ts=0&scans_id=&limit=50
+// Combined 1-RTT D1 batch delta endpoint using strict keyset cursors (eliminates 1ms re-fetches & OFFSET drift).
+app.get("/api/sync/delta", async (c) => {
+  const page = parsePagination(c.req.query("limit"), "0", MAX_LIMIT);
+  if ("error" in page) return c.json({ error: page.error }, 400);
+
+  const entriesTs = parseNonNegIntParam(c.req.query("entries_ts"), 0);
+  const shellTs = parseNonNegIntParam(c.req.query("shell_ts"), 0);
+  const scansTs = parseNonNegIntParam(c.req.query("scans_ts"), 0);
+  const entriesId = parseCursorIdParam(c.req.query("entries_id"));
+  const shellId = parseCursorIdParam(c.req.query("shell_id"));
+  const scansId = parseCursorIdParam(c.req.query("scans_id"));
+
+  if (entriesTs === null || shellTs === null || scansTs === null) {
+    return c.json({ error: "entries_ts, shell_ts, and scans_ts must be non-negative integers" }, 400);
+  }
+  if (entriesId === null || shellId === null || scansId === null) {
+    return c.json({ error: "Invalid cursor id format" }, 400);
+  }
+
+  const userId = c.get("userId");
+  const limit = page.limit;
+
+  const entriesStmt = c.env.DB.prepare(
+    `SELECT ${ENTRY_COLUMNS} FROM module_entries
+     WHERE user_id = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+     ORDER BY updated_at ASC, id ASC LIMIT ?`
+  ).bind(userId, entriesTs, entriesTs, entriesId, limit);
+
+  const shellStmt = c.env.DB.prepare(
+    `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
+     FROM shell_entries
+     WHERE user_id = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+     ORDER BY updated_at ASC, id ASC LIMIT ?`
+  ).bind(userId, shellTs, shellTs, shellId, limit);
+
+  const scansStmt = c.env.DB.prepare(
+    `SELECT ${SCAN_COLUMNS} FROM scan_photos
+     WHERE user_id = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+     ORDER BY updated_at ASC, id ASC LIMIT ?`
+  ).bind(userId, scansTs, scansTs, scansId, limit);
+
+  const [entriesRes, shellRes, scansRes] = await c.env.DB.batch([
+    entriesStmt,
+    shellStmt,
+    scansStmt,
+  ]);
+
+  const entryRows = (entriesRes?.results ?? []) as unknown as ModuleEntryRow[];
+  const shellRows = (shellRes?.results ?? []) as unknown as ShellEntryRow[];
+  const scanRows = (scansRes?.results ?? []) as unknown as ScanPhotoRow[];
+
+  const entryItems = entryRows.map(({ payload_json, ...rest }) => ({
+    ...rest,
+    payload: safeJsonParse(payload_json),
+  }));
+  const shellItems = shellRows.map(({ payload_json, ...rest }) => ({
+    ...rest,
+    payload: safeJsonParse(payload_json),
+  }));
+  const scanItems = scanRows.map(sanitizeScanRow);
+
+  c.header("Cache-Control", "no-store");
+  return c.json({
+    user_id: userId,
+    limit,
+    r2_enabled: Boolean(c.env.BUCKET),
+    entries: {
+      items: entryItems,
+      next_cursor: computeNextCursor(entryItems, entriesTs, entriesId),
+      has_more: entryItems.length === limit,
+    },
+    shell: {
+      items: shellItems,
+      next_cursor: computeNextCursor(shellItems, shellTs, shellId),
+      has_more: shellItems.length === limit,
+    },
+    scans: {
+      items: scanItems,
+      next_cursor: computeNextCursor(scanItems, scansTs, scansId),
+      has_more: scanItems.length === limit,
+    },
+  });
+});
+
+// GET /api/entries?module=&since=<unix_ms>&since_id=&limit=50&offset=0
+// Delta sync endpoint backed by idx_entries_sync_v2 (user_id, updated_at, id) and
+// idx_entries_module_v2 (user_id, module_id, updated_at, id). Includes tombstones (deleted_at).
 app.get("/api/entries", async (c) => {
   const page = parsePagination(c.req.query("limit"), c.req.query("offset"), MAX_LIMIT);
   if ("error" in page) return c.json({ error: page.error }, 400);
 
-  const rawSince = c.req.query("since");
-  const since = rawSince === undefined || rawSince === "" ? 0 : Number(rawSince);
-  if (!Number.isInteger(since) || since < 0) {
+  const since = parseNonNegIntParam(c.req.query("since"), 0);
+  if (since === null) {
     return c.json({ error: "since must be a non-negative Unix timestamp in milliseconds" }, 400);
+  }
+  const hasSinceId = c.req.query("since_id") !== undefined;
+  const sinceId = parseCursorIdParam(c.req.query("since_id"));
+  if (sinceId === null) {
+    return c.json({ error: "Invalid since_id format" }, 400);
   }
 
   const rawModule = c.req.query("module")?.trim();
@@ -360,22 +616,38 @@ app.get("/api/entries", async (c) => {
     if (!parsedModule.success) {
       return c.json({ error: "module must be one of: pchem, orgo, nutro, lab-scan" }, 400);
     }
-    const res = await c.env.DB.prepare(
-      `SELECT ${ENTRY_COLUMNS} FROM module_entries
-       WHERE user_id = ? AND module_id = ? AND updated_at > ?
-       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
-    )
-      .bind(userId, parsedModule.data, since, page.limit, page.offset)
-      .all<ModuleEntryRow>();
+    const res = hasSinceId
+      ? await c.env.DB.prepare(
+          `SELECT ${ENTRY_COLUMNS} FROM module_entries
+           WHERE user_id = ? AND module_id = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+           ORDER BY updated_at ASC, id ASC LIMIT ?`
+        )
+          .bind(userId, parsedModule.data, since, since, sinceId, page.limit)
+          .all<ModuleEntryRow>()
+      : await c.env.DB.prepare(
+          `SELECT ${ENTRY_COLUMNS} FROM module_entries
+           WHERE user_id = ? AND module_id = ? AND updated_at > ?
+           ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+        )
+          .bind(userId, parsedModule.data, since, page.limit, page.offset)
+          .all<ModuleEntryRow>();
     results = res.results;
   } else {
-    const res = await c.env.DB.prepare(
-      `SELECT ${ENTRY_COLUMNS} FROM module_entries
-       WHERE user_id = ? AND updated_at > ?
-       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
-    )
-      .bind(userId, since, page.limit, page.offset)
-      .all<ModuleEntryRow>();
+    const res = hasSinceId
+      ? await c.env.DB.prepare(
+          `SELECT ${ENTRY_COLUMNS} FROM module_entries
+           WHERE user_id = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+           ORDER BY updated_at ASC, id ASC LIMIT ?`
+        )
+          .bind(userId, since, since, sinceId, page.limit)
+          .all<ModuleEntryRow>()
+      : await c.env.DB.prepare(
+          `SELECT ${ENTRY_COLUMNS} FROM module_entries
+           WHERE user_id = ? AND updated_at > ?
+           ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+        )
+          .bind(userId, since, page.limit, page.offset)
+          .all<ModuleEntryRow>();
     results = res.results;
   }
 
@@ -383,12 +655,13 @@ app.get("/api/entries", async (c) => {
     ...rest,
     payload: safeJsonParse(payload_json),
   }));
-  const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
+  const nextCursor = computeNextCursor(items, since, sinceId);
 
   return c.json({
     user_id: userId,
     items,
-    next_since: nextSince,
+    next_since: nextCursor.ts,
+    next_cursor: nextCursor,
     limit: page.limit,
     offset: page.offset,
     has_more: items.length === page.limit,
@@ -398,14 +671,12 @@ app.get("/api/entries", async (c) => {
 // POST /api/entries/sync
 // Batch LWW upsert via D1 db.batch(); validates each module payload with Zod before hitting D1.
 app.post("/api/entries/sync", async (c) => {
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ error: "Invalid JSON body" }, 400);
+  const bodyRes = await readJsonBounded(c.req, MAX_SYNC_BODY_BYTES);
+  if (!bodyRes.ok) {
+    return c.json({ error: bodyRes.error }, bodyRes.status);
   }
 
-  const parsed = SyncBatchSchema.safeParse(body);
+  const parsed = SyncBatchSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return c.json(
       {
@@ -420,6 +691,16 @@ app.post("/api/entries/sync", async (c) => {
   }
 
   const userId = c.get("userId");
+  const encoder = new TextEncoder();
+  const serializedPayloads: string[] = [];
+  for (const entry of parsed.data.entries) {
+    const json = JSON.stringify(entry.payload);
+    if (encoder.encode(json).byteLength > MAX_ENTRY_PAYLOAD_BYTES) {
+      return c.json({ error: `Entry "${entry.id}" payload exceeds ${MAX_ENTRY_PAYLOAD_BYTES} byte limit` }, 413);
+    }
+    serializedPayloads.push(json);
+  }
+
   const upsertStmt = c.env.DB.prepare(
     `INSERT INTO module_entries (id, user_id, module_id, entry_type, title, payload_json, updated_at, deleted_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -434,14 +715,14 @@ app.post("/api/entries/sync", async (c) => {
        AND module_entries.user_id = excluded.user_id`
   );
 
-  const statements = parsed.data.entries.map((entry) =>
+  const statements = parsed.data.entries.map((entry, idx) =>
     upsertStmt.bind(
       entry.id,
       userId,
       entry.module_id,
       entry.entry_type,
       entry.title,
-      JSON.stringify(entry.payload),
+      serializedPayloads[idx],
       entry.updated_at,
       entry.deleted_at ?? null
     )
@@ -478,16 +759,20 @@ app.post("/api/entries/sync", async (c) => {
   });
 });
 
-// GET /api/shell?type=&since=<unix_ms>&limit=50&offset=0
+// GET /api/shell?type=&since=<unix_ms>&since_id=&limit=50&offset=0
 // Delta sync for shell entities (settings, habits, todos, routines, reminders, journal, experiments)
 app.get("/api/shell", async (c) => {
   const page = parsePagination(c.req.query("limit"), c.req.query("offset"), MAX_LIMIT);
   if ("error" in page) return c.json({ error: page.error }, 400);
 
-  const rawSince = c.req.query("since");
-  const since = rawSince === undefined || rawSince === "" ? 0 : Number(rawSince);
-  if (!Number.isInteger(since) || since < 0) {
+  const since = parseNonNegIntParam(c.req.query("since"), 0);
+  if (since === null) {
     return c.json({ error: "since must be a non-negative Unix timestamp in milliseconds" }, 400);
+  }
+  const hasSinceId = c.req.query("since_id") !== undefined;
+  const sinceId = parseCursorIdParam(c.req.query("since_id"));
+  if (sinceId === null) {
+    return c.json({ error: "Invalid since_id format" }, 400);
   }
 
   const rawType = c.req.query("type")?.trim();
@@ -499,24 +784,42 @@ app.get("/api/shell", async (c) => {
     if (!parsedType.success) {
       return c.json({ error: "Invalid entity type" }, 400);
     }
-    const res = await c.env.DB.prepare(
-      `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
-       FROM shell_entries
-       WHERE user_id = ? AND entity_type = ? AND updated_at > ?
-       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
-    )
-      .bind(userId, parsedType.data, since, page.limit, page.offset)
-      .all<ShellEntryRow>();
+    const res = hasSinceId
+      ? await c.env.DB.prepare(
+          `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
+           FROM shell_entries
+           WHERE user_id = ? AND entity_type = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+           ORDER BY updated_at ASC, id ASC LIMIT ?`
+        )
+          .bind(userId, parsedType.data, since, since, sinceId, page.limit)
+          .all<ShellEntryRow>()
+      : await c.env.DB.prepare(
+          `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
+           FROM shell_entries
+           WHERE user_id = ? AND entity_type = ? AND updated_at > ?
+           ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+        )
+          .bind(userId, parsedType.data, since, page.limit, page.offset)
+          .all<ShellEntryRow>();
     results = res.results;
   } else {
-    const res = await c.env.DB.prepare(
-      `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
-       FROM shell_entries
-       WHERE user_id = ? AND updated_at > ?
-       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
-    )
-      .bind(userId, since, page.limit, page.offset)
-      .all<ShellEntryRow>();
+    const res = hasSinceId
+      ? await c.env.DB.prepare(
+          `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
+           FROM shell_entries
+           WHERE user_id = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+           ORDER BY updated_at ASC, id ASC LIMIT ?`
+        )
+          .bind(userId, since, since, sinceId, page.limit)
+          .all<ShellEntryRow>()
+      : await c.env.DB.prepare(
+          `SELECT id, user_id, entity_type, title, payload_json, updated_at, deleted_at
+           FROM shell_entries
+           WHERE user_id = ? AND updated_at > ?
+           ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+        )
+          .bind(userId, since, page.limit, page.offset)
+          .all<ShellEntryRow>();
     results = res.results;
   }
 
@@ -524,12 +827,13 @@ app.get("/api/shell", async (c) => {
     ...rest,
     payload: safeJsonParse(payload_json),
   }));
-  const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
+  const nextCursor = computeNextCursor(items, since, sinceId);
 
   return c.json({
     user_id: userId,
     items,
-    next_since: nextSince,
+    next_since: nextCursor.ts,
+    next_cursor: nextCursor,
     limit: page.limit,
     offset: page.offset,
     has_more: items.length === page.limit,
@@ -539,14 +843,12 @@ app.get("/api/shell", async (c) => {
 // POST /api/shell/sync
 // Batch LWW upsert for full-app shell entities
 app.post("/api/shell/sync", async (c) => {
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ error: "Invalid JSON body" }, 400);
+  const bodyRes = await readJsonBounded(c.req, MAX_SYNC_BODY_BYTES);
+  if (!bodyRes.ok) {
+    return c.json({ error: bodyRes.error }, bodyRes.status);
   }
 
-  const parsed = ShellSyncBatchSchema.safeParse(body);
+  const parsed = ShellSyncBatchSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return c.json(
       {
@@ -561,6 +863,16 @@ app.post("/api/shell/sync", async (c) => {
   }
 
   const userId = c.get("userId");
+  const encoder = new TextEncoder();
+  const serializedPayloads: string[] = [];
+  for (const entry of parsed.data.entries) {
+    const json = JSON.stringify(entry.payload);
+    if (encoder.encode(json).byteLength > MAX_ENTRY_PAYLOAD_BYTES) {
+      return c.json({ error: `Shell entry "${entry.id}" payload exceeds ${MAX_ENTRY_PAYLOAD_BYTES} byte limit` }, 413);
+    }
+    serializedPayloads.push(json);
+  }
+
   const upsertStmt = c.env.DB.prepare(
     `INSERT INTO shell_entries (id, user_id, entity_type, title, payload_json, updated_at, deleted_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -574,13 +886,13 @@ app.post("/api/shell/sync", async (c) => {
        AND shell_entries.user_id = excluded.user_id`
   );
 
-  const statements = parsed.data.entries.map((entry) =>
+  const statements = parsed.data.entries.map((entry, idx) =>
     upsertStmt.bind(
       entry.id,
       userId,
       entry.entity_type,
       entry.title,
-      JSON.stringify(entry.payload),
+      serializedPayloads[idx],
       entry.updated_at,
       entry.deleted_at ?? null
     )
@@ -607,15 +919,19 @@ app.post("/api/shell/sync", async (c) => {
 });
 
 /* -------------------- R2 Photo Vault (/api/scans) -------------------- */
-// GET /api/scans?target_type=&target_id=&since=0&limit=50&offset=0
+// GET /api/scans?target_type=&target_id=&since=0&since_id=&limit=50&offset=0
 app.get("/api/scans", async (c) => {
   const page = parsePagination(c.req.query("limit"), c.req.query("offset"), MAX_LIMIT);
   if ("error" in page) return c.json({ error: page.error }, 400);
 
-  const rawSince = c.req.query("since");
-  const since = rawSince === undefined || rawSince === "" ? 0 : Number(rawSince);
-  if (!Number.isInteger(since) || since < 0) {
+  const since = parseNonNegIntParam(c.req.query("since"), 0);
+  if (since === null) {
     return c.json({ error: "since must be a non-negative Unix timestamp in milliseconds" }, 400);
+  }
+  const hasSinceId = c.req.query("since_id") !== undefined;
+  const sinceId = parseCursorIdParam(c.req.query("since_id"));
+  if (sinceId === null) {
+    return c.json({ error: "Invalid since_id format" }, 400);
   }
 
   const userId = c.get("userId");
@@ -628,43 +944,71 @@ app.get("/api/scans", async (c) => {
       return c.json({ error: "target_type must be one of: reading, note, experiment, other" }, 400);
     }
     if (rawTargetId) {
-      const res = await c.env.DB.prepare(
-        `SELECT ${SCAN_COLUMNS} FROM scan_photos
-         WHERE user_id = ? AND target_type = ? AND target_id = ? AND updated_at > ?
-         ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
-      )
-        .bind(userId, parsedType.data, rawTargetId, since, page.limit, page.offset)
-        .all<ScanPhotoRow>();
+      if (!TARGET_ID_PATTERN.test(rawTargetId)) {
+        return c.json({ error: "Invalid target_id format" }, 400);
+      }
+      const res = hasSinceId
+        ? await c.env.DB.prepare(
+            `SELECT ${SCAN_COLUMNS} FROM scan_photos
+             WHERE user_id = ? AND target_type = ? AND target_id = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+             ORDER BY updated_at ASC, id ASC LIMIT ?`
+          )
+            .bind(userId, parsedType.data, rawTargetId, since, since, sinceId, page.limit)
+            .all<ScanPhotoRow>()
+        : await c.env.DB.prepare(
+            `SELECT ${SCAN_COLUMNS} FROM scan_photos
+             WHERE user_id = ? AND target_type = ? AND target_id = ? AND updated_at > ?
+             ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+          )
+            .bind(userId, parsedType.data, rawTargetId, since, page.limit, page.offset)
+            .all<ScanPhotoRow>();
       const items = res.results.map(sanitizeScanRow);
-      const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
-      return c.json({ user_id: userId, items, next_since: nextSince, limit: page.limit, offset: page.offset, has_more: items.length === page.limit });
+      const nextCursor = computeNextCursor(items, since, sinceId);
+      return c.json({ user_id: userId, items, next_since: nextCursor.ts, next_cursor: nextCursor, limit: page.limit, offset: page.offset, has_more: items.length === page.limit });
     }
-    const res = await c.env.DB.prepare(
-      `SELECT ${SCAN_COLUMNS} FROM scan_photos
-       WHERE user_id = ? AND target_type = ? AND updated_at > ?
-       ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
-    )
-      .bind(userId, parsedType.data, since, page.limit, page.offset)
-      .all<ScanPhotoRow>();
+    const res = hasSinceId
+      ? await c.env.DB.prepare(
+          `SELECT ${SCAN_COLUMNS} FROM scan_photos
+           WHERE user_id = ? AND target_type = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+           ORDER BY updated_at ASC, id ASC LIMIT ?`
+        )
+          .bind(userId, parsedType.data, since, since, sinceId, page.limit)
+          .all<ScanPhotoRow>()
+      : await c.env.DB.prepare(
+          `SELECT ${SCAN_COLUMNS} FROM scan_photos
+           WHERE user_id = ? AND target_type = ? AND updated_at > ?
+           ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+        )
+          .bind(userId, parsedType.data, since, page.limit, page.offset)
+          .all<ScanPhotoRow>();
     const items = res.results.map(sanitizeScanRow);
-    const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
-    return c.json({ user_id: userId, items, next_since: nextSince, limit: page.limit, offset: page.offset, has_more: items.length === page.limit });
+    const nextCursor = computeNextCursor(items, since, sinceId);
+    return c.json({ user_id: userId, items, next_since: nextCursor.ts, next_cursor: nextCursor, limit: page.limit, offset: page.offset, has_more: items.length === page.limit });
   }
 
-  const res = await c.env.DB.prepare(
-    `SELECT ${SCAN_COLUMNS} FROM scan_photos
-     WHERE user_id = ? AND updated_at > ?
-     ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
-  )
-    .bind(userId, since, page.limit, page.offset)
-    .all<ScanPhotoRow>();
+  const res = hasSinceId
+    ? await c.env.DB.prepare(
+        `SELECT ${SCAN_COLUMNS} FROM scan_photos
+         WHERE user_id = ? AND (updated_at > ? OR (updated_at = ? AND id > ?))
+         ORDER BY updated_at ASC, id ASC LIMIT ?`
+      )
+        .bind(userId, since, since, sinceId, page.limit)
+        .all<ScanPhotoRow>()
+    : await c.env.DB.prepare(
+        `SELECT ${SCAN_COLUMNS} FROM scan_photos
+         WHERE user_id = ? AND updated_at > ?
+         ORDER BY updated_at ASC, id ASC LIMIT ? OFFSET ?`
+      )
+        .bind(userId, since, page.limit, page.offset)
+        .all<ScanPhotoRow>();
 
   const items = res.results.map(sanitizeScanRow);
-  const nextSince = items.reduce((max, row) => (row.updated_at > max ? row.updated_at : max), since);
+  const nextCursor = computeNextCursor(items, since, sinceId);
   return c.json({
     user_id: userId,
     items,
-    next_since: nextSince,
+    next_since: nextCursor.ts,
+    next_cursor: nextCursor,
     limit: page.limit,
     offset: page.offset,
     has_more: items.length === page.limit,
@@ -743,15 +1087,16 @@ app.post("/api/scans", async (c) => {
 
   // Reject cross-user ID overwrite before touching R2
   const existing = await c.env.DB.prepare(
-    "SELECT user_id, updated_at, r2_key FROM scan_photos WHERE id = ?"
+    "SELECT user_id, updated_at, r2_key, deleted_at FROM scan_photos WHERE id = ?"
   )
     .bind(scanId)
-    .first<{ user_id: string; updated_at: number; r2_key: string }>();
+    .first<{ user_id: string; updated_at: number; r2_key: string; deleted_at: number | null }>();
 
   if (existing && existing.user_id !== userId) {
     return c.json({ error: "Scan id belongs to another user" }, 403);
   }
-  if (existing && existing.updated_at > now) {
+  // Idempotent skip: avoids redundant Class A R2 PUTs on retries with equal or stale timestamps
+  if (existing && existing.updated_at >= now) {
     const current = await c.env.DB.prepare(`SELECT ${SCAN_COLUMNS} FROM scan_photos WHERE id = ?`)
       .bind(scanId)
       .first<ScanPhotoRow>();
@@ -759,9 +1104,41 @@ app.post("/api/scans", async (c) => {
   }
 
   const bytes = await file.arrayBuffer();
+  const detectedMime = detectImageMime(new Uint8Array(bytes));
+  if (!detectedMime || detectedMime !== parsedMime.data) {
+    return c.json(
+      { error: "Image binary header does not match declared JPEG, PNG, or WebP type" },
+      415
+    );
+  }
+
+  // Enforce $0-tier per-user R2 storage and object-count quotas before PUT
+  const maxUserScans = parsePositiveConfigInt(c.env.MAX_USER_SCANS, DEFAULT_MAX_USER_SCANS);
+  const maxUserScanBytes = parsePositiveConfigInt(
+    c.env.MAX_USER_SCAN_BYTES,
+    DEFAULT_MAX_USER_SCAN_BYTES
+  );
+  const usage = await c.env.DB.prepare(
+    "SELECT COUNT(*) AS cnt, COALESCE(SUM(size_bytes), 0) AS total_bytes FROM scan_photos WHERE user_id = ? AND deleted_at IS NULL AND id != ?"
+  )
+    .bind(userId, scanId)
+    .first<{ cnt: number; total_bytes: number }>();
+
+  const activeCount = Number(usage?.cnt ?? 0);
+  const activeBytes = Number(usage?.total_bytes ?? 0);
+  if (activeCount + 1 > maxUserScans) {
+    return c.json({ error: `Photo vault limit reached (${maxUserScans} active photos max)` }, 413);
+  }
+  if (activeBytes + bytes.byteLength > maxUserScanBytes) {
+    return c.json(
+      { error: `Photo vault storage quota exceeded (${Math.round(maxUserScanBytes / (1024 * 1024))} MB max)` },
+      413
+    );
+  }
+
   await c.env.BUCKET.put(r2Key, bytes, {
     httpMetadata: {
-      contentType: parsedMime.data,
+      contentType: detectedMime,
       cacheControl: "private, max-age=86400",
     },
     customMetadata: {
@@ -771,42 +1148,50 @@ app.post("/api/scans", async (c) => {
     },
   });
 
+  try {
+    await c.env.DB.prepare(
+      `INSERT INTO scan_photos (id, user_id, target_type, target_id, r2_key, mime_type, size_bytes, width, height, ocr_text, caption, updated_at, deleted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+       ON CONFLICT(id) DO UPDATE SET
+         target_type = excluded.target_type,
+         target_id = excluded.target_id,
+         r2_key = excluded.r2_key,
+         mime_type = excluded.mime_type,
+         size_bytes = excluded.size_bytes,
+         width = excluded.width,
+         height = excluded.height,
+         ocr_text = excluded.ocr_text,
+         caption = excluded.caption,
+         updated_at = excluded.updated_at,
+         deleted_at = NULL
+       WHERE scan_photos.user_id = excluded.user_id`
+    )
+      .bind(
+        scanId,
+        userId,
+        meta.target_type,
+        meta.target_id,
+        r2Key,
+        detectedMime,
+        bytes.byteLength,
+        meta.width ?? null,
+        meta.height ?? null,
+        meta.ocr_text ?? null,
+        meta.caption ?? null,
+        now
+      )
+      .run();
+  } catch (err) {
+    // Prevent orphaned R2 object if D1 metadata write fails for a newly uploaded key
+    if (!existing || existing.r2_key !== r2Key) {
+      c.executionCtx.waitUntil(c.env.BUCKET.delete(r2Key).catch(() => {}));
+    }
+    throw err;
+  }
+
   if (existing && existing.r2_key && existing.r2_key !== r2Key) {
     c.executionCtx.waitUntil(c.env.BUCKET.delete(existing.r2_key).catch(() => {}));
   }
-
-  await c.env.DB.prepare(
-    `INSERT INTO scan_photos (id, user_id, target_type, target_id, r2_key, mime_type, size_bytes, width, height, ocr_text, caption, updated_at, deleted_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
-     ON CONFLICT(id) DO UPDATE SET
-       target_type = excluded.target_type,
-       target_id = excluded.target_id,
-       r2_key = excluded.r2_key,
-       mime_type = excluded.mime_type,
-       size_bytes = excluded.size_bytes,
-       width = excluded.width,
-       height = excluded.height,
-       ocr_text = excluded.ocr_text,
-       caption = excluded.caption,
-       updated_at = excluded.updated_at,
-       deleted_at = NULL
-     WHERE scan_photos.user_id = excluded.user_id`
-  )
-    .bind(
-      scanId,
-      userId,
-      meta.target_type,
-      meta.target_id,
-      r2Key,
-      parsedMime.data,
-      bytes.byteLength,
-      meta.width ?? null,
-      meta.height ?? null,
-      meta.ocr_text ?? null,
-      meta.caption ?? null,
-      now
-    )
-    .run();
 
   console.log(
     JSON.stringify({
@@ -861,7 +1246,18 @@ app.get("/api/scans/:id", async (c) => {
     return c.json({ error: "Scan photo not found" }, 404);
   }
 
-  const object = await c.env.BUCKET.get(row.r2_key);
+  const rawIfNoneMatch = c.req.header("If-None-Match")?.trim() ?? "";
+  const cleanEtag = (rawIfNoneMatch.split(",")[0] ?? "")
+    .trim()
+    .replace(/^W\//i, "")
+    .replace(/^"+|"+$/g, "")
+    .trim();
+  const validEtag = cleanEtag && cleanEtag !== "*" && !/["\\\s]/.test(cleanEtag) ? cleanEtag : "";
+
+  const object = await c.env.BUCKET.get(
+    row.r2_key,
+    validEtag ? { onlyIf: { etagDoesNotMatch: validEtag } } : undefined
+  );
   if (!object) {
     return c.json({ error: "Scan object missing from storage" }, 404);
   }
@@ -871,7 +1267,12 @@ app.get("/api/scans/:id", async (c) => {
   headers.set("Content-Type", row.mime_type || "image/jpeg");
   headers.set("Cache-Control", "private, max-age=86400");
   headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
   if (object.httpEtag) headers.set("ETag", object.httpEtag);
+
+  if (!("body" in object) || !object.body) {
+    return new Response(null, { status: 304, headers });
+  }
   return new Response(object.body, { status: 200, headers });
 });
 
@@ -896,6 +1297,16 @@ app.delete("/api/scans/:id", async (c) => {
     return c.json({ error: "Scan photo not found" }, 404);
   }
 
+  if (row.deleted_at !== null) {
+    return c.json({
+      ok: true,
+      id: scanId,
+      deleted_at: row.deleted_at,
+      updated_at: row.updated_at,
+      already_deleted: true,
+    });
+  }
+
   const now = Math.max(Date.now(), row.updated_at + 1);
   await c.env.DB.prepare(
     "UPDATE scan_photos SET deleted_at = ?, updated_at = ? WHERE id = ? AND user_id = ?"
@@ -916,9 +1327,13 @@ app.delete("/api/scans/:id", async (c) => {
   return c.json({ ok: true, id: scanId, deleted_at: now, updated_at: now });
 });
 
-app.notFound((c) => c.json({ error: "Not found" }, 404));
+app.notFound((c) => {
+  c.header("Vary", "Origin", { append: true });
+  return c.json({ error: "Not found" }, 404);
+});
 
 app.onError((err, c) => {
+  c.header("Vary", "Origin", { append: true });
   console.error(
     JSON.stringify({
       message: "unhandled_error",

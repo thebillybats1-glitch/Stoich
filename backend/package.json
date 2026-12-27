@@ -9,9 +9,10 @@
     "deploy": "wrangler deploy",
     "cf-typegen": "wrangler types",
     "typecheck": "tsc --noEmit",
+    "test": "node scripts/smoke-test.mjs",
     "db:migrate:local": "wrangler d1 execute stoich-db --local --file=./schema.sql",
     "db:seed:local": "wrangler d1 execute stoich-db --local --file=./seed.sql",
-    "db:reset:local": "wrangler d1 execute stoich-db --local --command=\"DROP TABLE IF EXISTS scan_assets; DROP TABLE IF EXISTS module_entries; DROP TABLE IF EXISTS food_items; DROP TABLE IF EXISTS compounds;\" && npm run db:migrate:local && npm run db:seed:local",
+    "db:reset:local": "wrangler d1 execute stoich-db --local --command=\"DROP TABLE IF EXISTS scan_photos; DROP TABLE IF EXISTS shell_entries; DROP TABLE IF EXISTS scan_assets; DROP TABLE IF EXISTS module_entries; DROP TABLE IF EXISTS food_items; DROP TABLE IF EXISTS compounds;\" && npm run db:migrate:local && npm run db:seed:local",
     "db:migrate:remote": "wrangler d1 execute stoich-db --remote --file=./schema.sql",
     "db:seed:remote": "wrangler d1 execute stoich-db --remote --file=./seed.sql"
   },

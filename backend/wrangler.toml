@@ -3,6 +3,10 @@ main = "src/index.ts"
 compatibility_date = "2026-12-26"
 compatibility_flags = ["nodejs_compat"]
 
+# Collocate Worker execution near APAC D1 (stoich-db) and R2 (stoich-scans)
+[placement]
+mode = "smart"
+
 # Structured Workers Logs & Traces (enabled by default for production visibility)
 [observability]
 enabled = true
@@ -20,6 +24,11 @@ head_sampling_rate = 0.1
 #   Remote: npx wrangler secret put API_KEY
 [vars]
 ALLOWED_ORIGIN = "https://thebillybats1-glitch.github.io,https://stoich-backend.thebillybats1.workers.dev,https://localhost"
+# Optional comma-separated X-User-Id allowlist (leave empty to allow any valid X-User-Id authenticated by API_KEY)
+ALLOWED_USER_IDS = ""
+# $0-tier R2 photo vault ceilings per user (200 active photos / 100 MB)
+MAX_USER_SCANS = "200"
+MAX_USER_SCAN_BYTES = "104857600"
 
 # Cloudflare D1 binding (SQLite at the edge)
 # Replace database_id with the output of `npx wrangler d1 create stoich-db` before remote deploy.
